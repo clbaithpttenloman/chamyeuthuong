@@ -371,7 +371,7 @@ function GiftModerationRow({
 
   // Noel card preview props: use campaign name for card name line (matches giftToCardViewProps),
   // toLine=null and subLine=null hide the teacher-card greeting/subject lines.
-  const campaignLabel = campaignName ?? `Chiến dịch ${gift.campaignId}`
+  const campaignLabel = campaignName ?? `Hoạt động ${gift.campaignId}`
   const previewCard = {
     name: campaignLabel,
     subject: '',
@@ -424,7 +424,7 @@ function GiftModerationRow({
 
           {/* Campaign + stats */}
           <div className="mod-item-meta">
-            <span aria-label="Chiến dịch">{campaignLabel}</span>
+            <span aria-label="Hoạt động">{campaignLabel}</span>
             {' · '}
             <span aria-label={`${gift.heartCount} tim`}>
               ♥ {gift.heartCount}

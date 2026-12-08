@@ -62,7 +62,7 @@ export function heartButtonState(params: HeartButtonParams): HeartButtonState {
     return { kind: 'sign-in', label: '❤️ Thả tim', reason: null }
   }
   if (!params.campaignOpen) {
-    return { kind: 'closed', label: '❤️ Thả tim', reason: 'Chiến dịch đã kết thúc' }
+    return { kind: 'closed', label: '❤️ Thả tim', reason: 'Hoạt động đã kết thúc' }
   }
   if (params.isOwnGift) {
     return { kind: 'own-gift', label: '❤️ Thả tim', reason: 'Đây là quà của bạn' }

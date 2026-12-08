@@ -2,7 +2,7 @@
  * src/game/errors.ts — Vietnamese user-facing messages for every API error code
  * returned by worker/gifts.ts, worker/tree.ts, and worker/me.ts.
  *
- * Usage: errorMessage('campaign_closed') → 'Chiến dịch đã kết thúc.'
+ * Usage: errorMessage('campaign_closed') → 'Hoạt động đã kết thúc.'
  */
 
 export const ERROR_MESSAGES: Record<string, string> = {
@@ -13,7 +13,7 @@ export const ERROR_MESSAGES: Record<string, string> = {
   hearts_exhausted:  'Bạn đã dùng hết tim hôm nay — quay lại vào ngày mai nhé!',
 
   // ── Campaign errors (AC-3, AC-15, FR-6) ───────────────────────────────
-  campaign_closed:   'Chiến dịch đã kết thúc.',
+  campaign_closed:   'Hoạt động đã kết thúc.',
 
   // ── User / account errors (ADR-8) ─────────────────────────────────────
   banned:            'Tài khoản của bạn đã bị khoá.',
@@ -21,7 +21,7 @@ export const ERROR_MESSAGES: Record<string, string> = {
   pending_review:    'Quà đang chờ kiểm duyệt, không thể thực hiện thao tác này.',
 
   // ── Gift creation errors (AC-10, FR-19) ───────────────────────────────
-  limit_reached:     'Bạn đã tạo đủ số quà cho phép trong chiến dịch này.',
+  limit_reached:     'Bạn đã tạo đủ số quà cho phép trong hoạt động này.',
   daily_limit:       'Bạn đã tạo quá nhiều quà hôm nay — thử lại vào ngày mai.',
 
   // ── Report errors ─────────────────────────────────────────────────────────

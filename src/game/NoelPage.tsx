@@ -26,7 +26,7 @@
  *   override applied; rank 0 not shown (GiftSheet guards it).
  *
  * Closed state (FR-28, AC-3):
- *   When campaign.open is false, the action bar is hidden and "Chiến dịch đã kết thúc"
+ *   When campaign.open is false, the action bar is hidden and "Hoạt động đã kết thúc"
  *   is shown as a banner.  The tree remains viewable.
  */
 import {
@@ -704,7 +704,7 @@ export default function NoelPage({ slug, focusPublicId }: NoelPageProps): ReactN
         <div
           className="noel-page-actions"
           role="toolbar"
-          aria-label="Hành động chiến dịch"
+          aria-label="Hành động hoạt động"
         >
           <button
             type="button"
@@ -733,7 +733,7 @@ export default function NoelPage({ slug, focusPublicId }: NoelPageProps): ReactN
         </div>
       ) : (
         <div className="noel-page-closed-banner" role="status">
-          Chiến dịch đã kết thúc
+          Hoạt động đã kết thúc
         </div>
       )}
 

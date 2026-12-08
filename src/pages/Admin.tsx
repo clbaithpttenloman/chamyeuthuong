@@ -6,7 +6,7 @@
  *
  * Admin sections:
  *   Duyệt thiệp | Mẫu thiệp | Thầy cô | Thư viện lời chúc | Thư viện ảnh
- *   Giới thiệu CLB | Quản trị viên | Chiến dịch
+ *   Giới thiệu CLB | Quản trị viên | Hoạt động
  *
  * AboutSection loads GET /api/admin/about only when that tab is opened.
  */
@@ -63,7 +63,7 @@ const SECTION_LABELS: Record<Section, string> = {
   images: 'Thư viện ảnh',
   about: 'Giới thiệu CLB',
   admins: 'Quản trị viên',
-  campaigns: 'Chiến dịch',
+  campaigns: 'Hoạt động',
   theme: 'Chủ đề cây thông',
 }
 

@@ -1,5 +1,5 @@
 /**
- * CampaignsSection — Chiến dịch tab in the admin page.
+ * CampaignsSection — Hoạt động tab in the admin page.
  *
  * Lists campaigns and provides a create/edit form (Phase 1 cut line):
  *   slug, kind, name, tagline, content JSON, starts/ends dates in Asia/Ho_Chi_Minh (UTC+7),
@@ -47,7 +47,7 @@ import {
 
 function campaignMessageFor(e: unknown): string {
   if (e instanceof ApiError) {
-    if (e.status === 401) return 'Vui lòng đăng nhập bằng Google để quản lý chiến dịch.'
+    if (e.status === 401) return 'Vui lòng đăng nhập bằng Google để quản lý hoạt động.'
     if (e.code === 'bad_request') return 'Dữ liệu không hợp lệ. Kiểm tra lại slug, ngày và cài đặt.'
   }
   return messageFor(e)
@@ -103,7 +103,7 @@ function CampaignForm({ initial, editing, editId, onSaved, onCancel }: CampaignF
       setError('Slug phải 2–32 ký tự gồm chữ thường, số và dấu gạch ngang; không được dùng tên dành riêng.')
       return
     }
-    if (!form.name.trim()) { setError('Tên chiến dịch không được để trống.'); return }
+    if (!form.name.trim()) { setError('Tên hoạt động không được để trống.'); return }
     if (!form.startsAt) { setError('Vui lòng chọn ngày bắt đầu.'); return }
     if (!form.endsAt) { setError('Vui lòng chọn ngày kết thúc.'); return }
     const startsUtc = vnDatetimeToUtc(form.startsAt)
@@ -157,7 +157,7 @@ function CampaignForm({ initial, editing, editId, onSaved, onCancel }: CampaignF
 
   return (
     <form className="admin-form" onSubmit={(e) => { void handleSubmit(e) }} noValidate>
-      <h2>{editing ? 'Chỉnh sửa chiến dịch' : 'Tạo chiến dịch mới'}</h2>
+      <h2>{editing ? 'Chỉnh sửa hoạt động' : 'Tạo hoạt động mới'}</h2>
       {error && <p className="admin-error" role="alert">{error}</p>}
 
       <label htmlFor="camp-slug">
@@ -191,7 +191,7 @@ function CampaignForm({ initial, editing, editId, onSaved, onCancel }: CampaignF
       </label>
 
       <label htmlFor="camp-name">
-        Tên chiến dịch <span aria-hidden="true">*</span>
+        Tên hoạt động <span aria-hidden="true">*</span>
         <input
           id="camp-name"
           type="text"
@@ -275,7 +275,7 @@ function CampaignForm({ initial, editing, editId, onSaved, onCancel }: CampaignF
 
       <div className="form-actions">
         <button type="submit" disabled={saving}>
-          {saving ? 'Đang lưu…' : (editing ? 'Lưu thay đổi' : 'Tạo chiến dịch')}
+          {saving ? 'Đang lưu…' : (editing ? 'Lưu thay đổi' : 'Tạo hoạt động')}
         </button>
         <button type="button" className="btn-ghost" onClick={onCancel} disabled={saving}>
           Hủy
@@ -371,7 +371,7 @@ export default function CampaignsSection({ onAccessError }: Props) {
     return (
       <div>
         <p className="admin-error" role="alert">
-          Quản lý chiến dịch yêu cầu đăng nhập bằng Google.
+          Quản lý hoạt động yêu cầu đăng nhập bằng Google.
           Hãy đăng nhập bằng Google ở phần đăng nhập trên.
         </p>
       </div>
@@ -405,17 +405,17 @@ export default function CampaignsSection({ onAccessError }: Props) {
   return (
     <div>
       <div className="admin-subsection-header">
-        <h2>Chiến dịch</h2>
+        <h2>Hoạt động</h2>
         <button type="button" onClick={() => setCreating(true)}>+ Tạo mới</button>
       </div>
       {error && <p className="admin-error" role="alert">{error}</p>}
 
       {campaigns.length === 0 ? (
-        <p className="admin-empty">Chưa có chiến dịch nào.</p>
+        <p className="admin-empty">Chưa có hoạt động nào.</p>
       ) : (
         <div className="table-wrap">
           <table className="admin-table">
-            <caption>Danh sách chiến dịch</caption>
+            <caption>Danh sách hoạt động</caption>
             <thead>
               <tr>
                 <th>Slug</th>
@@ -444,7 +444,7 @@ export default function CampaignsSection({ onAccessError }: Props) {
                     <div className="admin-actions">
                       <button
                         type="button"
-                        aria-label={`Sửa chiến dịch ${c.name}`}
+                        aria-label={`Sửa hoạt động ${c.name}`}
                         onClick={() => { void handleEdit(c.id) }}
                       >
                         Sửa
@@ -453,9 +453,9 @@ export default function CampaignsSection({ onAccessError }: Props) {
                         <button
                           type="button"
                           className="btn-warn"
-                          aria-label={`Kích hoạt chiến dịch ${c.name}`}
+                          aria-label={`Kích hoạt hoạt động ${c.name}`}
                           onClick={() => {
-                            if (window.confirm(`Kích hoạt chiến dịch "${c.name}"?\nChiến dịch đang hoạt động sẽ bị đóng.`)) {
+                            if (window.confirm(`Kích hoạt hoạt động "${c.name}"?\nHoạt động đang diễn ra sẽ bị đóng.`)) {
                               void handleActivate(c.id)
                             }
                           }}
@@ -467,7 +467,7 @@ export default function CampaignsSection({ onAccessError }: Props) {
                         <button
                           type="button"
                           className="btn-ghost"
-                          aria-label={`Đóng chiến dịch ${c.name}`}
+                          aria-label={`Đóng hoạt động ${c.name}`}
                           onClick={() => { void handleClose(c.id) }}
                         >
                           Đóng

@@ -116,7 +116,7 @@ export default function ThemeSection({ onAccessError }: Props) {
   }
 
   if (campaigns.length === 0 && !loadError) {
-    return <p>Chưa có chiến dịch cây thông nào. Tạo chiến dịch ở mục «Chiến dịch» trước.</p>
+    return <p>Chưa có hoạt động cây thông nào. Tạo hoạt động ở mục «Hoạt động» trước.</p>
   }
 
   return (
@@ -129,7 +129,7 @@ export default function ThemeSection({ onAccessError }: Props) {
 
       {campaigns.length > 1 && (
         <label>
-          Chiến dịch{' '}
+          Hoạt động{' '}
           <select value={campaignId ?? ''} onChange={(e) => setCampaignId(Number(e.target.value))}>
             {campaigns.map((c) => (
               <option key={c.id} value={c.id}>{c.name} ({c.status === 'draft' ? 'nháp' : c.status})</option>

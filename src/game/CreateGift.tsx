@@ -386,14 +386,14 @@ export default function CreateGift({
         {/* ── Campaign closed ───────────────────────────────────────── */}
         {user && !campaignOpen && (
           <div className="create-gift-closed" role="status">
-            <p>{closedReason ?? 'Chiến dịch đã kết thúc.'}</p>
+            <p>{closedReason ?? 'Hoạt động đã kết thúc.'}</p>
           </div>
         )}
 
         {/* ── Limit reached ─────────────────────────────────────────── */}
         {user && campaignOpen && limitReached && (
           <div className="create-gift-limit" role="status">
-            <p>Bạn đã treo đủ {giftsPerUser} quà trong chiến dịch này.</p>
+            <p>Bạn đã treo đủ {giftsPerUser} quà trong hoạt động này.</p>
           </div>
         )}
 
@@ -693,7 +693,7 @@ function CardEditor({
           </div>
         ) : templatesReady ? (
           <p className="create-gift-editor-hint" role="status">
-            Chiến dịch này chưa có ảnh nền. Quản trị viên cần tạo mẫu thiệp cho chiến dịch trong trang quản lý.
+            Hoạt động này chưa có ảnh nền. Quản trị viên cần tạo mẫu thiệp cho hoạt động trong trang quản lý.
           </p>
         ) : (
           <p className="create-gift-editor-hint">Đang tải ảnh nền…</p>

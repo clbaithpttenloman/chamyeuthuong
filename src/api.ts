@@ -483,7 +483,7 @@ export async function uploadThemeImage(campaignId: number, slot: string, file: B
   }
   if (res.status === 413) return { ok: false, errors: ['Ảnh vượt quá dung lượng cho ô này.'] }
   if (res.status === 409) {
-    return { ok: false, errors: ['Chiến dịch đã hết dung lượng ảnh chủ đề. Đặt ô khác về mặc định rồi thử lại.'] }
+    return { ok: false, errors: ['Hoạt động đã hết dung lượng ảnh chủ đề. Đặt ô khác về mặc định rồi thử lại.'] }
   }
   await expectOk(res)
   return { ok: false, errors: ['Lỗi không xác định.'] }

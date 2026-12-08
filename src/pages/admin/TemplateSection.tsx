@@ -289,7 +289,7 @@ export default function TemplateSection({
                 </span>
                 {tpl.campaignId !== undefined && tpl.campaignId !== 1 && (
                   <span style={{ fontSize: '0.78rem', color: '#78716c', marginLeft: '0.4rem' }}>
-                    {'Chiến dịch '}{tpl.campaignId}
+                    {'Hoạt động '}{tpl.campaignId}
                   </span>
                 )}
               </div>
@@ -329,12 +329,12 @@ export default function TemplateSection({
               {/* Phase 2: Campaign select — hidden when campaigns are unavailable (401 / not loaded). */}
               {campaignsLoaded && campaigns.length > 0 && (
                 <label htmlFor="template-campaign-select">
-                  Chiến dịch
+                  Hoạt động
                   <select
                     id="template-campaign-select"
                     value={form.campaignId}
                     onChange={(e) => setForm((f) => ({ ...f, campaignId: parseInt(e.target.value, 10) }))}
-                    aria-label="Chọn chiến dịch cho mẫu thiệp"
+                    aria-label="Chọn hoạt động cho mẫu thiệp"
                   >
                     {campaigns.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -342,7 +342,7 @@ export default function TemplateSection({
                       </option>
                     ))}
                   </select>
-                  <small>Mẫu chỉ hiển thị cho học sinh trong chiến dịch này.</small>
+                  <small>Mẫu chỉ hiển thị cho học sinh trong hoạt động này.</small>
                 </label>
               )}
 

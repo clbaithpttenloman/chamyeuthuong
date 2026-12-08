@@ -82,7 +82,7 @@ export default function CampaignPage() {
   if (notFound || !campaign || !slug) {
     return (
       <section className="wall-hero">
-        <p>Không tìm thấy chiến dịch.</p>
+        <p>Không tìm thấy hoạt động.</p>
       </section>
     )
   }
@@ -109,8 +109,8 @@ export default function CampaignPage() {
       {!campaign.open && (
         <p className="note">
           {campaign.status === 'closed'
-            ? 'Chiến dịch đã kết thúc.'
-            : 'Chiến dịch sắp diễn ra — hãy quay lại sau!'}
+            ? 'Hoạt động đã kết thúc.'
+            : 'Hoạt động sắp diễn ra — hãy quay lại sau!'}
         </p>
       )}
     </section>
