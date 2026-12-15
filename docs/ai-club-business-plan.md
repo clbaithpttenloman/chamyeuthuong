@@ -65,6 +65,56 @@ Mỗi tính năng bên dưới phải gỡ ít nhất một rào cản trong dan
 ### Để sau, cần quyết định riêng
 15. **Công cụ AI chạy trực tiếp trên website.** Có chi phí API và rủi ro nội dung AI tạo ra. Chỉ làm khi đã chốt ngân sách và cách kiểm duyệt.
 
+## 5A. Hoạt động giữ người dùng ở lại (AI chạy bên ngoài, website chỉ giữ kết quả)
+
+**Nguyên tắc: "AI chạy ngoài, kết quả ở trong".** Học sinh dùng công cụ AI miễn phí họ đã có (chatbot, tạo ảnh, v.v.). Website chỉ giao đề, nhận kết quả, cho bình chọn, tính điểm và trưng bày. Website không gọi mô hình AI nào, nên chi phí chạy AI là 0.
+
+Cách này hợp lý ở giai đoạn đầu vì:
+- Không tốn token, không cần khóa API, không có rủi ro hóa đơn tăng đột ngột.
+- Học sinh học dùng công cụ thật mà các em sẽ dùng sau này, thay vì một bản thu nhỏ trong web của mình.
+- Website chỉ làm những việc nó đã giỏi: tài khoản, thả tim, báo cáo, bảng xếp hạng, kiểm duyệt.
+
+Cái giá phải chấp nhận:
+- Không kiểm chứng được kết quả có thật sự do AI tạo ra và prompt có đúng như khai hay không. Giảm thiểu: ghi rõ công cụ dùng, yêu cầu nộp cả prompt, chấp nhận đây là hoạt động dựa trên sự trung thực.
+- Mỗi công cụ ngoài có điều kiện tuổi và tài khoản riêng. Cần kiểm tra điều khoản hiện hành của từng công cụ trước khi giới thiệu cho học sinh, và có phương án khi học sinh không có tài khoản.
+- Không công bằng nếu công cụ trả phí cho kết quả tốt hơn. Quy tắc: chỉ dùng công cụ miễn phí.
+- Dán thông tin cá nhân vào công cụ ngoài là rủi ro. Mỗi hoạt động phải nhắc: không nhập tên thật, số điện thoại, ảnh người thật.
+
+### Bảy hoạt động
+
+| Hoạt động | Cách chơi | AI chạy ở đâu | Website lưu gì | Giữ người dùng bằng gì |
+|---|---|---|---|---|
+| **AI Quiz** | Câu hỏi ngắn về AI: "AI hay người viết?", "AI đúng hay sai?", kiến thức nền | Không có AI | Bộ câu hỏi, đáp án (chỉ ở server), điểm | Quiz hàng tuần, chuỗi ngày chơi, bảng điểm |
+| **AI Detective** | Xem ảnh, văn bản, tin tức; đoán thật hay do AI tạo, rồi tìm dấu hiệu | Không có AI (tác phẩm do admin chuẩn bị trước) | Vụ án, đáp án, lời giải thích, điểm | "Vụ án của tuần", giải thích sau mỗi lượt, dạy nhận biết thông tin giả |
+| **AI Art Challenge** | Mỗi tuần một chủ đề; tạo ảnh bằng công cụ ngoài rồi nộp | Công cụ ngoài, học sinh tự dùng | Ảnh (nén), prompt, tên công cụ, thả tim, báo cáo | Chủ đề mới mỗi tuần, thả tim, top tuần |
+| **Prompt Battle** | Cùng một đề; mỗi người viết prompt, chạy ngoài, nộp prompt và kết quả; bình chọn ẩn tên | Công cụ ngoài | Prompt, kết quả, phiếu bầu | Đấu theo vòng, xếp hạng, học cách viết prompt tốt hơn |
+| **AI Learning Paths** | Chuỗi bài ngắn: đọc hoặc xem tài liệu ngoài, làm nhiệm vụ, nộp bằng chứng | Công cụ ngoài | Lộ trình, tiến độ, bằng chứng (link, ảnh, văn bản) | Huy hiệu từng cấp, thấy được mình tiến bộ |
+| **Creative Products** | Nhóm làm sản phẩm dài hạn (poster, video, bài hát, chatbot, app nhỏ) | Công cụ ngoài | Mô tả, link, ảnh bìa, quá trình, nhận xét của cố vấn | Có sản phẩm thật, được cố vấn góp ý, được ghi nhận |
+| **Digital Exhibition** | Phòng triển lãm số tuyển từ Art, Prompt Battle và Creative Products theo chủ đề và thời gian | Không có AI | Danh sách tác phẩm được chọn, lời giới thiệu | Sự kiện mở và đóng theo mùa, đẹp để chia sẻ, đầu ra cho mọi hoạt động khác |
+
+### Phân loại theo chi phí
+
+| Mức | Hoạt động | Chi phí chính |
+|---|---|---|
+| 0: nội dung tĩnh, không lưu file của người dùng | AI Quiz, AI Detective, AI Learning Paths | Đọc D1 |
+| 1: có tải ảnh hoặc file lên | AI Art Challenge, Prompt Battle, Creative Products, Digital Exhibition | Dung lượng lưu trữ, giới hạn kích thước và số lượt nộp, công sức kiểm duyệt |
+| 2: AI chạy trên website (chưa làm) | Gợi ý cho Prompt Battle, chatbot hướng dẫn | Token. Chỉ xem xét khi có ngân sách; nếu làm thì có hạn mức theo ngày và theo người |
+
+Hạn mức lưu trữ và giới hạn của D1 cần kiểm tra lại với tài liệu hiện hành trước khi cho tải ảnh hàng loạt. Code hiện có đã nén ảnh phía client (`src/imageCompress.ts`) và có đường tải ảnh cho admin (`worker/images.ts`).
+
+### Một vòng lặp chung để giữ người dùng
+- **Nhịp tuần** (ví dụ, chỉnh theo lịch CLB): đầu tuần có Quiz, giữa tuần có Detective, cuối tuần có Art Challenge hoặc Prompt Battle. Cuối tháng có Digital Exhibition.
+- **Điểm khám phá chung**: mọi hoạt động cộng vào một điểm duy nhất. Điểm mở huy hiệu và các cấp của Learning Paths. Học sinh chơi gì cũng thấy mình tiến bộ.
+- **Đầu ra đổ về triển lãm**: tác phẩm hay của Art, Battle, Products được chọn vào triển lãm. Học sinh làm vì muốn được trưng bày.
+- **Từ người chơi thành thành viên**: học sinh ngoài CLB chơi được Quiz, Detective và xem triển lãm. Muốn nộp bài, vào nhóm Creative Products và nhận huy hiệu cấp cao thì xin tham gia CLB.
+
+### Khớp với nền hiện có
+- Thả tim, báo cáo, tự ẩn khi bị báo cáo, hàng đợi admin, cấm tài khoản: dùng lại cho Art, Battle, Products.
+- Mô hình "hoạt động" (`campaign`): mỗi hoạt động là một loại mới. Loại hoạt động hiện bị ràng buộc bằng `CHECK (kind IN ('teacher_cards','gift_tree'))` trong schema, nên thêm loại mới cần một bước nâng cấp schema (dựng lại bảng). Đây là việc cho giai đoạn B, không làm trước 24/12.
+- Bảng xếp hạng và thả tim: dùng lại cho top tuần.
+- Nội dung do học sinh nộp là ảnh và văn bản của học sinh vị thành niên. Cần cân nhắc duyệt trước khi hiện công khai (khác với Noel đang duyệt sau), ít nhất cho vài lượt nộp đầu của mỗi tài khoản. Chốt ở thiết kế bảo mật.
+- Cấm ảnh tạo ra từ người thật, đặc biệt bạn bè và giáo viên. Cần ghi trong luật mỗi hoạt động.
+
 ## 6. Ngoài CLB và trong CLB được thấy gì
 
 | | Ngoài CLB (học sinh và giáo viên) | Trong CLB |
@@ -101,9 +151,11 @@ Chưa đặt con số vì chưa có số liệu hiện tại. Cần ghi lại s�
 | Giai đoạn | Nội dung | Điều kiện |
 |---|---|---|
 | 0 | Giữ Noel ổn định đến 24/12, thu thập thông tin thật của CLB (mục 10) | Đang diễn ra |
-| A | Trang chủ mới, trưng bày sản phẩm, "CLB có chỗ cho bạn", thông tin thực tế, thử thách 5 phút (tĩnh trước) | Chỉ nội dung và giao diện, không đổi schema |
+| A | Trang chủ mới, trưng bày sản phẩm, "CLB có chỗ cho bạn", thông tin thực tế, thử thách 5 phút (tĩnh trước), AI Quiz và AI Detective bản đầu (mức 0, nội dung nạp bằng file) | Chỉ nội dung và giao diện, không đổi schema. Điểm lưu ở trình duyệt, chưa gắn tài khoản |
+| A2 | AI Learning Paths bản đọc (liệt kê bài, chưa theo dõi tiến độ) | Như A |
 | B | Đơn xin tham gia, duyệt đơn, loại người dùng (học sinh hoặc giáo viên), thành viên | Cần thiết kế bảo mật (xem `.kiro/delivery/2026-12-08-ai-club/plan.md`) |
-| C | Lộ trình, huy hiệu, bảng ý tưởng, trang cá nhân, buổi demo | Sau khi có thành viên đầu tiên |
+| C | AI Art Challenge, Prompt Battle (mức 1), điểm khám phá chung, huy hiệu, theo dõi tiến độ Learning Paths | Cần giai đoạn B, thiết kế bảo mật cho nội dung học sinh nộp |
+| C2 | Creative Products, Digital Exhibition, bảng ý tưởng, trang cá nhân, buổi demo | Sau khi có thành viên đầu tiên |
 | D | Góc giáo viên, vai trò cố vấn | Song song với C |
 | E | Công cụ AI trên web | Quyết định riêng |
 
