@@ -124,7 +124,7 @@ Hoạt động hằng tuần cần nội dung hằng tuần. Hết nội dung l�
 
 ## 11. Thước đo thành công
 
-Chưa đặt con số vì chưa có số liệu gốc. Đo 2 tuần đầu để lấy mức gốc, sau đó CLB cùng đặt mục tiêu. Chỉ dùng bộ đếm tổng hợp, không theo dõi cá nhân.
+Chưa đặt con số vì chưa có số liệu gốc. Đo 2 tuần đầu để lấy mức gốc, sau đó CLB cùng đặt mục tiêu. Chỉ dùng số liệu tổng hợp, không theo dõi cá nhân. Bộ đếm riêng của website có từ Phase 2; Phase 1 chưa có.
 
 - Tỷ lệ người mở trang chủ rồi bắt đầu một thử thách; tỷ lệ bắt đầu rồi hoàn thành.
 - Số người hoàn thành ≥ 1 thử thách mỗi tuần, và số người quay lại tuần kế.
@@ -140,7 +140,7 @@ Cùng cách đánh số với `epic.md`.
 | Phase | Nội dung | Ghi chú |
 |---|---|---|
 | 0. Chuẩn bị | Thu thập thông tin thật (mục 14), soạn nội dung 4 tuần, tạo D1 staging, xác nhận cấu hình deploy, sửa lỗi eslint | Không đổi mã sản phẩm |
-| 1. Cửa chính | Trang chủ mới, trang CLB, "Tuần này", Quiz và Detective luyện tập, lộ trình bản đọc, quy tắc an toàn, bộ đếm | Thuần tĩnh, không đổi schema hay API. Điểm chỉ lưu ở trình duyệt |
+| 1. Cửa chính | Trang chủ mới, trang CLB, "Tuần này", Quiz và Detective luyện tập, lộ trình bản đọc, quy tắc an toàn | Thuần tĩnh, không đổi schema hay API. Điểm chỉ lưu ở trình duyệt |
 | 2. Danh tính, thành viên, điểm | Loại người dùng, đơn xin tham gia và duyệt, thử thách xếp hạng chấm trên server, điểm và huy hiệu, admin nhập thử thách | Có bảng mới; cần review bảo mật |
 | 3. Sáng tạo và triển lãm | Art Challenge, thả tim, báo cáo, duyệt trước, triển lãm | Cần chốt đồng ý của nhà trường và phương án lưu ảnh (R2 hay D1) |
 | 4. Học và làm ra | Tiến độ lộ trình, Prompt Battle, Creative Products, cố vấn, góc giáo viên | |
