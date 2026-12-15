@@ -1,6 +1,6 @@
 # Kế hoạch kinh doanh: làm cho học sinh muốn vào CLB AI
 
-Trạng thái: bản nháp trên nhánh `feat/ai-club-direction`. Chưa đụng mã nguồn, không ảnh hưởng hoạt động Noel đang chạy.
+Trạng thái: bản nháp trên nhánh `feat/ai-club-direction`. Thiết kế chi tiết và yêu cầu nằm ở `.kiro/delivery/2026-12-08-ai-club/` (epic, PRD, requirements, plan). Chưa đụng mã nguồn, không ảnh hưởng hoạt động Noel đang chạy.
 
 Câu hỏi của kế hoạch này: **website cần có gì để một học sinh hoặc giáo viên thấy "mình muốn vào CLB AI"?** Đăng ký chỉ là bước cuối của phễu. Phần lớn công việc nằm ở các bước trước.
 
@@ -122,12 +122,13 @@ Hạn mức lưu trữ và giới hạn của D1 cần kiểm tra lại với t�
 | Xem sản phẩm, câu chuyện, lịch sinh hoạt | Có | Có |
 | Thử thách 5 phút | Có, không cần tài khoản | Có, tính vào tiến độ |
 | Tham gia hoạt động (Noel, thả tim) | Có, cần tài khoản | Có |
+| Nộp bài Art Challenge, Prompt Battle (cần tài khoản) | Có, học sinh và giáo viên đã xác minh | Có |
 | Lộ trình học và huy hiệu | Xem trước | Đầy đủ |
 | Bảng ý tưởng, nhóm dự án, cố vấn | Không | Có |
 | Trang cá nhân, chứng nhận | Không | Có |
 | Duyệt đơn, quản lý nội dung | Không | Chỉ quản trị viên |
 
-Nguyên tắc: người ngoài CLB phải thấy đủ để muốn vào, nhưng phần "làm ra" và "được ghi nhận" chỉ dành cho thành viên. Đó là lý do để xin tham gia.
+Nguyên tắc: người ngoài CLB được chơi và nộp bài để thấy CLB hấp dẫn (phễu rộng). Dự án nhóm, cố vấn, chứng nhận và huy hiệu cấp cao là phần chỉ dành cho thành viên. Đó là lý do để xin tham gia.
 
 ## 7. Điều khiến người ta tin và ở lại
 - **Bằng chứng thật**: sản phẩm của trường, của bạn mình, không phải ví dụ nước ngoài.

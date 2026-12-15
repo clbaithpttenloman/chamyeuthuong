@@ -646,3 +646,24 @@ Used on gift create, also by client-side form validation (`src/game/createGiftVa
   `worker/themeInspect.test.ts`. The byte layouts were written from the format notes, not re-checked against the
   published specs; review them against the PNG and WebP specs before relying on them for untrusted files.
 
+
+## Cloudflare Free-plan limits relevant to the AI club (verified 2026-12-08)
+
+Sources: https://developers.cloudflare.com/workers/platform/limits/ · https://developers.cloudflare.com/d1/platform/limits/ · https://developers.cloudflare.com/d1/platform/pricing/ · https://developers.cloudflare.com/r2/pricing/
+
+| Limit | Workers Free |
+|---|---|
+| Worker requests | 100,000 / day, resets 00:00 UTC. Over the limit the route returns error 1027 (fail closed) |
+| CPU time per request | 10 ms |
+| Subrequests per invocation | 50 (D1 queries count; a `db.batch()` counts as one) |
+| D1 rows read | 5 million / day |
+| D1 rows written | 100,000 / day (each index entry is an extra row written) |
+| D1 database size | 500 MB per database, 5 GB per account |
+| D1 max row / string / BLOB | 2 MB |
+| D1 Time Travel | 7 days |
+| R2 free tier (Standard) | 10 GB-month storage, 1 M Class A, 10 M Class B per month; egress free. Needs R2 enabled on the account |
+
+Consequences used by the AI club plan:
+- Base64 images in D1 (+33%) fill a 500 MB database fast: 1,000 images of 120 KB cost about 160 MB.
+- Every `/api/*` call counts against the 100,000 daily requests; static files under `dist/` are not routed to the Worker (`run_worker_first: ["/api/*"]`). Whether static-asset requests are billed against the daily request quota was not checked; confirm before relying on it.
+- Write budget, not read budget, is the binding D1 constraint.
