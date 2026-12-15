@@ -194,7 +194,8 @@ Giữ chân dựa vào bốn thứ theo thứ tự quan trọng. Điểm và huy
 |---|---|---|---|---|---|---|
 | Xem trang, triển lãm, chơi luyện tập | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Thử thách xếp hạng, điểm, huy hiệu | | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Nộp bài Art và Battle, thả tim, báo cáo | | ✓ | ✓ (đã xác minh) | ✓ | ✓ | ✓ |
+| Nộp bài Art và Battle | | ✓ | ✓ (chỉ giáo viên đã xác minh) | ✓ | ✓ | ✓ |
+| Thả tim, báo cáo | | ✓ | ✓ (kể cả chưa xác minh) | ✓ | ✓ | ✓ |
 | Xin tham gia | | ✓ | ✓ | | | |
 | Tạo dự án (Creative Products) | | | | ✓ | ✓ | ✓ |
 | Nhận xét dự án | | | | | ✓ | ✓ |
@@ -236,11 +237,11 @@ Hoạt động hằng tuần cần nội dung hằng tuần. Hết nội dung l�
 
 **MVP không gồm**: tài khoản mới, điểm và huy hiệu, nộp bài, thử thách xếp hạng, Art Challenge, Prompt Battle, Creative Products trên web, triển lãm số có nộp, AI chạy trên web. Tất cả đã nằm trong các phase sau (mục 15).
 
-**Cổng quyết định trước Phase 2** (đo sau ít nhất 2 tuần): chỉ bắt đầu đổi schema và tài khoản khi (a) có số liệu gốc cho phễu ở mục 14, (b) có người đến buổi thử và có đơn xin tham gia thật, (c) có đủ người dẫn workshop và duyệt đơn. Nếu không đạt, sửa trang chủ, nội dung và buổi thử trước, rồi đo lại.
+**Cổng quyết định trước Phase 2** (đo sau ít nhất 2 tuần): chỉ bắt đầu đổi schema và tài khoản khi (a) có số liệu thủ công cho các bước 4 đến 7 của phễu (buổi thử, đơn, nguồn biết CLB, hội nhập) và số lượt xem nếu số liệu của Cloudflare dùng được; số liệu bước 2 và 3 từ chính website chỉ có sau Phase 2 nên **không** là điều kiện của cổng, (b) có người đến buổi thử và có đơn xin tham gia thật, (c) có đủ người dẫn workshop và duyệt đơn. Nếu không đạt, sửa trang chủ, nội dung và buổi thử trước, rồi đo lại.
 
 ## 14. Thước đo chuyển đổi
 
-Chỉ dùng số liệu tổng hợp, không theo dõi cá nhân. Người chưa đăng nhập không có định danh, nên không đo được "quay lại" của họ; việc đó chỉ đo được từ Phase 2 (có tài khoản). Con số trong cột "Giả thuyết khởi điểm" **không phải cam kết**. Chúng là mức để so sánh ban đầu và phải được thay bằng số liệu gốc sau 2 tuần đo.
+Chỉ dùng số liệu tổng hợp, không theo dõi cá nhân. Người chưa đăng nhập không có định danh, nên không đo được "quay lại" của họ; việc đó chỉ đo được từ Phase 2 (có tài khoản). Bộ đếm riêng của website cũng chỉ có từ Phase 2 và đếm cả lượt chơi luyện tập bằng một yêu cầu đếm tổng hợp không chứa kết quả; Phase 1 chưa có bộ đếm nào. Con số trong cột "Giả thuyết khởi điểm" **không phải cam kết**. Chúng là mức để so sánh ban đầu và phải được thay bằng số liệu gốc sau 2 tuần đo.
 
 | Bước | Chỉ số | Cách tính | Nguồn | Có từ | Giả thuyết khởi điểm |
 |---|---|---|---|---|---|
