@@ -211,6 +211,7 @@ Giáo viên đăng ký ở trạng thái chưa xác minh (quyền như học sin
 - **Cam kết thời gian rõ**: nói trước mỗi tuần mất bao lâu.
 - **Bài của học sinh được duyệt trước** ở giai đoạn đầu: tài khoản chưa có 3 bài được duyệt thì bài chờ admin; sau đó đăng ngay, vẫn có báo cáo và tự ẩn. Cấm ảnh người thật.
 - **Quyền riêng tư**: trang công khai chỉ hiện nickname và lớp (tùy chọn). Đơn xin tham gia chỉ admin đọc và bị xóa khi từ chối hoặc khi xóa tài khoản.
+- **Kênh nộp đơn tạm của MVP** phải có người chịu trách nhiệm dữ liệu, danh sách người được đọc, thời hạn lưu và căn cứ đồng ý phù hợp với học sinh vị thành niên, đã được nhà trường duyệt, trước khi công khai.
 - **Cần có sự đồng ý của nhà trường** (và có thể của phụ huynh) trước khi đăng công khai ảnh tác phẩm học sinh.
 - **Buổi thử và workshop ngoài đời** có ít nhất một giáo viên hoặc người lớn có trách nhiệm có mặt. Không bắt học sinh tạo tài khoản ở công cụ ngoài khi chưa kiểm điều kiện tuổi của công cụ đó; dùng máy chung hoặc để người dẫn thao tác mẫu.
 

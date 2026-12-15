@@ -182,6 +182,7 @@ Số cha: FR/NFR trong `requirements.md`. Ưu tiên: **M** = phải có để ch
 | MVP-FR-15 | The system shall keep every existing route and its behavior unchanged: `/ve-clb-ai`, `/gui-thiep`, `/t/:token`, `/admin`, `/dang-ky`, `/dang-nhap`, `/:slug` and the 20/11 pages. | M | FR-4 |
 | MVP-FR-16 | The system shall remember which challenges the visitor finished and which path steps were ticked, in the browser's local storage only, and shall show a "Đã chơi" mark; if storage is unavailable the pages shall still work. | S | FR-6 |
 | MVP-FR-17 | When the challenge loader receives a response that is not valid JSON of the expected shape (including the HTML page that the single-page-application fallback returns with status 200 for a missing file), it shall treat the challenge as not found and show the "Không tìm thấy" page. | M | FR-5 |
+| MVP-FR-18 | The temporary application channel shall have a named data controller, a named list of people who may read the answers, a stated retention period after the decision, a consent basis appropriate for minors that the school has approved, and no third-party trackers; the page `/tham-gia` shall state all of these. | M | FR-16 |
 
 ### Nội dung tối thiểu trước khi công khai (MVP-NFR-9)
 - 4 Quiz và 4 Detective, mỗi thử thách 5 đến 10 mục, có lời giải.
@@ -221,6 +222,7 @@ Số cha: FR/NFR trong `requirements.md`. Ưu tiên: **M** = phải có để ch
 | MVP-NFR-7 | The pages shall work on current Chrome and Edge for desktop and Android, and Safari on iOS. | NFR-5 |
 | MVP-NFR-8 | The change shall not alter any table, column or `/api/*` route, and the existing test suite shall still pass. | NFR-8 |
 | MVP-NFR-9 | Public launch shall not happen before the minimum content above is ready and reviewed. | NFR-9 |
+| MVP-NFR-10 | Public launch shall not happen before the school has approved the temporary application channel (MVP-FR-18) and the open questions on data policy and teacher verification are answered. | NFR-11 |
 
 ## 6. Tiêu chí chấp nhận
 
@@ -261,6 +263,9 @@ Cách kiểm: **A** = tự động (vitest), **T** = thủ công trên thiết b
 | MVP-AC-31 | Cho kênh nộp đơn tạm, khi người dùng bấm "Xin tham gia", thì tới đúng biểu mẫu do CLB quản lý, và trang `/tham-gia` đã ghi rõ biểu mẫu chỉ hỏi họ tên, lớp, cách liên hệ, lý do quan tâm. | T | MVP-FR-12 |
 | MVP-AC-32 | Cho đường dẫn `/thu-thach/khong-ton-tai` và một tệp JSON không có thật, khi tải, thì hiện trang "Không tìm thấy" có nút về `/tuan-nay`, không hiện màn hình trống hay lỗi trình duyệt. | A | MVP-FR-17 |
 | MVP-AC-33 | Cho DB production trước khi deploy, khi chạy kiểm tra slug, thì không có campaign nào dùng slug trùng `tuan-nay`, `thu-thach`, `san-pham`, `lo-trinh`, `clb`, `giao-vien`, `tham-gia`. | T | MVP-FR-1 |
+| MVP-AC-34 | Cho tệp nội dung có chuỗi chứa `<script>` hoặc thẻ HTML ở tiêu đề, câu hỏi, lời giải, mô tả sản phẩm hay FAQ, khi hiển thị, thì hiện nguyên văn như chữ và không có gì chạy. | A | MVP-FR-13 |
+| MVP-AC-35 | Cho `/tham-gia`, khi mở, thì nêu rõ người chịu trách nhiệm dữ liệu, ai được đọc, thời hạn lưu sau quyết định, căn cứ đồng ý, và biểu mẫu không có công cụ theo dõi bên thứ ba. | T | MVP-FR-18 |
+| MVP-AC-36 | Cho ngày dự kiến công khai, khi kiểm cổng khởi chạy, thì có văn bản hoặc tin nhắn xác nhận của nhà trường về kênh nộp đơn tạm. | T | MVP-NFR-10 |
 
 ### Tiêu chí chuyển tiếp sang Phase 2 (cổng quyết định, từ `docs/ai-club-business-plan.md` mục 13)
 Bắt đầu Phase 2 chỉ khi: (a) đã đo ít nhất 2 tuần và có số liệu thủ công cho các bước 4 đến 7 của phễu (số liệu bước 2 và 3 từ website chỉ có sau Phase 2 nên không là điều kiện); (b) đã có người dự buổi thử và có đơn xin tham gia thật; (c) có đủ người dẫn workshop và người duyệt đơn.
