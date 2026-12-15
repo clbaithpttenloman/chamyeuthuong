@@ -248,7 +248,7 @@ Chỉ dùng số liệu tổng hợp, không theo dõi cá nhân. Người chưa
 | 1 Biết đến | Lượt xem trang chủ; số người vào từ mã QR | Đếm | Số liệu có sẵn của Cloudflare (chưa kiểm); bộ đếm website từ Phase 2 | P1 (một phần), P2 | Chỉ ghi nhận, chưa đặt mục tiêu |
 | 2 Thử | Tỷ lệ bắt đầu thử thách | Bắt đầu / lượt xem trang chủ | Bộ đếm `challenge_start` | P2 | ≥ 30% |
 | 2 Thử | Tỷ lệ hoàn thành thử thách | Hoàn thành / bắt đầu | `challenge_finish` | P2 | ≥ 60% |
-| 3 Quan tâm | Tỷ lệ bấm "Đến buổi thử" hoặc "Xin tham gia" | Bấm / lượt xem trang CLB | Bộ đếm `club_view`, `cta_click`, `apply` (hai khóa đầu cần thêm vào danh sách của `metric_daily`) | P2 | ≥ 8% |
+| 3 Quan tâm | Tỷ lệ bấm "Đến buổi thử" hoặc "Xin tham gia" | Bấm / lượt xem trang CLB | Bộ đếm `club_view`, `cta_click`, `apply` | P2 | ≥ 8% |
 | 4 Đến thử | Số người dự buổi thử; nguồn biết CLB | Điểm danh, hỏi tại chỗ | Thủ công | P0 | Ghi nhận từ buổi đầu |
 | 5 Xin tham gia | Số đơn mỗi tháng; tỷ lệ đơn đến từ người đã dự buổi thử | Đếm | Kênh đơn tạm (MVP) hoặc admin (P2) | P0 | Ghi nhận; đặt mục tiêu sau baseline |
 | 5 Xin tham gia | Thời gian trả lời đơn (trung vị) | Ngày nộp tới ngày trả lời | Admin | P0 | ≤ 3 ngày |
