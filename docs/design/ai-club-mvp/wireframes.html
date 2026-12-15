@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe MVP — CLB AI</title>
+<style>
+  :root { --ink:#222; --line:#444; --grey:#e6e6e6; --mid:#cfcfcf; --dark:#888; --accent:#1d4ed8; --warn:#b91c1c; --ok:#166534; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:24px; font:14px/1.45 system-ui, "Be Vietnam Pro", sans-serif; color:var(--ink); background:#f6f6f6; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .intro { max-width:880px; margin:0 0 24px; color:#444; }
+  .intro code { background:#eee; padding:0 4px; }
+  .board { display:flex; flex-wrap:wrap; gap:32px; align-items:flex-start; }
+  figure { margin:0; }
+  figcaption { font-weight:700; margin:0 0 8px; }
+  .frame { background:#fff; border:2px solid var(--line); border-radius:14px; width:360px; overflow:hidden; }
+  .frame.wide { width:880px; }
+  .legend { width:360px; margin:8px 0 0; padding:0 0 0 18px; font-size:12px; color:#333; }
+  .legend.wide { width:880px; }
+  .legend li { margin:2px 0; }
+  .bar { display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border-bottom:1px solid var(--mid); background:#fafafa; font-weight:700; }
+  .bar .menu { border:1px solid var(--line); border-radius:6px; padding:4px 10px; font-weight:400; }
+  .bar nav { display:flex; gap:16px; font-weight:400; }
+  .sec { padding:14px 12px; border-bottom:1px dashed var(--mid); position:relative; }
+  .sec h2 { font-size:15px; margin:0 0 8px; }
+  .sec h1 { font-size:20px; margin:0 0 6px; line-height:1.25; }
+  .sub { color:#555; margin:0 0 10px; }
+  .btn { display:block; text-align:center; border:2px solid var(--line); border-radius:8px; padding:11px 10px; min-height:44px; font-weight:700; margin:8px 0; }
+  .btn.primary { background:var(--ink); color:#fff; }
+  .btn.inline { display:inline-block; margin:4px 6px 4px 0; padding:8px 14px; }
+  .row { display:flex; gap:8px; }
+  .row > * { flex:1; }
+  .card { border:1px solid var(--line); border-radius:10px; padding:10px; margin:8px 0; background:#fff; }
+  .card .meta { color:#555; font-size:12px; }
+  .tag { display:inline-block; font-size:11px; border:1px solid var(--line); border-radius:99px; padding:1px 8px; margin-right:6px; }
+  .chip { display:inline-block; border:1px solid var(--line); border-radius:99px; padding:6px 12px; margin:3px 4px 3px 0; min-height:32px; }
+  .img { height:110px; border:1px solid var(--line); background:
+    linear-gradient(to top right, transparent calc(50% - 1px), var(--dark) 50%, transparent calc(50% + 1px)),
+    linear-gradient(to top left, transparent calc(50% - 1px), var(--dark) 50%, transparent calc(50% + 1px)), var(--grey);
+    display:flex; align-items:flex-end; justify-content:flex-start; font-size:11px; color:#333; }
+  .img span { background:#fff; padding:1px 6px; margin:4px; border:1px solid var(--mid); }
+  .img.tall { height:170px; }
+  .opt { border:2px solid var(--line); border-radius:8px; padding:11px 12px; margin:8px 0; min-height:44px; }
+  .opt.ok { border-color:var(--ok); background:#ecfdf5; font-weight:700; }
+  .opt.bad { border-color:var(--warn); background:#fef2f2; }
+  .progress { height:8px; border:1px solid var(--line); border-radius:6px; margin:6px 0 10px; overflow:hidden; }
+  .progress i { display:block; height:100%; width:30%; background:var(--dark); }
+  .box { border:1px solid var(--line); background:var(--grey); padding:10px; border-radius:8px; margin:8px 0; }
+  .box.safe { border-style:dashed; background:#fffbe6; }
+  .hscroll { display:flex; gap:8px; overflow:hidden; }
+  .hscroll .card { min-width:150px; }
+  .cols3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+  .cols2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .step { display:flex; gap:8px; align-items:flex-start; border:1px solid var(--line); border-radius:8px; padding:8px; margin:6px 0; }
+  .check { width:22px; height:22px; border:2px solid var(--line); border-radius:4px; flex:none; text-align:center; line-height:18px; }
+  .faq { border-top:1px solid var(--mid); padding:8px 0; }
+  .n { position:absolute; right:8px; top:8px; width:20px; height:20px; border-radius:50%; background:var(--accent); color:#fff; font:700 12px/20px system-ui; text-align:center; font-style:normal; }
+  .foot { padding:12px; color:#555; font-size:12px; background:#fafafa; }
+  .foot a { margin-right:10px; text-decoration:underline; }
+  .state { color:var(--ok); font-weight:700; }
+  .state.bad { color:var(--warn); }
+  table { border-collapse:collapse; width:100%; }
+  td, th { border:1px solid var(--line); padding:6px; text-align:left; font-size:12px; }
+</style>
+</head>
+<body>
+<h1>Wireframe MVP — CLB AI</h1>
+<p class="intro">Bản phác mức thấp, điện thoại 360 px là chính. Ô có đường chéo là ảnh. Dấu <code>[ngày]</code>, <code>[phòng]</code>, <code>[kênh]</code> là chỗ giữ chỗ cho thông tin thật CLB cung cấp. Vòng tròn xanh khớp với chú thích dưới mỗi màn hình. Yêu cầu: <code>product-design.md</code> mục 5.</p>
+
+<div class="board">
+
+<!-- W1 -->
+<figure>
+<figcaption>W1 · Trang chủ (điện thoại) <code>/</code></figcaption>
+<div class="frame">
+  <div class="bar"><span>CLB AI</span><span class="menu">☰ Menu</span></div>
+  <div class="sec"><i class="n">1</i>
+    <h1>Thử AI trong 5 phút. Không cần biết code.</h1>
+    <p class="sub">CLB AI giúp bạn khám phá, học kỹ năng mới và biến ý tưởng thành sản phẩm thật.</p>
+    <div class="btn primary">Thử ngay</div>
+    <div class="btn">Xem CLB làm gì</div>
+  </div>
+  <div class="sec"><i class="n">2</i>
+    <h2>Ở CLB bạn làm gì</h2>
+    <div class="cols3">
+      <div class="card"><b>Khám phá</b><div class="meta">Thử AI, hỏi, kiểm chứng</div></div>
+      <div class="card"><b>Học</b><div class="meta">Kỹ năng mới, từng bước</div></div>
+      <div class="card"><b>Làm ra</b><div class="meta">Sản phẩm thật, cùng nhóm</div></div>
+    </div>
+  </div>
+  <div class="sec"><i class="n">3</i>
+    <h2>Tuần này</h2>
+    <div class="card"><span class="tag">Quiz</span><b>AI hay người viết?</b><div class="meta">10 câu · 3 phút · đóng CN 23:59</div></div>
+    <div class="card"><span class="tag">Detective</span><b>Vụ án ảnh giả</b><div class="meta">6 ảnh · 5 phút · đóng CN 23:59</div></div>
+    <a>Xem tất cả →</a>
+  </div>
+  <div class="sec"><i class="n">4</i>
+    <h2>CLB đã làm ra</h2>
+    <div class="hscroll">
+      <div class="card"><div class="img"><span>ảnh</span></div><b>Thiệp 20/11</b></div>
+      <div class="card"><div class="img"><span>ảnh</span></div><b>[Sản phẩm 2]</b></div>
+      <div class="card"><div class="img"><span>ảnh</span></div><b>[Sản phẩm 3]</b></div>
+    </div>
+  </div>
+  <div class="sec"><i class="n">5</i>
+    <h2>Buổi thử sắp tới</h2>
+    <div class="card"><b>[ngày] · 45 phút · [phòng]</b><div class="meta">Mở cho mọi người. Làm ra một thứ mang về.</div></div>
+    <div class="btn">Xem lịch và đến thử</div>
+  </div>
+  <div class="sec"><i class="n">6</i>
+    <h2>CLB có chỗ cho bạn</h2>
+    <span class="chip">Ý tưởng</span><span class="chip">Viết nội dung</span><span class="chip">Thiết kế</span><span class="chip">Quay dựng</span><span class="chip">Kiểm thử</span><span class="chip">Thuyết trình</span>
+  </div>
+  <div class="sec"><i class="n">7</i>
+    <b>Dành cho thầy cô →</b><div class="meta">Dùng AI an toàn trong lớp học, đặt đề bài cho học sinh.</div>
+  </div>
+  <div class="sec"><i class="n">8</i>
+    <div class="box safe">Dùng AI an toàn: không nhập thông tin cá nhân, không dùng khuôn mặt người thật, chỉ dùng công cụ miễn phí. <u>Xem đủ quy tắc</u></div>
+  </div>
+  <div class="foot"><a>Quy tắc an toàn</a><a>Giáo viên</a><a>Xin tham gia</a><a>Giới thiệu</a></div>
+</div>
+<ol class="legend">
+  <li>Lời hứa trong một câu, nút chính "Thử ngay", nút phụ. Hiện trên màn hình đầu, không cần cuộn. (MVP-FR-2)</li>
+  <li>Ba trụ cột.</li>
+  <li>Tối đa hai thử thách đang mở. Lấy từ <code>public/challenges/index.json</code>.</li>
+  <li>Tối đa ba sản phẩm, vuốt ngang.</li>
+  <li>Buổi thử kế tiếp. Nếu chưa có lịch: "Chưa có lịch. Liên hệ [kênh]".</li>
+  <li>Vai trò cho cả người không code.</li>
+  <li>Đường vào cho giáo viên.</li>
+  <li>Quy tắc an toàn rút gọn, dẫn tới <code>/clb#an-toan</code>. (MVP-FR-8)</li>
+</ol>
+</figure>
+
+<!-- W2 desktop -->
+<figure>
+<figcaption>W2 · Trang chủ (máy tính) <code>/</code></figcaption>
+<div class="frame wide">
+  <div class="bar"><span>CLB AI</span><nav><span>Tuần này</span><span>Sản phẩm</span><span>Lộ trình</span><span>Về CLB</span><span>Giáo viên</span></nav></div>
+  <div class="sec" style="padding:28px 24px"><i class="n">1</i>
+    <div class="cols2">
+      <div>
+        <h1 style="font-size:28px">Thử AI trong 5 phút. Không cần biết code.</h1>
+        <p class="sub">CLB AI giúp bạn khám phá, học kỹ năng mới và biến ý tưởng thành sản phẩm thật.</p>
+        <span class="btn primary inline">Thử ngay</span><span class="btn inline">Xem CLB làm gì</span>
+      </div>
+      <div class="img tall"><span>ảnh hoặc ảnh động nhẹ: học sinh làm việc cùng nhau</span></div>
+    </div>
+  </div>
+  <div class="sec"><i class="n">2</i>
+    <div class="cols3">
+      <div class="card"><b>Khám phá</b><div class="meta">Thử AI, hỏi, kiểm chứng</div></div>
+      <div class="card"><b>Học</b><div class="meta">Kỹ năng mới, từng bước</div></div>
+      <div class="card"><b>Làm ra</b><div class="meta">Sản phẩm thật, cùng nhóm</div></div>
+    </div>
+  </div>
+  <div class="sec"><i class="n">3</i>
+    <div class="cols2">
+      <div><h2>Tuần này</h2>
+        <div class="card"><span class="tag">Quiz</span><b>AI hay người viết?</b></div>
+        <div class="card"><span class="tag">Detective</span><b>Vụ án ảnh giả</b></div></div>
+      <div><h2>Buổi thử sắp tới</h2>
+        <div class="card"><b>[ngày] · 45 phút · [phòng]</b><div class="meta">Mở cho mọi người.</div></div>
+        <span class="btn inline">Xem lịch và đến thử</span></div>
+    </div>
+  </div>
+  <div class="foot"><a>Quy tắc an toàn</a><a>Giáo viên</a><a>Xin tham gia</a><a>Giới thiệu</a></div>
+</div>
+<ol class="legend wide">
+  <li>Máy tính: hero hai cột, thanh điều hướng hiện đủ mục. Các phần còn lại giống W1, xếp thành lưới. Rộng tối đa 52 rem như trang hiện tại.</li>
+  <li>Ba trụ cột nằm ngang.</li>
+  <li>Hai khối đặt cạnh nhau: Tuần này và Buổi thử.</li>
+</ol>
+</figure>
+
+<!-- W3 -->
+<figure>
+<figcaption>W3 · Tuần này <code>/tuan-nay</code></figcaption>
+<div class="frame">
+  <div class="bar"><span>CLB AI</span><span class="menu">☰ Menu</span></div>
+  <div class="sec"><h1>Tuần này</h1><p class="sub">Chơi không cần đăng ký. Kết quả chỉ lưu trên máy bạn.</p></div>
+  <div class="sec"><i class="n">1</i>
+    <h2>Đang mở</h2>
+    <div class="card"><span class="tag">Quiz</span><b>AI hay người viết?</b><div class="meta">10 câu · 3 phút · đóng CN 23:59</div><div class="btn inline">Chơi</div></div>
+    <div class="card"><span class="tag">Detective</span><b>Vụ án ảnh giả</b><div class="meta">6 ảnh · 5 phút · đóng CN 23:59</div><div class="btn inline">Chơi</div> <span class="state">✓ Đã chơi</span></div>
+  </div>
+  <div class="sec"><i class="n">2</i>
+    <h2>Đã đóng, vẫn chơi được</h2>
+    <div class="card"><span class="tag">Quiz</span><b>AI hiểu đúng hay sai?</b><div class="meta">8 câu · 3 phút</div></div>
+    <div class="card"><span class="tag">Detective</span><b>Bản tin có thật không?</b><div class="meta">5 mục · 4 phút</div></div>
+  </div>
+  <div class="sec"><i class="n">3</i>
+    <div class="box">Trạng thái trống: "Tuần này chưa có thử thách mới. Chơi lại các thử thách đã đóng ở bên trên."</div>
+  </div>
+  <div class="foot"><a>Quy tắc an toàn</a><a>Giáo viên</a><a>Xin tham gia</a><a>Giới thiệu</a></div>
+</div>
+<ol class="legend">
+  <li>Cửa sổ mở tính theo giờ Việt Nam; sắp theo giờ đóng. (MVP-FR-3)</li>
+  <li>Thử thách quá hạn vẫn chơi được; đây cũng là kho nội dung khi tuần chưa có đề mới.</li>
+  <li>Hiện khi không có thử thách đang mở.</li>
+</ol>
+</figure>
+
+<!-- W4 -->
+<figure>
+<figcaption>W4 · Quiz, sau khi trả lời <code>/thu-thach/:id</code></figcaption>
+<div class="frame">
+  <div class="bar"><span>← Tuần này</span><span>AI hay người viết?</span></div>
+  <div class="sec"><i class="n">1</i>
+    <div>Câu 3 / 10</div><div class="progress"><i></i></div>
+    <h2 style="font-size:17px">Đoạn văn nào do AI viết?</h2>
+    <div class="box">"…đoạn văn mẫu A…"</div>
+    <div class="box">"…đoạn văn mẫu B…"</div>
+  </div>
+  <div class="sec"><i class="n">2</i>
+    <div class="opt">A</div>
+    <div class="opt ok">✓ B — Chính xác</div>
+    <div class="opt bad">✗ Cả hai do người viết (không chọn)</div>
+  </div>
+  <div class="sec"><i class="n">3</i>
+    <div class="box"><b>Vì sao?</b> B lặp cấu trúc câu và dùng nhiều từ nối giống nhau. AI hay viết đều đều như vậy.</div>
+    <div class="btn primary">Tiếp</div>
+  </div>
+</div>
+<ol class="legend">
+  <li>Câu 1 hiện ngay khi mở trang, không màn giới thiệu. Có tiến độ "n / N". (MVP-FR-4)</li>
+  <li>Đã chọn thì khóa. Đúng hoặc sai có chữ và biểu tượng, không chỉ dùng màu. (MVP-FR-5)</li>
+  <li>Lời giải luôn hiện. Câu cuối đổi nút thành "Xem kết quả".</li>
+</ol>
+</figure>
+
+<!-- W5 -->
+<figure>
+<figcaption>W5 · Detective, sau khi trả lời <code>/thu-thach/:id</code></figcaption>
+<div class="frame">
+  <div class="bar"><span>← Tuần này</span><span>Vụ án ảnh giả</span></div>
+  <div class="sec"><i class="n">1</i>
+    <div>Ảnh 2 / 6</div><div class="progress"><i style="width:33%"></i></div>
+    <div class="img tall"><span>alt: "Một nhóm học sinh đứng trước cổng trường"</span></div>
+    <h2 style="font-size:17px;margin-top:10px">Ảnh này thật hay do AI tạo?</h2>
+  </div>
+  <div class="sec"><i class="n">2</i>
+    <div class="row"><div class="opt">Ảnh thật</div><div class="opt ok">✓ Do AI tạo</div></div>
+  </div>
+  <div class="sec"><i class="n">3</i>
+    <div class="box"><b>Dấu hiệu</b>
+      <ul style="margin:6px 0 0 18px;padding:0"><li>Bàn tay có 6 ngón</li><li>Chữ trên biển hiệu bị méo</li><li>Bóng đổ không cùng hướng</li></ul></div>
+    <div class="meta">Nguồn: CLB AI tự tạo · Giấy phép: [giấy phép]</div>
+    <div class="btn primary">Tiếp</div>
+  </div>
+</div>
+<ol class="legend">
+  <li>Ảnh ≤ 150 KB, có alt do người soạn viết, tải lười. (MVP-FR-6, MVP-NFR-3)</li>
+  <li>Hai nút lớn, mỗi nút ≥ 44 px.</li>
+  <li>Hiện dấu hiệu, nguồn và giấy phép sau khi trả lời.</li>
+</ol>
+</figure>
+
+<!-- W6 -->
+<figure>
+<figcaption>W6 · Kết quả <code>/thu-thach/:id</code></figcaption>
+<div class="frame">
+  <div class="bar"><span>← Tuần này</span><span>Kết quả</span></div>
+  <div class="sec"><i class="n">1</i>
+    <h1>Bạn đúng 7 / 10</h1>
+    <p class="sub">Kết quả chỉ lưu trên thiết bị này.</p>
+  </div>
+  <div class="sec"><i class="n">2</i>
+    <h2>Xem lại từng câu</h2>
+    <div class="faq">▸ Câu 1 <span class="state">✓</span></div>
+    <div class="faq">▸ Câu 2 <span class="state bad">✗</span></div>
+    <div class="faq">▸ Câu 3 <span class="state">✓</span></div>
+  </div>
+  <div class="sec"><i class="n">3</i>
+    <div class="btn primary">Đến buổi thử</div>
+    <div class="btn">Xem CLB làm gì</div>
+    <div class="btn">Thử thách khác</div>
+    <div class="btn">Sao chép liên kết</div>
+  </div>
+</div>
+<ol class="legend">
+  <li>Điểm và lời nhắn nhẹ nhàng, không xếp hạng. (MVP-FR-7)</li>
+  <li>Mỗi dòng mở ra câu hỏi, đáp án và lời giải.</li>
+  <li>Nút chính luôn là bước kế của phễu: đến buổi thử. Ba lối còn lại là phụ.</li>
+</ol>
+</figure>
+
+<!-- W7 -->
+<figure>
+<figcaption>W7 · Về CLB <code>/clb</code></figcaption>
+<div class="frame">
+  <div class="bar"><span>CLB AI</span><span class="menu">☰ Menu</span></div>
+  <div class="sec"><h1>CLB AI làm gì</h1><p class="sub">Khám phá AI, học kỹ năng mới, làm ra sản phẩm thật cùng nhóm.</p>
+    <div class="btn primary">Đến buổi thử</div></div>
+  <div class="sec"><i class="n">1</i>
+    <h2>Ai vào được</h2><p class="sub">Mọi học sinh. Bạn không cần biết lập trình.</p>
+    <span class="chip">Ý tưởng</span><span class="chip">Viết</span><span class="chip">Thiết kế</span><span class="chip">Quay dựng</span><span class="chip">Kiểm thử</span><span class="chip">Thuyết trình</span>
+  </div>
+  <div class="sec"><i class="n">2</i>
+    <h2>Mỗi tuần mất bao lâu</h2><p class="sub">[x] giờ: [mô tả buổi sinh hoạt và check-in nhóm].</p>
+  </div>
+  <div class="sec"><i class="n">3</i>
+    <h2>Lịch</h2>
+    <table><tr><th>Loại</th><th>Khi nào</th><th>Ở đâu</th></tr>
+      <tr><td>Buổi thử (mở cho mọi người)</td><td>[ngày]</td><td>[phòng]</td></tr>
+      <tr><td>Workshop</td><td>[ngày]</td><td>[phòng]</td></tr></table>
+  </div>
+  <div class="sec"><i class="n">4</i>
+    <h2>Thầy cô cố vấn</h2>
+    <div class="row"><div class="card"><div class="img" style="height:50px"><span>ảnh</span></div>[Tên]</div><div class="card"><div class="img" style="height:50px"><span>ảnh</span></div>[Tên]</div></div>
+    <div class="meta">Chỉ hiện người đã đồng ý.</div>
+  </div>
+  <div class="sec"><i class="n">5</i>
+    <h2>Câu hỏi thường gặp</h2>
+    <div class="faq">▸ Mình không biết code thì sao?</div>
+    <div class="faq">▸ Tốn bao nhiêu thời gian?</div>
+    <div class="faq">▸ Có tốn tiền không?</div>
+    <div class="faq">▸ Mình phải làm gì để vào?</div>
+    <div class="faq">▸ Dùng AI có an toàn không?</div>
+  </div>
+  <div class="sec" id="an-toan"><i class="n">6</i>
+    <div class="box safe"><b>Quy tắc dùng AI an toàn</b><br>1. Không nhập tên thật, số điện thoại, địa chỉ.<br>2. Không dùng khuôn mặt bạn bè hoặc thầy cô.<br>3. Chỉ dùng công cụ miễn phí.<br>4. Kiểm tra độ tuổi cho phép của công cụ.</div>
+  </div>
+  <div class="sec"><div class="btn primary">Xin tham gia</div><div class="btn">Đến buổi thử</div></div>
+</div>
+<ol class="legend">
+  <li>Nói rõ ai vào được, gỡ rào "mình không đủ giỏi". (MVP-FR-8)</li>
+  <li>Cam kết thời gian rõ ràng.</li>
+  <li>Lịch lấy từ <code>src/content/club.json</code>; thiếu thì hiện "Chưa có lịch".</li>
+  <li>Chỉ liệt kê cố vấn đã đồng ý.</li>
+  <li>Năm câu hỏi tương ứng với năm rào cản.</li>
+  <li>Khối an toàn có neo <code>#an-toan</code>.</li>
+</ol>
+</figure>
+
+<!-- W8 -->
+<figure>
+<figcaption>W8 · Sản phẩm của CLB <code>/san-pham</code></figcaption>
+<div class="frame">
+  <div class="bar"><span>CLB AI</span><span class="menu">☰ Menu</span></div>
+  <div class="sec"><h1>CLB đã làm ra</h1><p class="sub">Sản phẩm thật của học sinh trường mình.</p></div>
+  <div class="sec"><i class="n">1</i>
+    <div class="card"><div class="img"><span>alt: "Màn hình thiệp 20/11"</span></div>
+      <h2 style="margin-top:8px">Thiệp 20/11</h2>
+      <ul style="margin:0 0 6px 18px;padding:0">
+        <li><b>Ý tưởng:</b> [một câu]</li>
+        <li><b>Ai làm:</b> [tên, lớp]</li>
+        <li><b>Dùng AI ở đâu:</b> [một câu]</li>
+        <li><b>Mất bao lâu:</b> [x tuần]</li></ul>
+      <span class="btn inline">Xem sản phẩm →</span></div>
+    <div class="card"><div class="img"><span>ảnh</span></div><h2 style="margin-top:8px">[Sản phẩm 2]</h2><div class="meta">cùng bốn ý</div></div>
+    <div class="card"><div class="img"><span>ảnh</span></div><h2 style="margin-top:8px">[Sản phẩm 3]</h2><div class="meta">cùng bốn ý</div></div>
+  </div>
+  <div class="sec"><div class="btn primary">Đến buổi thử</div></div>
+</div>
+<ol class="legend">
+  <li>Mỗi sản phẩm kể bốn ý. Đây là bằng chứng chính cho người ngoài CLB. Cần sự đồng ý của người làm. (MVP-FR-9)</li>
+</ol>
+</figure>
+
+<!-- W9 -->
+<figure>
+<figcaption>W9 · Chi tiết lộ trình <code>/lo-trinh/:id</code></figcaption>
+<div class="frame">
+  <div class="bar"><span>← Lộ trình</span><span>Khám phá AI</span></div>
+  <div class="sec"><h1>Khám phá AI từ số 0</h1><p class="sub">6 bước · khoảng 60 phút · không cần tài khoản để đọc</p></div>
+  <div class="sec"><i class="n">1</i>
+    <div class="box safe">Bước 3 và 4 dẫn tới công cụ AI bên ngoài. Không nhập thông tin cá nhân, không dùng khuôn mặt người thật, chỉ dùng công cụ miễn phí.</div>
+  </div>
+  <div class="sec"><i class="n">2</i>
+    <div class="step"><div class="check">✓</div><div><b>1. AI là gì (đọc)</b><div class="meta">~10 phút</div></div></div>
+    <div class="step"><div class="check">✓</div><div><b>2. Xem video giới thiệu</b><div class="meta">~8 phút · ↗ youtube.com</div></div></div>
+    <div class="step"><div class="check"></div><div><b>3. Thử hỏi một công cụ AI</b><div class="meta">~10 phút · ↗ [tên miền]</div></div></div>
+    <div class="step"><div class="check"></div><div><b>4. Kiểm chứng câu trả lời</b><div class="meta">~10 phút</div></div></div>
+  </div>
+  <div class="sec"><i class="n">3</i>
+    <div class="meta">Tick chỉ lưu trên máy bạn.</div>
+    <div class="btn primary">Đến buổi thử</div>
+  </div>
+</div>
+<ol class="legend">
+  <li>Khối an toàn xuất hiện phía trên khi có bước dẫn tới công cụ AI. (MVP-FR-10)</li>
+  <li>Liên kết ngoài hiện tên miền đích, có <code>rel="noopener noreferrer nofollow"</code>.</li>
+  <li>Tiến độ lưu cục bộ, không tài khoản.</li>
+</ol>
+</figure>
+
+<!-- W10 -->
+<figure>
+<figcaption>W10 · Dành cho giáo viên <code>/giao-vien</code></figcaption>
+<div class="frame">
+  <div class="bar"><span>CLB AI</span><span class="menu">☰ Menu</span></div>
+  <div class="sec"><i class="n">1</i>
+    <h1>Dùng AI an toàn trong lớp học</h1>
+    <p class="sub">Thầy cô không cần chuyên môn tin học. Học cùng học sinh, bằng công cụ miễn phí.</p>
+    <div class="btn primary">Xem quy tắc an toàn</div>
+  </div>
+  <div class="sec"><i class="n">2</i>
+    <h2>Thầy cô nhận được gì</h2>
+    <div class="card">Cách dùng AI an toàn cho lớp học, có ví dụ</div>
+    <div class="card">Thấy học sinh đang dùng AI thế nào</div>
+    <div class="card">Đặt đề bài thật cho học sinh làm</div>
+  </div>
+  <div class="sec"><i class="n">3</i>
+    <h2>Cách tham gia</h2>
+    <div class="card"><b>Dự một buổi</b><div class="meta">Workshop hoặc buổi thử. [ngày]</div></div>
+    <div class="card"><b>Đặt đề bài</b><div class="meta">Ví dụ: bộ câu hỏi ôn tập cho môn của thầy cô.</div></div>
+    <div class="card"><b>Làm cố vấn</b><div class="meta">Góp ý ở các mốc, khoảng [x] giờ mỗi tháng.</div></div>
+  </div>
+  <div class="sec"><i class="n">4</i>
+    <div class="box">Liên hệ: [kênh liên hệ của CLB]</div>
+  </div>
+</div>
+<ol class="legend">
+  <li>Câu đầu trả lời lo ngại lớn nhất của giáo viên: an toàn. (MVP-FR-11)</li>
+  <li>Giá trị cho giáo viên.</li>
+  <li>Ba mức cam kết, nhẹ đến vừa.</li>
+  <li>MVP chưa có tài khoản giáo viên, liên hệ trực tiếp.</li>
+</ol>
+</figure>
+
+<!-- W11 -->
+<figure>
+<figcaption>W11 · Xin tham gia (kênh tạm) <code>/tham-gia</code></figcaption>
+<div class="frame">
+  <div class="bar"><span>CLB AI</span><span class="menu">☰ Menu</span></div>
+  <div class="sec"><i class="n">1</i>
+    <h1>Xin tham gia CLB AI</h1>
+    <div class="step"><div class="check">1</div><div><b>Đến buổi thử</b><div class="meta">Chưa chắc? Đến xem một lần trước.</div></div></div>
+    <div class="step"><div class="check">2</div><div><b>Điền đơn ngắn</b><div class="meta">Khoảng 2 phút.</div></div></div>
+    <div class="step"><div class="check">3</div><div><b>CLB trả lời trong 3 ngày</b></div></div>
+  </div>
+  <div class="sec"><i class="n">2</i>
+    <h2>Buổi thử kế tiếp</h2>
+    <div class="card"><b>[ngày] · 45 phút · [phòng]</b></div>
+  </div>
+  <div class="sec"><i class="n">3</i>
+    <div class="box safe"><b>Biểu mẫu thu thập gì?</b> Họ tên, lớp, cách liên hệ, vì sao bạn quan tâm. Chỉ [người đọc đơn] đọc. Không hỏi thêm gì khác.</div>
+    <div class="btn primary">Mở biểu mẫu ↗</div>
+  </div>
+</div>
+<ol class="legend">
+  <li>Ba bước, ưu tiên buổi thử. (MVP-FR-12)</li>
+  <li>Lịch buổi thử.</li>
+  <li>Nói rõ dữ liệu nào được thu, ai đọc. Trang này không có ô nhập nào do website xử lý; nút mở biểu mẫu của CLB. Phase 2 thay bằng đơn trên website.</li>
+</ol>
+</figure>
+
+<!-- W12 -->
+<figure>
+<figcaption>W12 · Menu (điện thoại)</figcaption>
+<div class="frame">
+  <div class="bar"><span>CLB AI</span><span class="menu">✕ Đóng</span></div>
+  <div class="sec"><i class="n">1</i>
+    <div class="opt">Tuần này</div>
+    <div class="opt">Sản phẩm</div>
+    <div class="opt">Lộ trình</div>
+    <div class="opt">Về CLB</div>
+    <div class="opt">Dành cho giáo viên</div>
+    <div class="btn primary">Xin tham gia</div>
+  </div>
+</div>
+<ol class="legend">
+  <li>Năm mục, mỗi mục ≥ 44 px, đóng bằng phím Esc và nút Đóng, trả focus về nút Menu. Nút "Xin tham gia" luôn có mặt. (MVP-FR-1)</li>
+</ol>
+</figure>
+
+</div>
+</body>
+</html>
