@@ -1,6 +1,6 @@
 # Kế hoạch kinh doanh: làm cho học sinh muốn vào CLB AI
 
-Trạng thái: bản nháp trên nhánh `feat/ai-club-direction`. Thiết kế chi tiết và yêu cầu nằm ở `.kiro/delivery/2026-12-08-ai-club/` (epic, PRD, requirements, plan). Chưa đụng mã nguồn, không ảnh hưởng hoạt động Noel đang chạy.
+Trạng thái: bản nháp trên nhánh `feat/ai-club-direction`. Thiết kế chi tiết và yêu cầu nằm ở `.kiro/delivery/2026-12-08-ai-club/` (epic, PRD, requirements, plan). Chưa đụng mã nguồn.
 
 Câu hỏi của kế hoạch này: **website cần có gì để một học sinh hoặc giáo viên thấy "mình muốn vào CLB AI"?** Đăng ký chỉ là bước cuối của phễu. Phần lớn công việc nằm ở các bước trước.
 
@@ -34,7 +34,7 @@ Mỗi tính năng bên dưới phải gỡ ít nhất một rào cản trong dan
 
 | Bước | Học sinh thấy gì | Trang cần có | Dùng lại được từ hiện tại |
 |---|---|---|---|
-| 1. Nhìn | "CLB này làm ra những thứ hay" | Trang chủ có sản phẩm thật của CLB | Noel, thiệp 20/11, `/ve-clb-ai` |
+| 1. Nhìn | "CLB này làm ra những thứ hay" | Trang chủ có sản phẩm thật của CLB | Thiệp 20/11, `/ve-clb-ai` |
 | 2. Thử | "Mình thử được ngay, dễ hơn mình nghĩ" | Thử thách 5 phút, không cần tài khoản | Cần làm mới |
 | 3. Thuộc về | "Có người như mình, có chỗ cho mình" | Vai trò trong CLB, câu chuyện thành viên, lịch sinh hoạt | Phần thành viên của `/ve-clb-ai` |
 | 4. Làm ra | "Ý tưởng của mình thành sản phẩm" | Bảng ý tưởng, quy trình, cố vấn, buổi demo | Cần làm mới |
@@ -45,7 +45,7 @@ Mỗi tính năng bên dưới phải gỡ ít nhất một rào cản trong dan
 ### Phải có (làm trước, đây là lý do để học sinh bước vào)
 1. **Trang chủ nói rõ lời hứa**: một câu về CLB, ba trụ cột, nút "Thử ngay" và "Xin tham gia". Dưới đó là sản phẩm thật của CLB.
 2. **Cổng "Thử AI trong 5 phút"**: 3 đến 5 thử thách ngắn, không cần đăng ký, không cần kỹ năng. Ví dụ: nhờ AI viết lời chúc cho thầy cô rồi tự chỉnh; tạo một ý tưởng poster; hỏi AI rồi tự kiểm chứng câu trả lời. Mỗi thử thách có hướng dẫn từng bước và kết quả để khoe.
-3. **Trưng bày sản phẩm**: Noel Cây Thông Điều Ước, thiệp 20/11, và dự án của thành viên. Mỗi sản phẩm kể: ý tưởng ban đầu, ai làm, dùng AI vào chỗ nào, mất bao lâu. Đây là bằng chứng mạnh nhất vì đó là sản phẩm có thật của chính trường.
+3. **Trưng bày sản phẩm**: Thiệp 20/11 và dự án của thành viên. Mỗi sản phẩm kể: ý tưởng ban đầu, ai làm, dùng AI vào chỗ nào, mất bao lâu. Đây là bằng chứng mạnh nhất vì đó là sản phẩm có thật của chính trường.
 4. **"CLB có chỗ cho bạn"**: các vai trò dành cả người không code (ý tưởng, viết nội dung, thiết kế, làm video, kiểm thử, thuyết trình, truyền thông).
 5. **Thông tin thực tế**: sinh hoạt khi nào, ở đâu, mỗi tuần mất bao lâu, ai phụ trách, thầy cô nào cố vấn, quy tắc an toàn khi dùng AI.
 6. **Xin tham gia đơn giản**: vài câu hỏi ngắn (vì sao bạn quan tâm, bạn muốn thử vai trò nào). Đây là bước cuối, không phải bước đầu.
@@ -110,9 +110,9 @@ Hạn mức lưu trữ và giới hạn của D1 cần kiểm tra lại với t�
 
 ### Khớp với nền hiện có
 - Thả tim, báo cáo, tự ẩn khi bị báo cáo, hàng đợi admin, cấm tài khoản: dùng lại cho Art, Battle, Products.
-- Mô hình "hoạt động" (`campaign`): mỗi hoạt động là một loại mới. Loại hoạt động hiện bị ràng buộc bằng `CHECK (kind IN ('teacher_cards','gift_tree'))` trong schema, nên thêm loại mới cần một bước nâng cấp schema (dựng lại bảng). Đây là việc cho giai đoạn B, không làm trước 24/12.
+- Mô hình "hoạt động" (`campaign`): mỗi hoạt động là một loại mới. Loại hoạt động hiện bị ràng buộc bằng `CHECK (kind IN ('teacher_cards','gift_tree'))` trong schema, nên thêm loại mới cần một bước nâng cấp schema (dựng lại bảng). Đây là việc cho giai đoạn B.
 - Bảng xếp hạng và thả tim: dùng lại cho top tuần.
-- Nội dung do học sinh nộp là ảnh và văn bản của học sinh vị thành niên. Cần cân nhắc duyệt trước khi hiện công khai (khác với Noel đang duyệt sau), ít nhất cho vài lượt nộp đầu của mỗi tài khoản. Chốt ở thiết kế bảo mật.
+- Nội dung do học sinh nộp là ảnh và văn bản của học sinh vị thành niên. Cần cân nhắc duyệt trước khi hiện công khai (khác với cơ chế duyệt sau hiện có), ít nhất cho vài lượt nộp đầu của mỗi tài khoản. Chốt ở thiết kế bảo mật.
 - Cấm ảnh tạo ra từ người thật, đặc biệt bạn bè và giáo viên. Cần ghi trong luật mỗi hoạt động.
 
 ## 6. Ngoài CLB và trong CLB được thấy gì
@@ -121,7 +121,7 @@ Hạn mức lưu trữ và giới hạn của D1 cần kiểm tra lại với t�
 |---|---|---|
 | Xem sản phẩm, câu chuyện, lịch sinh hoạt | Có | Có |
 | Thử thách 5 phút | Có, không cần tài khoản | Có, tính vào tiến độ |
-| Tham gia hoạt động (Noel, thả tim) | Có, cần tài khoản | Có |
+| Thả tim bài nộp | Có, cần tài khoản | Có |
 | Nộp bài Art Challenge, Prompt Battle (cần tài khoản) | Có, học sinh và giáo viên đã xác minh | Có |
 | Lộ trình học và huy hiệu | Xem trước | Đầy đủ |
 | Bảng ý tưởng, nhóm dự án, cố vấn | Không | Có |
@@ -151,7 +151,7 @@ Chưa đặt con số vì chưa có số liệu hiện tại. Cần ghi lại s�
 
 | Giai đoạn | Nội dung | Điều kiện |
 |---|---|---|
-| 0 | Giữ Noel ổn định đến 24/12, thu thập thông tin thật của CLB (mục 10) | Đang diễn ra |
+| 0 | Thu thập thông tin thật của CLB (mục 10), soạn nội dung 4 tuần đầu | Đang diễn ra |
 | A | Trang chủ mới, trưng bày sản phẩm, "CLB có chỗ cho bạn", thông tin thực tế, thử thách 5 phút (tĩnh trước), AI Quiz và AI Detective bản đầu (mức 0, nội dung nạp bằng file) | Chỉ nội dung và giao diện, không đổi schema. Điểm lưu ở trình duyệt, chưa gắn tài khoản |
 | A2 | AI Learning Paths bản đọc (liệt kê bài, chưa theo dõi tiến độ) | Như A |
 | B | Đơn xin tham gia, duyệt đơn, loại người dùng (học sinh hoặc giáo viên), thành viên | Cần thiết kế bảo mật (xem `.kiro/delivery/2026-12-08-ai-club/plan.md`) |
@@ -160,12 +160,12 @@ Chưa đặt con số vì chưa có số liệu hiện tại. Cần ghi lại s�
 | D | Góc giáo viên, vai trò cố vấn | Song song với C |
 | E | Công cụ AI trên web | Quyết định riêng |
 
-Giai đoạn A có thể làm trước và không làm ảnh hưởng chiến dịch hiện tại vì chỉ thêm trang mới, không đổi dữ liệu.
+Giai đoạn A chỉ thêm trang mới, không đổi dữ liệu, nên là bước đầu rủi ro thấp nhất.
 
 ## 10. Cần bạn cung cấp (thông tin thật, tôi không tự bịa)
 1. CLB đang sinh hoạt khi nào, ở đâu, bao lâu mỗi tuần?
 2. Hiện có bao nhiêu thành viên, và thầy cô nào cố vấn?
-3. Các sản phẩm đã làm ngoài Noel và 20/11?
+3. Các sản phẩm đã làm ngoài thiệp 20/11?
 4. Có câu chuyện thành viên nào có thể kể (đã được đồng ý)?
 5. Chứng nhận hoặc ghi nhận nào CLB có thể trao thật?
 6. Công cụ AI nào các bạn đang dùng, có tốn phí không?
