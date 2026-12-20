@@ -125,6 +125,8 @@ type Me = {
   className: string
   banned: boolean
   isAdmin: boolean
+  /** True when the user moderates at least one campaign (ADR 0003). Admins are also true if they moderate. */
+  isModerator: boolean
   mustChangePassword: boolean
 }
 
@@ -132,11 +134,12 @@ async function meFor(db: D1, userId: number, username: string | null): Promise<M
   const row = await db
     .prepare(
       'SELECT u.nickname, u.class_name, u.banned, pc.must_change,' +
-        ' (SELECT 1 FROM admin_role a WHERE a.user_id = u.id) AS is_admin' +
+        ' (SELECT 1 FROM admin_role a WHERE a.user_id = u.id) AS is_admin,' +
+        ' (SELECT 1 FROM campaign_moderator m WHERE m.user_id = u.id LIMIT 1) AS is_moderator' +
         ' FROM app_user u LEFT JOIN password_credential pc ON pc.user_id = u.id WHERE u.id = ?',
     )
     .bind(userId)
-    .first<{ nickname: string; class_name: string; banned: number; must_change: number | null; is_admin: number | null }>()
+    .first<{ nickname: string; class_name: string; banned: number; must_change: number | null; is_admin: number | null; is_moderator: number | null }>()
   return {
     id: userId,
     username,
@@ -144,6 +147,7 @@ async function meFor(db: D1, userId: number, username: string | null): Promise<M
     className: row?.class_name ?? '',
     banned: row?.banned === 1,
     isAdmin: row?.is_admin === 1,
+    isModerator: row?.is_moderator === 1,
     mustChangePassword: row?.must_change === 1,
   }
 }

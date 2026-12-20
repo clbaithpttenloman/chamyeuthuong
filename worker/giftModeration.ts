@@ -31,7 +31,7 @@
  * Every lifecycle change is one D1 batch with recounts (ADR-8 / task Group 4 Constraints).
  */
 
-import { requireAdmin } from './auth.ts'
+import { requireAdmin, requireModerator, moderatedCampaignIds } from './auth.ts'
 import { ensureSchema } from './schema.ts'
 import { json, error, readJson } from './http.ts'
 import { hmacSha256Hex } from './session.ts'
@@ -49,12 +49,18 @@ export type GiftModerationEnv = {
 export async function handleGiftModeration(request: Request, env: GiftModerationEnv): Promise<Response> {
   await ensureSchema(env.DB)
 
-  // Admin session with admin_role (ADR-9). requireAdmin returns the acting user id.
-  const admin = await requireAdmin(request, env)
+  const { pathname } = new URL(request.url)
+  const isGiftRoute = pathname === '/api/admin/gifts' || /^\/api\/admin\/gifts\/\d+$/.test(pathname)
+
+  // Gift routes accept a moderator for their own campaigns (ADR 0003); the campaign check is below.
+  // Users and tombstones stay admin-only (AC-9). requireAdmin / requireModerator return the actor.
+  const admin = isGiftRoute
+    ? await requireModerator(request, env, null)
+    : await requireAdmin(request, env)
   if (admin instanceof Response) return admin
   const adminUserId = admin.userId
-
-  const { pathname } = new URL(request.url)
+  // Moderators see only their own campaigns' gifts; admins see all (null = no filter).
+  const scope = 'isAdmin' in admin && admin.isAdmin ? null : await moderatedCampaignIds(env.DB, adminUserId)
 
   // ── GET /api/admin/gifts?status=reported|hidden|all ──────────────────────────
   if (request.method === 'GET' && pathname === '/api/admin/gifts') {
@@ -118,6 +124,10 @@ export async function handleGiftModeration(request: Request, env: GiftModeration
         )
         .all<GiftWithUser>())
     }
+
+    // Moderators: keep only gifts from their campaigns (ADR 0003). Filtered after the LIMIT 200 query,
+    // so a moderator may see fewer than 200 rows even when more exist; see the spec open question.
+    if (scope !== null) rows = rows.filter((g) => scope.includes(g.campaign_id))
 
     // Unacknowledged reports by reason for the listed gifts (counts only, no reporter identity).
     const reasons = new Map<number, { inappropriate: number; spam: number; other: number }>()
@@ -220,6 +230,13 @@ export async function handleGiftModeration(request: Request, env: GiftModeration
   const giftPatchMatch = pathname.match(/^\/api\/admin\/gifts\/(\d+)$/)
   if (request.method === 'PATCH' && giftPatchMatch) {
     const giftId = parseInt(giftPatchMatch[1]!, 10)
+
+    // Moderator scope (AC-8): a gift outside the caller's campaigns is 403, not 404, so a
+    // moderator cannot probe which ids exist. Admins (scope null) skip this check.
+    if (scope !== null) {
+      const g = await env.DB.prepare('SELECT campaign_id FROM gift WHERE id = ?').bind(giftId).first<{ campaign_id: number }>()
+      if (g && !scope.includes(g.campaign_id)) return json({ error: 'forbidden' }, 403)
+    }
 
     let body: Record<string, unknown>
     try {

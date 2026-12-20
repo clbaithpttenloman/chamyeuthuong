@@ -984,6 +984,52 @@ describe('ensureSchema — upgrades admin_audit CHECK (adds hide/restore/delete_
   })
 })
 
+describe('campaign_moderator (ADR 0003)', () => {
+  function seeded() {
+    const t = testDb()
+    t.sqlite.exec(`INSERT INTO app_user (id, nickname, created_at, last_seen_at) VALUES (1, 'An', '2026-12-01', '2026-12-01'), (2, 'Bình', '2026-12-01', '2026-12-01')`)
+    return t
+  }
+
+  it('creates the table with a (campaign_id, user_id) primary key', async () => {
+    const { db, sqlite } = testDb()
+    await ensureSchema(db)
+    const cols = (sqlite.prepare("PRAGMA table_info('campaign_moderator')").all() as { name: string; pk: number }[])
+      .filter((c) => c.pk > 0).map((c) => c.name)
+    expect(cols).toEqual(['campaign_id', 'user_id'])
+  })
+
+  it('rejects a duplicate (campaign, user) pair', async () => {
+    const { db, sqlite } = seeded()
+    await ensureSchema(db)
+    sqlite.exec(`INSERT INTO campaign_moderator (campaign_id, user_id, granted_at, granted_by) VALUES (1, 1, 'x', 'admin')`)
+    expect(() => sqlite.exec(`INSERT INTO campaign_moderator (campaign_id, user_id, granted_at, granted_by) VALUES (1, 1, 'y', 'admin')`)).toThrow()
+  })
+
+  it('lets one user moderate many campaigns', async () => {
+    const { db, sqlite } = seeded()
+    await ensureSchema(db)
+    sqlite.exec(`INSERT INTO campaign (id, slug, kind, name, starts_at, ends_at, status, created_at, created_by) VALUES (99, 'test-two', 'gift_tree', 'Hai', '2026-12-01', '2027-01-01', 'closed', '2026-12-01', 'test')`)
+    sqlite.exec(`INSERT INTO campaign_moderator (campaign_id, user_id, granted_at, granted_by) VALUES (1, 1, 'x', 'admin'), (99, 1, 'x', 'admin')`)
+    expect(sqlite.prepare('SELECT COUNT(*) AS n FROM campaign_moderator WHERE user_id = 1').get()).toEqual({ n: 2 })
+  })
+
+  it('removes the rows when the user is deleted (ON DELETE CASCADE)', async () => {
+    const { db, sqlite } = seeded()
+    await ensureSchema(db)
+    sqlite.exec(`INSERT INTO campaign_moderator (campaign_id, user_id, granted_at, granted_by) VALUES (1, 2, 'x', 'admin')`)
+    sqlite.exec('DELETE FROM app_user WHERE id = 2')
+    expect(sqlite.prepare('SELECT COUNT(*) AS n FROM campaign_moderator').get()).toEqual({ n: 0 })
+  })
+
+  it('admin_audit accepts assign_moderator and revoke_moderator', async () => {
+    const { db, sqlite } = testDb()
+    await ensureSchema(db)
+    expect(() => sqlite.exec(`INSERT INTO admin_audit (action, at) VALUES ('assign_moderator', 'x'), ('revoke_moderator', 'x')`)).not.toThrow()
+  })
+})
+
+
 describe('ensureSchema — upgrades teacher_profile from the 4d3a5df shape', () => {
   it('drops public_id so new teachers can be inserted', async () => {
     const { db, sqlite } = oldDb()

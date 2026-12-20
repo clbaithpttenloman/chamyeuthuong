@@ -108,7 +108,7 @@ export const SCHEMA: string[] = [
   `CREATE TABLE IF NOT EXISTS admin_audit (
   id              INTEGER PRIMARY KEY,
   actor_user_id   INTEGER,
-  action          TEXT    NOT NULL CHECK (action IN ('first_account','reset_password','grant_admin','revoke_admin','ban','unban','hide_gift','restore_gift','delete_gift','remove_tombstone')),
+  action          TEXT    NOT NULL CHECK (action IN ('first_account','reset_password','grant_admin','revoke_admin','ban','unban','hide_gift','restore_gift','delete_gift','remove_tombstone','assign_moderator','revoke_moderator')),
   target_user_id  INTEGER,
   at              TEXT    NOT NULL
 )`,
@@ -226,6 +226,15 @@ export const SCHEMA: string[] = [
   created_at  TEXT    NOT NULL,
   created_by  TEXT    NOT NULL
 )`,
+  // campaign_moderator: a normal user who moderates gifts in one campaign (ADR 0003). Many-to-many.
+  `CREATE TABLE IF NOT EXISTS campaign_moderator (
+  campaign_id INTEGER NOT NULL REFERENCES campaign(id),
+  user_id     INTEGER NOT NULL REFERENCES app_user(id) ON DELETE CASCADE,
+  granted_at  TEXT    NOT NULL,
+  granted_by  TEXT    NOT NULL,
+  PRIMARY KEY (campaign_id, user_id)
+)`,
+  `CREATE INDEX IF NOT EXISTS idx_campaign_moderator_user ON campaign_moderator(user_id)`,
   // Partial unique index: at most one active campaign at a time (FR-2 / ADR-1).
   `CREATE UNIQUE INDEX IF NOT EXISTS one_active ON campaign(status) WHERE status = 'active'`,
   // ---- Phase 2: Gift tree game tables (ADR-7, ADR-8) ----
@@ -473,7 +482,7 @@ async function tableColumns(db: D1, table: Table): Promise<Set<string>> {
 // CREATE TABLE IF NOT EXISTS never alters an existing table, so an older DB keeps the old CHECK
 // and every gift hide/delete fails on its audit insert. Probe the stored DDL and rebuild the
 // table once. The rebuild is one batch (one transaction): a failure rolls back and retries.
-const AUDIT_NEW_CHECK = 'delete_gift'
+const AUDIT_NEW_CHECK = 'revoke_moderator'
 async function upgradeAdminAuditCheck(db: D1): Promise<void> {
   const row = await db.prepare(AUDIT_CHECK_PROBE_SQL).first<{ sql: string }>()
   if (!row || row.sql.includes(AUDIT_NEW_CHECK)) return

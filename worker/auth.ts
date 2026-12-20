@@ -15,6 +15,56 @@ export async function requireAdmin(
   request: Request,
   env: Pick<Env, 'ADMIN_FAIL_LIMIT' | 'DB'>,
 ): Promise<{ userId: number; actor: string } | Response> {
+  const session = await checkAdminSession(request, env)
+  if (session instanceof Response) return session
+  if (session.isAdmin !== true) return error('forbidden')
+  return { userId: session.userId, actor: session.actor }
+}
+
+/**
+ * Moderator guard (ADR 0003). Passes for a full admin, or for a user with a campaign_moderator
+ * row for `campaignId`. Pass `campaignId = null` for a list endpoint: it then passes any
+ * moderator, and the caller filters rows with `moderatedCampaignIds`.
+ * Fails closed: a DB error returns 503 (checkAdminSession also fails closed).
+ */
+export async function requireModerator(
+  request: Request,
+  env: Pick<Env, 'ADMIN_FAIL_LIMIT' | 'DB'>,
+  campaignId: number | null,
+): Promise<{ userId: number; actor: string; isAdmin: boolean } | Response> {
+  const session = await checkAdminSession(request, env, { allowModerator: true })
+  if (session instanceof Response) return session
+  if (session.isAdmin) return { userId: session.userId, actor: session.actor, isAdmin: true }
+  if (!session.isModerator) return error('forbidden')
+  if (campaignId === null) return { userId: session.userId, actor: session.actor, isAdmin: false }
+  const row = await env.DB
+    .prepare('SELECT 1 AS x FROM campaign_moderator WHERE campaign_id = ? AND user_id = ?')
+    .bind(campaignId, session.userId)
+    .first()
+  if (!row) return error('forbidden')
+  return { userId: session.userId, actor: session.actor, isAdmin: false }
+}
+
+/** Campaign ids the signed-in moderator may act on (admins: null = all). */
+export async function moderatedCampaignIds(db: Pick<Env, 'DB'>['DB'], userId: number): Promise<number[]> {
+  const { results } = await db
+    .prepare('SELECT campaign_id AS id FROM campaign_moderator WHERE user_id = ?')
+    .bind(userId)
+    .all<{ id: number }>()
+  return results.map((r) => r.id)
+}
+
+/**
+ * Shared checks for every /api/admin/* guard: rate limit → CSRF → session → banned → must_change
+ * → role. Returns the acting user; `isAdmin` / `isModerator` say which role row exists.
+ * `allowModerator` only controls whether a moderator (who is not an admin) is returned rather than
+ * refused here; the role decision is the caller's.
+ */
+async function checkAdminSession(
+  request: Request,
+  env: Pick<Env, 'ADMIN_FAIL_LIMIT' | 'DB'>,
+  opts: { allowModerator?: boolean } = {},
+): Promise<{ userId: number; actor: string; isAdmin: boolean; isModerator: boolean } | Response> {
   const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown'
 
   const { success } = await env.ADMIN_FAIL_LIMIT.limit({ key: ip })
@@ -38,22 +88,28 @@ export async function requireAdmin(
 
   const row = await env.DB
     .prepare(
-      'SELECT u.banned, pc.must_change, ui.subject AS username, (SELECT 1 FROM admin_role a WHERE a.user_id = u.id) AS is_admin' +
+      'SELECT u.banned, pc.must_change, ui.subject AS username, (SELECT 1 FROM admin_role a WHERE a.user_id = u.id) AS is_admin,' +
+        ' (SELECT 1 FROM campaign_moderator m WHERE m.user_id = u.id LIMIT 1) AS is_moderator' +
         " FROM app_user u LEFT JOIN user_identity ui ON ui.user_id = u.id AND ui.provider = 'password'" +
         ' LEFT JOIN password_credential pc ON pc.user_id = u.id WHERE u.id = ?',
     )
     .bind(session.userId)
-    .first<{ banned: number; must_change: number | null; username: string | null; is_admin: number | null }>()
+    .first<{ banned: number; must_change: number | null; username: string | null; is_admin: number | null; is_moderator: number | null }>()
   if (!row) return error('unauthorized')
   if (row.banned === 1) return error('forbidden')
   if (row.must_change === 1) return json403('password_change_required')
-  if (row.is_admin !== 1) return error('forbidden')
+  const isAdmin = row.is_admin === 1
+  const isModerator = row.is_moderator === 1
+  if (!isAdmin && !(opts.allowModerator && isModerator)) return error('forbidden')
 
   return {
     userId: session.userId,
     actor: row.username ? `user:${row.username}` : `user#${session.userId}`,
+    isAdmin,
+    isModerator,
   }
 }
+
 
 /** 403 with an arbitrary code (used for password_change_required, which is not an ErrorCode). */
 function json403(code: string): Response {

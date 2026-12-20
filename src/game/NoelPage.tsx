@@ -199,6 +199,8 @@ export default function NoelPage({ slug, focusPublicId }: NoelPageProps): ReactN
   // Per-user state
   const [user, setUser] = useState<MeUser | null>(null)
   const [isAdmin, setIsAdmin] = useState(false)
+  /** Moderator of at least one campaign: sees the "Quản trị" link (ADR 0003). */
+  const [isModerator, setIsModerator] = useState(false)
   const [heartsLeft, setHeartsLeft] = useState(5)
   const [heartedIds, setHeartedIds] = useState<Set<string>>(new Set())
 
@@ -289,6 +291,7 @@ export default function NoelPage({ slug, focusPublicId }: NoelPageProps): ReactN
     const me = await getMeForCampaign(slug)
     setUser(me.user)
     setIsAdmin(!!me.user && me.isAdmin)
+    setIsModerator(!!me.user && me.isModerator === true)
     setHeartsLeft(me.heartsLeft)
     setHeartedIds(new Set(me.heartedGiftIds))
   }, [slug])
@@ -667,7 +670,7 @@ export default function NoelPage({ slug, focusPublicId }: NoelPageProps): ReactN
                   >
                     🎁 Quà của tôi
                   </button>
-                  {isAdmin && (
+                  {(isAdmin || isModerator) && (
                     <Link
                       to="/admin"
                       role="menuitem"

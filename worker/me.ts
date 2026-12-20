@@ -443,15 +443,18 @@ export async function handleMe(request: Request, env: MeEnv): Promise<Response> 
     const userRow = await env.DB
       .prepare(
         'SELECT u.id, u.nickname, u.class_name, u.banned, ui.subject AS username, pc.must_change,' +
-        " (SELECT 1 FROM admin_role a WHERE a.user_id = u.id) AS is_admin" +
+        " (SELECT 1 FROM admin_role a WHERE a.user_id = u.id) AS is_admin," +
+        " (SELECT 1 FROM campaign_moderator m WHERE m.user_id = u.id LIMIT 1) AS is_moderator" +
         " FROM app_user u LEFT JOIN user_identity ui ON ui.user_id = u.id AND ui.provider = 'password'" +
         ' LEFT JOIN password_credential pc ON pc.user_id = u.id WHERE u.id = ?',
       )
       .bind(session.userId)
-      .first<{ id: number; nickname: string; class_name: string; banned: number; username: string | null; must_change: number | null; is_admin: number | null }>()
+      .first<{ id: number; nickname: string; class_name: string; banned: number; username: string | null; must_change: number | null; is_admin: number | null; is_moderator: number | null }>()
     if (!userRow) return resp({ user: null, isAdmin: false }, 200)
 
     const isAdmin = userRow.is_admin === 1
+    // ADR 0003: true when the user moderates at least one campaign (drives the "Quản trị" link).
+    const isModerator = userRow.is_moderator === 1
     const accountUser = {
       id: userRow.id,
       username: userRow.username,
@@ -501,10 +504,10 @@ export async function handleMe(request: Request, env: MeEnv): Promise<Response> 
         heartedGiftIds = heartedRows.map((r) => r.public_id)
       }
 
-      return resp({ user: accountUser, isAdmin, heartsLeft, heartedGiftIds }, 200)
+      return resp({ user: accountUser, isAdmin, isModerator, heartsLeft, heartedGiftIds }, 200)
     }
 
-    return resp({ user: accountUser, isAdmin }, 200)
+    return resp({ user: accountUser, isAdmin, isModerator }, 200)
   }
 
   if (request.method === 'DELETE') {
