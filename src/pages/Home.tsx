@@ -1,22 +1,18 @@
 /**
  * Home page — `/`
  *
- * Renders the active campaign's home content by kind:
- *   teacher_cards → existing 20/11 wall (kicker, heading, body, counters, send button)
- *   gift_tree     → NoelPage (lazy-loaded; FR-19–28)
+ * A landing page, not a campaign. It never renders a campaign itself:
+ *   - club intro from src/content/site.json (static, no flash);
+ *   - one card for the active campaign (name, tagline) linking to /<slug>, when one is active;
+ *   - links to the club pages (/send-card, /about).
  *
- * Falls back to src/content/site.json synchronously on first render and on
- * any fetch error — no flash, no blank screen for teacher_cards.
- *
- * Data source: GET /api/campaigns/active → campaign.content (JSON seeded from site.json).
- * FR-3; plan.md § Frontend.
+ * Data source: GET /api/campaigns/active (only for the card). If it fails or nothing is
+ * active, the card is hidden and the page still works.
  */
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import type { WallResponse } from '../../shared/api.ts'
-import { getActiveCampaign, getWall } from '../api'
+import { getActiveCampaign } from '../api'
 import type { CampaignData } from '../api'
-import ErrorBoundary from '../components/ErrorBoundary.tsx'
 import site from '../content/site.json'
 
 type HomeContent = { kicker: string; heading: string; body: string }
@@ -36,83 +32,40 @@ export function extractHomeContent(content: unknown): HomeContent | null {
   return { kicker, heading, body }
 }
 
-// NoelPage is lazy so teacher-cards home never loads game code (NFR-2)
-const NoelPage = lazy(() => import('../game/NoelPage.tsx'))
-
 export default function Home() {
-  const [campaign, setCampaign] = useState<CampaignData | null>(null)
-  const [totals, setTotals] = useState<WallResponse['totals'] | null>(null)
-  // Initialise from site.json so the first render is instant (no flash).
-  const [homeContent, setHomeContent] = useState<HomeContent>(site.home)
-  // Until the active campaign is known, show a loading state instead of the 20/11 hero,
-  // so visitors do not see the wrong campaign before the Noel page replaces it.
-  const [resolving, setResolving] = useState(true)
+  const [active, setActive] = useState<CampaignData | null>(null)
 
   useEffect(() => {
     let cancelled = false
     getActiveCampaign()
-      .then((c) => {
-        if (cancelled) return
-        setCampaign(c)
-        if (c.kind === 'teacher_cards') {
-          const h = extractHomeContent(c.content)
-          if (h) setHomeContent(h)
-        }
-        setResolving(false)
-      })
-      .catch(() => {
-        // Fetch failed: fall back to the site.json hero.
-        if (!cancelled) setResolving(false)
-      })
+      .then((c) => { if (!cancelled) setActive(c) })
+      .catch(() => { if (!cancelled) setActive(null) })
     return () => { cancelled = true }
   }, [])
 
-  useEffect(() => {
-    getWall()
-      .then((data) => setTotals(data.totals))
-      .catch(() => setTotals(null))
-  }, [])
+  const intro: HomeContent = site.home
 
-  // gift_tree active campaign → show Noel game page
-  if (campaign?.kind === 'gift_tree') {
-    return (
-      <ErrorBoundary>
-        <Suspense fallback={<p className="admin-loading">Đang tải…</p>}>
-          <NoelPage slug={campaign.slug} />
-        </Suspense>
-      </ErrorBoundary>
-    )
-  }
-
-  if (resolving) {
-    return (
-      <section className="wall-hero">
-        <p className="admin-loading">Đang tải…</p>
-      </section>
-    )
-  }
-
-  // teacher_cards or fetch failed → existing 20/11 home (unchanged behavior)
   return (
     <section className="wall-hero">
-      <p className="kicker">{homeContent.kicker}</p>
-      <h1>{homeContent.heading}</h1>
-      <p className="lead">{homeContent.body}</p>
-      {totals && (
-        <div className="wall-counters">
-          <div>
-            <strong>{totals.teachers}</strong>
-            <span>thầy cô</span>
-          </div>
-          <div>
-            <strong>{totals.cards}</strong>
-            <span>thiệp đã duyệt</span>
-          </div>
+      <p className="kicker">{intro.kicker}</p>
+      <h1>{intro.heading}</h1>
+      <p className="lead">{intro.body}</p>
+
+      {active && (
+        <div className="home-campaign">
+          <p className="kicker">Đang diễn ra</p>
+          <h2>{active.name}</h2>
+          {active.tagline && <p className="lead">{active.tagline}</p>}
+          <Link to={`/${active.slug}`} className="btn-primary-link">
+            Vào chiến dịch
+          </Link>
         </div>
       )}
-      <Link to="/send-card" className="btn-primary-link">
-        ✍ Gửi thiệp
-      </Link>
+
+      <nav className="home-links">
+        <Link to="/send-card">✍ Gửi thiệp</Link>
+        <Link to="/about">Về CLB AI</Link>
+      </nav>
     </section>
   )
 }

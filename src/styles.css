@@ -2198,3 +2198,8 @@ button:disabled { opacity: 0.5; cursor: default; }
 @media (prefers-reduced-motion: reduce) {
   .noel-overlay { display: none; }
 }
+
+/* Home landing: active-campaign card and club links */
+.home-campaign { margin: 2rem auto 0; max-width: 32rem; padding: 1.25rem; border: 1px solid currentColor; border-radius: 12px; }
+.home-campaign h2 { margin: 0.25rem 0; }
+.home-links { display: flex; gap: 1.25rem; justify-content: center; flex-wrap: wrap; margin-top: 1.5rem; }

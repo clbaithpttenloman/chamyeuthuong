@@ -1,7 +1,8 @@
 // @vitest-environment node
 /**
- * Home — intro, counters and the "Gửi thiệp" call to action. Finding a teacher happens
- * inside /gui-thiep (step 2), not on the home page.
+ * Home — a landing page: club intro, a link to the active campaign (if any), and links to
+ * /send-card and /about. It never renders a campaign itself. Finding a teacher happens
+ * inside /send-card (step 2), not on the home page.
  *
  * Also tests extractHomeContent — the pure function that extracts display fields from
  * campaign.content (seeded as {"home":{kicker,heading,body}} from site.json).
@@ -15,10 +16,16 @@ import site from '../content/site.json'
 const html = () => renderToString(<MemoryRouter><Home /></MemoryRouter>)
 
 describe('Home', () => {
-  it('shows a loading state first, not the 20/11 hero (avoids flashing the wrong campaign)', () => {
+  it('renders the club intro immediately (no loading gate, no campaign redirect)', () => {
     const out = html()
-    expect(out).toContain('Đang tải')
-    expect(out).not.toMatch(/href="\/send-card"/)
+    expect(out).toContain(site.home.heading)
+    expect(out).not.toContain('Đang tải')
+  })
+
+  it('links to the send and about pages', () => {
+    const out = html()
+    expect(out).toMatch(/href="\/send-card"/)
+    expect(out).toMatch(/href="\/about"/)
   })
 
   it('has no teacher search, tổ filter or teacher list', () => {
