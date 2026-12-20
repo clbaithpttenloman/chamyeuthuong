@@ -167,6 +167,9 @@ export default function NoelPage({ slug, focusPublicId }: NoelPageProps): ReactN
   const [campaignName, setCampaignName] = useState('Cây Thông Điều Ước')
   const [campaignOpen, setCampaignOpen] = useState(true)
   const [themeOverrides, setThemeOverrides] = useState<Record<string, ThemeAsset>>({})
+  // False until the campaign (and its uploaded theme) has loaded, so the scene never mounts
+  // with the default art and then swaps to the uploaded images.
+  const [themeReady, setThemeReady] = useState(false)
   const [treeSlots, setTreeSlots] = useState(15)
   const [groundSlots, setGroundSlots] = useState(10)
   const [giftsPerUser, setGiftsPerUser] = useState(3)
@@ -195,6 +198,9 @@ export default function NoelPage({ slug, focusPublicId }: NoelPageProps): ReactN
 
   // Per-user state
   const [user, setUser] = useState<MeUser | null>(null)
+  const [isAdmin, setIsAdmin] = useState(false)
+  /** Moderator of at least one campaign: sees the "Quản trị" link (ADR 0003). */
+  const [isModerator, setIsModerator] = useState(false)
   const [heartsLeft, setHeartsLeft] = useState(5)
   const [heartedIds, setHeartedIds] = useState<Set<string>>(new Set())
 
@@ -268,6 +274,7 @@ export default function NoelPage({ slug, focusPublicId }: NoelPageProps): ReactN
         setCampaignName(c.name || 'Cây Thông Điều Ước')
         setCampaignOpen(!!c.open)
         setThemeOverrides(c.theme ?? {})
+        setThemeReady(true)
         const s = c.settings as Record<string, unknown> | null
         if (s && typeof s === 'object') {
           if (typeof s['tree_slots'] === 'number') setTreeSlots(s['tree_slots'])
@@ -275,7 +282,7 @@ export default function NoelPage({ slug, focusPublicId }: NoelPageProps): ReactN
           if (typeof s['gifts_per_user'] === 'number') setGiftsPerUser(s['gifts_per_user'])
         }
       })
-      .catch(() => { /* use defaults */ })
+      .catch(() => { if (alive) setThemeReady(true) /* use defaults */ })
     return () => { alive = false }
   }, [slug])
 
@@ -283,6 +290,8 @@ export default function NoelPage({ slug, focusPublicId }: NoelPageProps): ReactN
   const refreshMe = useCallback(async () => {
     const me = await getMeForCampaign(slug)
     setUser(me.user)
+    setIsAdmin(!!me.user && me.isAdmin)
+    setIsModerator(!!me.user && me.isModerator === true)
     setHeartsLeft(me.heartsLeft)
     setHeartedIds(new Set(me.heartedGiftIds))
   }, [slug])
@@ -525,6 +534,7 @@ export default function NoelPage({ slug, focusPublicId }: NoelPageProps): ReactN
   // ── Sign-out ──────────────────────────────────────────────────────────────
   const handleSignOut = useCallback(() => {
     setUser(null)
+    setIsAdmin(false)
     setHeartsLeft(5)
     setHeartedIds(new Set())
     setMyGifts([])
@@ -615,14 +625,16 @@ export default function NoelPage({ slug, focusPublicId }: NoelPageProps): ReactN
   return (
     <ThemeOverridesContext.Provider value={themeOverrides}>
     <div className="noel-page">
-      {/* ── Scene (fills full page) */}
-      <Scene
-        gifts={sceneGifts}
-        treeSlots={treeSlots}
-        groundSlots={groundSlots}
-        onOpen={handleOpen}
-        focusPublicId={focusPublicId}
-      />
+      {/* ── Scene (fills full page); waits for the campaign theme so default art never flashes */}
+      {themeReady && (
+        <Scene
+          gifts={sceneGifts}
+          treeSlots={treeSlots}
+          groundSlots={groundSlots}
+          onOpen={handleOpen}
+          focusPublicId={focusPublicId}
+        />
+      )}
 
       {/* ── Header */}
       <header className="noel-page-header">
@@ -658,6 +670,16 @@ export default function NoelPage({ slug, focusPublicId }: NoelPageProps): ReactN
                   >
                     🎁 Quà của tôi
                   </button>
+                  {(isAdmin || isModerator) && (
+                    <Link
+                      to="/admin"
+                      role="menuitem"
+                      className="noel-user-menu-item"
+                      onClick={() => setUserMenuOpen(false)}
+                    >
+                      ⚙ Quản trị
+                    </Link>
+                  )}
                   {logoutError && (
                     <p className="noel-logout-error" role="alert" style={{ fontSize: '0.8rem', color: '#ef4444', padding: '0 0.5rem' }}>
                       {logoutError}

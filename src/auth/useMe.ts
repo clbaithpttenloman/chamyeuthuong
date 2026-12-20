@@ -15,6 +15,7 @@ export type { MeUser }
 export function useMe() {
   const [user, setUser] = useState<MeUser | null>(null)
   const [isAdmin, setIsAdmin] = useState(false)
+  const [isModerator, setIsModerator] = useState(false)
   const [loading, setLoading] = useState(true)
   const [tick, setTick] = useState(0)
 
@@ -26,6 +27,7 @@ export function useMe() {
         if (!cancelled) {
           setUser(data.user)
           setIsAdmin(data.isAdmin)
+          setIsModerator(data.isModerator === true)
           setLoading(false)
         }
       })
@@ -33,6 +35,7 @@ export function useMe() {
         if (!cancelled) {
           setUser(null)
           setIsAdmin(false)
+          setIsModerator(false)
           setLoading(false)
         }
       })
@@ -41,5 +44,5 @@ export function useMe() {
 
   const refresh = useCallback(() => setTick((t) => t + 1), [])
 
-  return { user, isAdmin, loading, refresh }
+  return { user, isAdmin, isModerator, loading, refresh }
 }

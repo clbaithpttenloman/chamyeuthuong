@@ -193,6 +193,25 @@ describe('handleGiftModeration — GET /api/admin/gifts', () => {
     const pids = body.map((g) => g['publicId'] as string)
     expect(pids).toContain(autoHiddenPid)
   })
+
+  it('?status=all returns visible, hidden and reported gifts, but not deleted ones', async () => {
+    const { publicId: visiblePid } = await seedGift(giftDb2, ownId, campId, tmplId, {
+      publicId: 'g2allvisiblegift12',
+      status: 'visible',
+    })
+    const { publicId: deletedPid } = await seedGift(giftDb2, ownId, campId, tmplId, {
+      publicId: 'g2alldeletedgift12',
+      status: 'deleted',
+    })
+    const r = await handleGiftModeration(
+      gSessionReq(adminTok2, '/api/admin/gifts?status=all', 'GET'),
+      giftModerationEnv(giftDb2),
+    )
+    expect(r.status).toBe(200)
+    const pids = (await r.json() as Array<Record<string, unknown>>).map((g) => g['publicId'] as string)
+    expect(pids).toContain(visiblePid)
+    expect(pids).not.toContain(deletedPid)
+  })
 })
 
 // ── Phase 2 gift-moderation: PATCH gifts ─────────────────────────────────────

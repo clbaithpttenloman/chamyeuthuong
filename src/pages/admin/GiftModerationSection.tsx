@@ -41,11 +41,12 @@ import {
 } from './moderationHelpers.ts'
 import site from '../../content/site.json'
 
-type FilterTab = 'reported' | 'hidden'
+type FilterTab = 'reported' | 'hidden' | 'all'
 
 const TAB_LABELS: Record<FilterTab, string> = {
   reported: 'Bị báo cáo',
   hidden: 'Đã ẩn',
+  all: 'Tất cả quà',
 }
 
 /** GiftModerationSection props */
@@ -54,11 +55,14 @@ export type GiftModerationSectionProps = {
   onReportedCountChange?: (count: number) => void
   /** Called by Admin.tsx on a 401 so the sign-in state can be reset. */
   onAccessError: (e: unknown) => boolean
+  /** False for a campaign moderator (ADR 0003): skips admin-only loads (campaigns, tombstones). */
+  fullAdmin?: boolean
 }
 
 export default function GiftModerationSection({
   onReportedCountChange,
   onAccessError,
+  fullAdmin = true,
 }: GiftModerationSectionProps) {
   const [tab, setTab] = useState<FilterTab>('reported')
   const [gifts, setGifts] = useState<AdminGiftItem[]>([])
@@ -91,24 +95,25 @@ export default function GiftModerationSection({
   // from an older request (different tab) are discarded.
   const currentRidRef = useRef(0)
 
-  // Load campaigns for the name column (best-effort; not critical).
+  // Load campaigns for the name column (best-effort; admin-only endpoint).
   useEffect(() => {
-    if (campaignsLoaded.current) return
+    if (!fullAdmin || campaignsLoaded.current) return
     campaignsLoaded.current = true
     listAdminCampaigns()
       .then((rows: AdminCampaignRow[]) => {
         setCampaignNames(new Map(rows.map((r) => [r.id, r.name])))
       })
       .catch(() => { /* non-critical; campaign name column shows id fallback */ })
-  }, [])
+  }, [fullAdmin])
 
-  // Load tombstones once
+  // Load tombstones once (admin-only endpoint; moderators skip it)
   useEffect(() => {
+    if (!fullAdmin) return
     setTombstonesLoading(true)
     listAdminTombstones()
       .then((rows) => { setTombstones(rows); setTombstonesLoading(false) })
       .catch(() => { setTombstonesError('Không tải được danh sách tài khoản.'); setTombstonesLoading(false) })
-  }, [])
+  }, [fullAdmin])
 
   const loadGifts = useCallback(async (filter: FilterTab) => {
     const rid = ++currentRidRef.current
@@ -283,13 +288,15 @@ export default function GiftModerationSection({
         </div>
       </div>
 
-      {/* Tombstone section */}
-      <TombstoneSection
-        tombstones={tombstones}
-        loading={tombstonesLoading}
-        error={tombstonesError}
-        onRemove={handleRemoveTombstone}
-      />
+      {/* Tombstone section (admin only) */}
+      {fullAdmin && (
+        <TombstoneSection
+          tombstones={tombstones}
+          loading={tombstonesLoading}
+          error={tombstonesError}
+          onRemove={handleRemoveTombstone}
+        />
+      )}
     </div>
   )
 }

@@ -186,7 +186,10 @@ export default function ThemeSection({ onAccessError }: Props) {
                   void upload(spec, file)
                 }}
               />
-              <div style={{ marginTop: '0.5rem' }}>
+              <div style={{ marginTop: '0.5rem', display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                {src && (
+                  <a href={src} download>Tải xuống</a>
+                )}
                 <button type="button" disabled={card.busy || !asset || campaignId === null} onClick={() => void resetToDefault(spec)}>
                   {spec.slot in DEFAULT_THEME_URLS ? 'Dùng mặc định' : 'Xóa ảnh'}
                 </button>

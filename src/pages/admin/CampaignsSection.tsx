@@ -16,7 +16,8 @@
  *
  * FR-7; plan.md § "Admin CRUD" and "cut line"; requirements.md FR-1…FR-7.
  */
-import { useCallback, useEffect, useState } from 'react'
+import { Fragment, useCallback, useEffect, useState } from 'react'
+import { assignCampaignModerator, listCampaignModerators, revokeCampaignModerator, type CampaignModerator } from '../../api.ts'
 import {
   activateAdminCampaign,
   closeAdminCampaign,
@@ -291,6 +292,83 @@ type Props = {
   onAccessError: (e: unknown) => boolean
 }
 
+/** Moderators of one campaign (ADR 0003): assign by user id, revoke per row. Admin only. */
+function ModeratorPanel({ campaignId, campaignName }: { campaignId: number; campaignName: string }) {
+  const [rows, setRows] = useState<CampaignModerator[] | null>(null)
+  const [userIdText, setUserIdText] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  const load = useCallback(async () => {
+    try {
+      setRows(await listCampaignModerators(campaignId))
+      setError(null)
+    } catch {
+      setError('Không tải được danh sách kiểm duyệt viên.')
+    }
+  }, [campaignId])
+
+  useEffect(() => { void load() }, [load])
+
+  async function handleAssign(e: React.FormEvent) {
+    e.preventDefault()
+    const userId = Number(userIdText)
+    if (!Number.isInteger(userId) || userId < 1) {
+      setError('Nhập mã người dùng hợp lệ (số).')
+      return
+    }
+    setBusy(true)
+    try {
+      await assignCampaignModerator(campaignId, userId)
+      setUserIdText('')
+      await load()
+    } catch {
+      setError('Không gán được. Kiểm tra mã người dùng (người bị khoá không thể gán).')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function handleRevoke(userId: number) {
+    if (!window.confirm('Gỡ quyền kiểm duyệt viên này?')) return
+    setBusy(true)
+    try {
+      await revokeCampaignModerator(campaignId, userId)
+      await load()
+    } catch {
+      setError('Không gỡ được quyền.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="admin-moderators" style={{ margin: '0.5rem 0 1rem' }}>
+      <strong>Kiểm duyệt viên — {campaignName}</strong>
+      {error && <p className="admin-signin-error" role="alert">{error}</p>}
+      {rows === null ? <p>Đang tải…</p> : rows.length === 0 ? <p>Chưa có kiểm duyệt viên.</p> : (
+        <ul>
+          {rows.map((r) => (
+            <li key={r.userId}>
+              {r.nickname || `#${r.userId}`} <small>(mã {r.userId})</small>{' '}
+              <button type="button" className="btn-ghost" disabled={busy} aria-label={`Gỡ kiểm duyệt viên ${r.nickname || r.userId}`} onClick={() => { void handleRevoke(r.userId) }}>
+                Gỡ
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <form onSubmit={(e) => { void handleAssign(e) }} className="admin-actions">
+        <label>
+          Mã người dùng{' '}
+          <input inputMode="numeric" value={userIdText} onChange={(e) => setUserIdText(e.target.value)} />
+        </label>{' '}
+        <button type="submit" disabled={busy || userIdText.trim() === ''}>Thêm kiểm duyệt viên</button>
+      </form>
+    </div>
+  )
+}
+
 export default function CampaignsSection({ onAccessError }: Props) {
   const [campaigns, setCampaigns] = useState<AdminCampaignRow[]>([])
   const [loading, setLoading] = useState(true)
@@ -429,7 +507,8 @@ export default function CampaignsSection({ onAccessError }: Props) {
             </thead>
             <tbody>
               {campaigns.map((c) => (
-                <tr key={c.id} className={c.status === 'active' ? 'row-active' : ''}>
+                <Fragment key={c.id}>
+                <tr className={c.status === 'active' ? 'row-active' : ''}>
                   <td><code>{c.slug}</code></td>
                   <td>{c.kind}</td>
                   <td>{c.name}</td>
@@ -476,6 +555,12 @@ export default function CampaignsSection({ onAccessError }: Props) {
                     </div>
                   </td>
                 </tr>
+                <tr>
+                  <td colSpan={7}>
+                    <ModeratorPanel campaignId={c.id} campaignName={c.name} />
+                  </td>
+                </tr>
+                </Fragment>
               ))}
             </tbody>
           </table>

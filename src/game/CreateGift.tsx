@@ -50,6 +50,7 @@ import {
 } from './createGiftValidation.ts'
 import { LAYOUTS } from '../../shared/layouts.ts'
 import { FONTS, INKS, DEFAULT_FONT, DEFAULT_INK } from '../../shared/fonts.ts'
+import InkPicker from './InkPicker.tsx'
 import site from '../content/site.json'
 import { useDialog } from './useDialog.ts'
 
@@ -741,6 +742,7 @@ function CardEditor({
             />
           ))}
         </div>
+        <InkPicker value={draft.ink} onChange={(ink) => onChange({ ink })} />
       </section>
 
       {/* Message — bug #2: use the chosen card font, not browser-default monospace */}

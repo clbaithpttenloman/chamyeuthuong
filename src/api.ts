@@ -66,6 +66,8 @@ export type MeUser = {
   className: string
   banned?: boolean
   isAdmin: boolean
+  /** Moderates at least one campaign (ADR 0003). */
+  isModerator?: boolean
   mustChangePassword?: boolean
 }
 
@@ -276,10 +278,10 @@ export async function logout(): Promise<void> {
 }
 
 /** GET /api/me — returns current signed-in user (or null) and isAdmin flag. */
-export async function getMe(): Promise<{ user: MeUser | null; isAdmin: boolean }> {
+export async function getMe(): Promise<{ user: MeUser | null; isAdmin: boolean; isModerator?: boolean }> {
   const res = await fetch('/api/me', { headers: { 'X-Requested-With': 'fetch' } })
   if (!res.ok) return { user: null, isAdmin: false }
-  return res.json() as Promise<{ user: MeUser | null; isAdmin: boolean }>
+  return res.json() as Promise<{ user: MeUser | null; isAdmin: boolean; isModerator?: boolean }>
 }
 
 /** POST /api/auth/register — creates the account and signs it in. */
@@ -332,6 +334,28 @@ export async function grantAdminRole(username: string): Promise<void> {
 /** DELETE /api/admin/admins/<userId> — revokes the admin role. */
 export async function revokeAdminRole(userId: number): Promise<void> {
   await expectOk(await apiFetch(`/api/admin/admins/${userId}`, { method: 'DELETE' }))
+}
+
+/** One moderator of a campaign (ADR 0003). */
+export type CampaignModerator = { userId: number; nickname: string; grantedAt: string; grantedBy: string }
+
+/** GET /api/admin/campaigns/<id>/moderators — admin only. */
+export async function listCampaignModerators(campaignId: number): Promise<CampaignModerator[]> {
+  return (await expectOk(await apiFetch(`/api/admin/campaigns/${campaignId}/moderators`))).json() as Promise<CampaignModerator[]>
+}
+
+/** POST /api/admin/campaigns/<id>/moderators {userId} — idempotent. */
+export async function assignCampaignModerator(campaignId: number, userId: number): Promise<void> {
+  await expectOk(await apiFetch(`/api/admin/campaigns/${campaignId}/moderators`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ userId }),
+  }))
+}
+
+/** DELETE /api/admin/campaigns/<id>/moderators/<userId> — idempotent. */
+export async function revokeCampaignModerator(campaignId: number, userId: number): Promise<void> {
+  await expectOk(await apiFetch(`/api/admin/campaigns/${campaignId}/moderators/${userId}`, { method: 'DELETE' }))
 }
 
 /** POST /api/admin/users/<id>/password — returns the one-time temporary password. */
@@ -649,7 +673,7 @@ export type AdminGiftItem = {
  * reported → gifts with report_count ≥ 1 and not deleted (review queue).
  * hidden   → gifts with status hidden_auto or hidden_admin.
  */
-export async function listAdminGifts(status: 'reported' | 'hidden'): Promise<AdminGiftItem[]> {
+export async function listAdminGifts(status: 'reported' | 'hidden' | 'all'): Promise<AdminGiftItem[]> {
   return (await expectOk(await apiFetch(`/api/admin/gifts?status=${status}`))).json() as Promise<AdminGiftItem[]>
 }
 
@@ -697,8 +721,10 @@ export type AdminTombstoneItem = {
  * Requires Google session.
  */
 export async function listAdminTombstones(): Promise<AdminTombstoneItem[]> {
-  const data = await (await expectOk(await apiFetch('/api/admin/tombstones'))).json() as { tombstones: AdminTombstoneItem[] }
-  return data.tombstones
+  // The worker returns a bare array (see worker/giftModeration.ts). Reading `.tombstones`
+  // gave undefined, and rendering `.map` on it blanked the moderation page.
+  const data = await (await expectOk(await apiFetch('/api/admin/tombstones'))).json() as AdminTombstoneItem[]
+  return Array.isArray(data) ? data : []
 }
 
 /**
@@ -748,6 +774,7 @@ export type NoelTreeData = {
 export type MeForCampaign = {
   user: MeUser | null
   isAdmin: boolean
+  isModerator?: boolean
   heartsLeft: number
   heartedGiftIds: string[]
 }

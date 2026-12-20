@@ -73,14 +73,19 @@ export default function Admin() {
   useNoIndex()
 
   const me = useMe()
-  const verified = me.user !== null && me.isAdmin && !me.user.mustChangePassword
+  // Admins see every tab. Moderators (ADR 0003) see only the gift tab, scoped server-side.
+  const isFullAdmin = me.user !== null && me.isAdmin
+  const verified = me.user !== null && (me.isAdmin || me.isModerator) && !me.user.mustChangePassword
+  const visibleSections: Section[] = isFullAdmin
+    ? (Object.keys(SECTION_LABELS) as Section[])
+    : ['giftModeration']
 
   const [teachers, setTeachers] = useState<AdminTeacher[]>([])
   const [pendingCount, setPendingCount] = useState(0)
   /** Count of reported gifts awaiting review (shown in the "Kiểm duyệt quà" tab badge). */
   const [giftReviewCount, setGiftReviewCount] = useState(0)
   const [signOutError, setSignOutError] = useState<string | null>(null)
-  const [section, setSection] = useState<Section>('moderation')
+  const [section, setSection] = useState<Section>(isFullAdmin ? 'moderation' : 'giftModeration')
 
   /** Session expired or revoked (401) → re-read /api/me so the sign-in page shows. */
   const handleAccessError = useCallback((e: unknown): boolean => {
@@ -102,14 +107,14 @@ export default function Admin() {
 
   // Teachers feed the moderation and teacher tabs. Loaded once the admin is verified.
   useEffect(() => {
-    if (!verified || teachers.length > 0) return
+    if (!isFullAdmin || teachers.length > 0) return
     listAdminTeachers()
       .then((ts) => {
         setTeachers(ts)
         setPendingCount(ts.reduce((sum, t) => sum + t.cardCounts.pending, 0))
       })
       .catch(() => { /* non-critical; ModerationSection handles its own load */ })
-  }, [verified, teachers.length])
+  }, [isFullAdmin, teachers.length])
 
   async function handleSignOut() {
     setSignOutError(null)
@@ -168,7 +173,7 @@ export default function Admin() {
       </div>
 
       <nav className="admin-tabs" aria-label="Điều hướng quản trị">
-        {(Object.entries(SECTION_LABELS) as [Section, string][]).map(([s, label]) => (
+        {(Object.entries(SECTION_LABELS) as [Section, string][]).filter(([s]) => visibleSections.includes(s)).map(([s, label]) => (
           <button
             key={s}
             type="button"
@@ -202,6 +207,7 @@ export default function Admin() {
           <GiftModerationSection
             onReportedCountChange={handleReportedCountChange}
             onAccessError={handleAccessError}
+            fullAdmin={isFullAdmin}
           />
         )}
         {section === 'templates' && (

@@ -33,11 +33,20 @@ export function resolveFont(v: unknown): Font {
   return (typeof v === 'string' && fontsById.get(v)) || fontsById.get(DEFAULT_FONT)!
 }
 
-/** Student pen colours. Custom colours are any #rrggbb. */
+/** Student pen colour presets (first three are the originals; default first). Custom colours are any #rrggbb. */
 export const INKS = [
   { value: '#1d3fa6', label: 'Xanh' },
   { value: '#1c1917', label: 'Đen' },
   { value: '#6b21a8', label: 'Tím' },
+  { value: '#b91c1c', label: 'Đỏ' },
+  { value: '#c2410c', label: 'Cam' },
+  { value: '#a16207', label: 'Vàng' },
+  { value: '#15803d', label: 'Xanh lá' },
+  { value: '#0f766e', label: 'Xanh ngọc' },
+  { value: '#0369a1', label: 'Xanh biển' },
+  { value: '#be185d', label: 'Hồng' },
+  { value: '#78350f', label: 'Nâu' },
+  { value: '#4b5563', label: 'Xám' },
 ] as const
 export const DEFAULT_INK = '#1d3fa6'
 

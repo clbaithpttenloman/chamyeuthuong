@@ -11,6 +11,7 @@ import { handleGiftModeration } from './giftModeration.ts'
 import { mustChangeGate, requireAdmin } from './auth.ts'
 import { handleAdmins } from './admins.ts'
 import { handleThemes, handleThemeImage } from './themes.ts'
+import { handleModerators } from './moderators.ts'
 import { handleAccounts, handleChangePassword } from './accounts.ts'
 import { handleAuth, handleMe } from './me.ts'
 import { error } from './http.ts'
@@ -107,6 +108,13 @@ export default {
         const auth = await requireAdmin(request, env)
         if (auth instanceof Response) return auth
         return await handleThemes(request, env as never, auth)
+      }
+      // Campaign moderator assignment (ADR 0003) — admin-only; must precede the campaigns prefix.
+      if (/^\/api\/admin\/campaigns\/\d+\/moderators(\/\d+)?$/.test(pathname)) {
+        const auth = await requireAdmin(request, env)
+        if (auth instanceof Response) return auth
+        const res = await handleModerators(request, env as never, auth)
+        if (res) return res
       }
       // Campaign admin CRUD — admin_role session (ADR-9)
       if (pathname.startsWith('/api/admin/campaigns')) {
