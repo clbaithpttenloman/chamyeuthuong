@@ -18,7 +18,7 @@ describe('Home', () => {
   it('shows a loading state first, not the 20/11 hero (avoids flashing the wrong campaign)', () => {
     const out = html()
     expect(out).toContain('Đang tải')
-    expect(out).not.toMatch(/href="\/gui-thiep"/)
+    expect(out).not.toMatch(/href="\/send-card"/)
   })
 
   it('has no teacher search, tổ filter or teacher list', () => {

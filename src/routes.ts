@@ -2,14 +2,14 @@
  * src/routes.ts — React Router route definitions.
  *
  * Exported as ROUTES so App.tsx and tests can reference them directly.
- * Routes: / | /gui-thiep | /t/:token | /ve-clb-ai | /admin | /dang-ky | /dang-nhap | /:slug/g/:publicId | /:slug | * (not-found)
+ * Routes: / | /send-card (alias /gui-thiep) | /t/:token | /about (alias /ve-clb-ai) | /admin | /dang-ky | /dang-nhap | /:slug/g/:publicId | /:slug | * (not-found)
  *
  * /:slug/g/:publicId — share link (FR-25a); renders CampaignPage which passes focusPublicId
  *   to NoelPage, rotating the tree to that gift and opening the GiftSheet on mount.
  *   Placed before /:slug so it matches the more-specific two-segment path first.
  *
  * /:slug is placed AFTER all named routes and /:slug/g/:publicId.
- * Reserved slugs (admin, api, t, gui-thiep, ve-clb-ai, assets, theme, g) are
+ * Reserved slugs (admin, api, t, send-card, about, gui-thiep, ve-clb-ai, assets, theme, g) are
  * rejected by isValidSlug and never match the /:slug route.
  *
  * Uses React.createElement to avoid needing a .tsx extension for this file
@@ -54,8 +54,12 @@ export function matchCampaignSlug(pathname: string): string | null {
 
 export const ROUTES: RouteEntry[] = [
   { path: '/', element: createElement(Home) },
+  { path: '/send-card', element: createElement(SendPage) },
+  // Old path kept: printed QR codes and shared links use it
   { path: '/gui-thiep', element: createElement(SendPage) },
   { path: '/t/:token', element: createElement(QrPage) },
+  { path: '/about', element: createElement(About) },
+  // Old path kept: existing links use it
   { path: '/ve-clb-ai', element: createElement(About) },
   { path: '/admin', element: createElement(Admin) },
   { path: '/dang-ky', element: createElement(Register) },

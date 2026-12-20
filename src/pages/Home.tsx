@@ -110,7 +110,7 @@ export default function Home() {
           </div>
         </div>
       )}
-      <Link to="/gui-thiep" className="btn-primary-link">
+      <Link to="/send-card" className="btn-primary-link">
         ✍ Gửi thiệp
       </Link>
     </section>

@@ -556,7 +556,7 @@ export default function SendPage() {
           <div className="thanks-actions">
             {/* Dispatch RESET before navigation so the reducer is at step 1 when the same
                 route re-renders (same-route Link does not remount the component). */}
-            <Link to="/gui-thiep" className="btn-primary-link" onClick={() => dispatch({ type: 'RESET' })}>
+            <Link to="/send-card" className="btn-primary-link" onClick={() => dispatch({ type: 'RESET' })}>
               Gửi thêm thiệp
             </Link>
             <Link to="/" className="btn-link-ghost">

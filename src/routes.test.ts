@@ -30,6 +30,14 @@ describe('ROUTES — /thay-co removed', () => {
     expect(paths).toContain('/')
   })
 
+  it('has /send-card and /about routes, old paths kept as aliases', () => {
+    const paths = ROUTES.map((r: { path: string }) => r.path)
+    expect(paths).toContain('/send-card')
+    expect(paths).toContain('/about')
+    expect(paths).toContain('/gui-thiep')
+    expect(paths).toContain('/ve-clb-ai')
+  })
+
   it('has /gui-thiep route (send flow)', () => {
     const paths = ROUTES.map((r: { path: string }) => r.path)
     expect(paths).toContain('/gui-thiep')

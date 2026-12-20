@@ -90,7 +90,9 @@ Phễu có bảy bước. Mỗi bước có một việc người dùng làm, m�
 | Cam kết nhẹ | Đặt một đề bài cho học sinh, hoặc nhận vai trò cố vấn một dự án | Đăng ký giáo viên, admin xác minh thủ công |
 | Đóng góp | Cố vấn qua các mốc dự án, chia sẻ bài học | Ghi nhận công khai |
 
-## 6. Bảy hoạt động
+## 6. Tám hoạt động
+
+Bảy hoạt động đầu là các thử thách và dự án trên web. Hoạt động thứ 8 là **chiến dịch theo tháng** (mục 6.1): mỗi tháng một chủ đề, gắn với một trong bảy hoạt động trên.
 
 | Hoạt động | Cách chơi | AI chạy ở đâu | Website lưu gì | Giữ người dùng bằng gì |
 |---|---|---|---|---|
@@ -112,9 +114,33 @@ Phễu có bảy bước. Mỗi bước có một việc người dùng làm, m�
 
 **Ngân sách hệ thống** (gói Free của Cloudflare, kiểm 2026-12-08): 100.000 request/ngày, 100.000 dòng ghi D1/ngày, D1 500 MB. Mức 0 làm bằng tệp tĩnh để không tốn request. Ảnh bài nộp bị chặn ở 120 KB mỗi ảnh vì base64 trong D1 chiếm nhiều chỗ.
 
+### 6.1 Chiến dịch theo tháng (hoạt động thứ 8)
+
+Mỗi tháng một chiến dịch, theo lịch lễ và mùa học của năm 2027. Mỗi chiến dịch dùng một trong bảy hoạt động ở trên. Hệ thống chỉ có một chiến dịch active tại một thời điểm, nên chuyển tháng là chuyển chiến dịch (admin bấm Kích hoạt, không cần sửa mã).
+
+| Tháng | Chiến dịch | Slug | Lý do chọn | Hoạt động | Mức chi phí |
+|---|---|---|---|---|---|
+| 1 | Năm mới, mục tiêu mới | `new-year-goals` | Đầu năm, học sinh đặt mục tiêu | AI Learning Paths | 0 |
+| 2 | Xuân AI (Tết Nguyên Đán) | `lunar-new-year-ai` | Lễ lớn nhất, dễ thu hút | AI Art Challenge | 1 |
+| 3 | Phụ nữ và AI (8/3) | `women-in-ai` | Ngày Quốc tế Phụ nữ | Prompt Battle | 1 |
+| 4 | Quê hương hôm nay (30/4, 1/5) | `homeland-april` | Lễ lớn, chủ đề lịch sử | AI Art Challenge | 1 |
+| 5 | Thiệp gửi mẹ (Ngày của mẹ) | `mothers-day-cards` | Gần gũi, dễ tham gia | Prompt Battle | 1 |
+| 6 | Ngày hè sáng tạo (1/6, cuối năm học) | `summer-creative-days` | Kết thúc năm học | Digital Exhibition | 1 |
+| 7 | Ôn hè cùng AI | `summer-ai-quiz` | Nghỉ hè, nội dung nhẹ | AI Quiz | 0 |
+| 8 | Kỹ năng AI cho hè | `summer-ai-skills` | Nghỉ hè, học kỹ năng | AI Learning Paths | 0 |
+| 9 | Khai giảng dự án mới (2/9, 5/9) | `new-school-year-projects` | Đầu năm học, bắt đầu dự án nhóm | Creative Products | 1 |
+| 10 | Đèn lồng AI (Trung thu) | `mid-autumn-lanterns` | Lễ thiếu nhi, dễ làm poster | AI Art Challenge | 1 |
+| 11 | Tri ân thầy cô (20/11) | `20-11` | Đã có, đang chạy (`teacher_cards`) | Thiệp gửi thầy cô | 1 |
+| 12 | Cây thông ước nguyện (Noel) | `noel-2026` | Đã có, đang chạy (`gift_tree`) | Cây quà Noel | 1 |
+
+Ghi chú:
+- Tháng 11 và 12 là hai chiến dịch đã có. Tháng 1 đến 10 cần chiến dịch mới; loại hoạt động (Quiz, Art, Battle, Paths, Products, Exhibition) cần nâng cấp schema, vì `campaign.kind` hiện chỉ có `teacher_cards` và `gift_tree` (xem mục 15).
+- Ngày Tết và Trung thu 2027 theo âm lịch chưa được kiểm tra; cần xác nhận lại trước khi lên lịch.
+- Chiến dịch có tải ảnh lên (tháng 2, 3, 4, 5, 6, 9, 10) thuộc Phase 3. Tháng 1, 7, 8 có thể làm sớm dưới dạng nội dung tĩnh ở MVP.
+
 ## 7. Trải nghiệm thành viên
 
-Đây là lý do thật để vào CLB. Bảy hoạt động ở mục 6 là phần của website; phần này mô tả CLB mỗi tuần làm gì với thành viên. Tần suất và thời lượng bên dưới là đề xuất khởi điểm, CLB điều chỉnh theo năng lực người dẫn (mục 17).
+Đây là lý do thật để vào CLB. Tám hoạt động ở mục 6 (gồm chiến dịch theo tháng) là phần của website; phần này mô tả CLB mỗi tuần làm gì với thành viên. Tần suất và thời lượng bên dưới là đề xuất khởi điểm, CLB điều chỉnh theo năng lực người dẫn (mục 17).
 
 ### Workshop
 - Mỗi buổi 45 đến 60 phút, một chủ đề, mỗi người làm ra một thứ mang về. Đề xuất chủ đề: AI không cần code; viết prompt tốt; nhận biết ảnh và tin do AI tạo (chơi Detective trực tiếp); dùng AI an toàn trong học tập; làm poster hoặc video bằng AI.

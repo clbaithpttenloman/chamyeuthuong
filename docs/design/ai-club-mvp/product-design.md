@@ -26,41 +26,64 @@ Yêu cầu cha: `.kiro/delivery/2026-12-08-ai-club/requirements.md` (FR, NFR, AC
 ```mermaid
 flowchart TD
   H["/ Trang chủ"]
-  H --> W["/tuan-nay Tuần này"]
-  W --> C["/thu-thach/:id Chơi thử thách (câu hỏi, kết quả)"]
-  H --> S["/san-pham Sản phẩm của CLB"]
+  H --> W["/this-week Tuần này"]
+  W --> C["/challenge/:id Chơi thử thách (câu hỏi, kết quả)"]
+  H --> S["/products Sản phẩm của CLB"]
   S --> N20["/20-11 Thiệp 20/11 (đã có)"]
-  H --> L["/lo-trinh Lộ trình học"]
-  L --> L2["/lo-trinh/:id Chi tiết lộ trình"]
-  H --> K["/clb Về CLB: vai trò, lịch, FAQ, an toàn"]
-  K --> J["/tham-gia Xin tham gia (kênh tạm)"]
-  K --> A["/ve-clb-ai Giới thiệu, thành viên (đã có)"]
-  H --> T["/giao-vien Dành cho giáo viên"]
+  H --> L["/paths Lộ trình học"]
+  L --> L2["/paths/:id Chi tiết lộ trình"]
+  H --> K["/club Về CLB: vai trò, lịch, FAQ, an toàn"]
+  K --> J["/join Xin tham gia (kênh tạm)"]
+  K --> A["/about Giới thiệu, thành viên (đã có)"]
+  H --> T["/teachers Dành cho giáo viên"]
   T --> J
   C -. "CTA cuối kết quả" .-> K
   C -. "CTA cuối kết quả" .-> J
   H -. "CTA hero" .-> C
-  X["Hiện có, giữ nguyên: /gui-thiep, /t/:token, /admin, /dang-ky, /dang-nhap, /:slug"]
+  X["Hiện có, giữ nguyên: /send-card, /t/:token, /admin, /dang-ky, /dang-nhap, /:slug"]
 ```
 
 | Đường dẫn | Mục đích | Trạng thái | Dữ liệu | Gọi API |
 |---|---|---|---|---|
 | `/` | Trang chủ mới: lời hứa, thử ngay, sản phẩm, buổi thử | Thay trang chủ hiện tại | `src/content/club.json`, `public/challenges/index.json` | Không |
-| `/tuan-nay` | Danh sách thử thách đang mở và đã đóng | Mới | `public/challenges/index.json` | Không |
-| `/thu-thach/:id` | Chơi một thử thách; kết quả nằm cùng trang | Mới | `public/challenges/<id>.json` | Không |
-| `/san-pham` | Sản phẩm CLB đã làm, kể ý tưởng và cách dùng AI | Mới | `src/content/products.json` | Không |
-| `/lo-trinh`, `/lo-trinh/:id` | Lộ trình học bản đọc, tick tiến độ trên máy | Mới | `public/paths/<id>.json` | Không |
-| `/clb` | CLB làm gì, ai vào được, vai trò, lịch, FAQ, an toàn | Mới | `src/content/club.json` | Không |
-| `/giao-vien` | Giá trị, cách tham gia, quy tắc an toàn cho giáo viên | Mới | `src/content/club.json` | Không |
-| `/tham-gia` | Các bước xin tham gia, dẫn tới kênh tạm | Mới (phase 2 nâng lên đơn trên web) | `src/content/club.json` | Không |
-| `/ve-clb-ai` | Giới thiệu và thành viên | Đã có, giữ nguyên | `/api/about` hiện có | Có (hiện có) |
-| `/gui-thiep`, `/t/:token`, `/admin`, `/dang-ky`, `/dang-nhap`, `/:slug` | Chức năng hiện có | Giữ nguyên | như cũ | như cũ |
+| `/this-week` | Danh sách thử thách đang mở và đã đóng | Mới | `public/challenges/index.json` | Không |
+| `/challenge/:id` | Chơi một thử thách; kết quả nằm cùng trang | Mới | `public/challenges/<id>.json` | Không |
+| `/products` | Sản phẩm CLB đã làm, kể ý tưởng và cách dùng AI | Mới | `src/content/products.json` | Không |
+| `/paths`, `/paths/:id` | Lộ trình học bản đọc, tick tiến độ trên máy | Mới | `public/paths/<id>.json` | Không |
+| `/club` | CLB làm gì, ai vào được, vai trò, lịch, FAQ, an toàn | Mới | `src/content/club.json` | Không |
+| `/teachers` | Giá trị, cách tham gia, quy tắc an toàn cho giáo viên | Mới | `src/content/club.json` | Không |
+| `/join` | Các bước xin tham gia, dẫn tới kênh tạm | Mới (phase 2 nâng lên đơn trên web) | `src/content/club.json` | Không |
+| `/about` | Giới thiệu và thành viên | Đã có, giữ nguyên | `/api/about` hiện có | Có (hiện có) |
+| `/send-card`, `/t/:token`, `/admin`, `/dang-ky`, `/dang-nhap`, `/:slug` | Chức năng hiện có | Giữ nguyên | như cũ | như cũ |
 
 **Điều hướng**
 - Thanh trên cùng (điện thoại): logo, nút "Menu". Menu mở danh sách: Tuần này, Sản phẩm, Lộ trình, Về CLB, Dành cho giáo viên.
-- Chân trang: Quy tắc an toàn (neo trong `/clb`), Giáo viên, Xin tham gia, Giới thiệu (`/ve-clb-ai`).
-- Mục "Gửi thiệp" hiện có bị bỏ khỏi thanh trên; trang `/gui-thiep` vẫn chạy và được liên kết từ `/san-pham`.
-- Đường dẫn mới phải thêm vào `RESERVED_SLUGS` (`shared/campaign.ts`): `tuan-nay`, `thu-thach`, `san-pham`, `lo-trinh`, `clb`, `giao-vien`, `tham-gia`.
+- Chân trang: Quy tắc an toàn (neo trong `/club`), Giáo viên, Xin tham gia, Giới thiệu (`/about`).
+- Mục "Gửi thiệp" hiện có bị bỏ khỏi thanh trên; trang `/send-card` vẫn chạy và được liên kết từ `/products`.
+- Đường dẫn mới phải thêm vào `RESERVED_SLUGS` (`shared/campaign.ts`): `this-week`, `challenge`, `products`, `paths`, `club`, `teachers`, `join`.
+
+### 2.1 Lịch chiến dịch theo tháng (nguồn: mục 6.1 của kế hoạch kinh doanh)
+
+MVP chỉ cần biết chiến dịch nào là nội dung tĩnh, chiến dịch nào phải đợi Phase 3.
+
+| Tháng | Chiến dịch | Slug | Hoạt động | Trạng thái ở MVP |
+|---|---|---|---|---|
+| 1 | Năm mới, mục tiêu mới | `new-year-goals` | AI Learning Paths | Tĩnh, làm được (bản đọc) |
+| 2 | Xuân AI | `lunar-new-year-ai` | AI Art Challenge | Phase 3 (có tải ảnh) |
+| 3 | Phụ nữ và AI | `women-in-ai` | Prompt Battle | Phase 3 |
+| 4 | Quê hương hôm nay | `homeland-april` | AI Art Challenge | Phase 3 |
+| 5 | Thiệp gửi mẹ | `mothers-day-cards` | Prompt Battle | Phase 3 |
+| 6 | Ngày hè sáng tạo | `summer-creative-days` | Digital Exhibition | Phase 3 |
+| 7 | Ôn hè cùng AI | `summer-ai-quiz` | AI Quiz | Tĩnh, làm được (cùng bộ Quiz của `/this-week`) |
+| 8 | Kỹ năng AI cho hè | `summer-ai-skills` | AI Learning Paths | Tĩnh, làm được |
+| 9 | Khai giảng dự án mới | `new-school-year-projects` | Creative Products | Phase 4 |
+| 10 | Đèn lồng AI | `mid-autumn-lanterns` | AI Art Challenge | Phase 3 |
+| 11 | Tri ân thầy cô (20/11) | `20-11` | Thiệp 20/11 | Đã có (`/20-11`, `/send-card`) |
+| 12 | Cây thông ước nguyện (Noel) | `noel-2026` | Cây quà Noel | Đã có (`/:slug`) |
+
+Chưa quyết định (cần chốt trước khi làm MVP):
+- Chiến dịch theo tháng hiển thị ở đâu: thêm đường dẫn riêng `/monthly` (đề xuất), hay gắn vào `/this-week`? Nếu thêm đường dẫn, phải thêm `monthly` vào `RESERVED_SLUGS`.
+- Khối "Đang diễn ra" trên trang chủ (quyết định 3 ở mục 7) lấy chiến dịch active từ đâu.
 
 ## 3. Luồng người dùng
 
@@ -75,11 +98,11 @@ flowchart TD
   E --> F{"Hoàn thành?"}
   F -->|Không| Z
   F -->|Có| G["Màn kết quả với 3 lối: thử thách khác, Xem CLB, Đến buổi thử"]
-  G --> H["Xem /clb: vai trò, lịch, FAQ, an toàn"]
+  G --> H["Xem /club: vai trò, lịch, FAQ, an toàn"]
   H --> I{"Muốn đến buổi thử?"}
   I -->|Có| J["Dự buổi thử (ngoài đời)"]
   I -->|Chưa| K["Quay lại Tuần này hoặc Sản phẩm"]
-  J --> L["Bấm Xin tham gia /tham-gia"]
+  J --> L["Bấm Xin tham gia /join"]
   H --> L
   L --> M["Mở kênh tạm, điền đơn ngắn"]
   M --> N["CLB trả lời trong 3 ngày"]
@@ -89,7 +112,7 @@ flowchart TD
 ### F2. Chơi một thử thách luyện tập
 ```mermaid
 flowchart TD
-  S["Mở /thu-thach/:id"] --> L{"Tải tệp thử thách thành công?"}
+  S["Mở /challenge/:id"] --> L{"Tải tệp thử thách thành công?"}
   L -->|Không| ER["Hiện lỗi: Không tải được. Thử lại"]
   L -->|Có| Q["Hiện câu 1 ngay, không màn giới thiệu"]
   Q --> P["Người chơi chọn một đáp án"]
@@ -107,7 +130,7 @@ Quy tắc: đã chọn thì không đổi được đáp án; không gọi mạn
 ### F3. Giáo viên
 ```mermaid
 flowchart TD
-  A["Nghe từ đồng nghiệp, thông báo của trường, học sinh"] --> B["Mở /giao-vien hoặc /clb"]
+  A["Nghe từ đồng nghiệp, thông báo của trường, học sinh"] --> B["Mở /teachers hoặc /club"]
   B --> C["Đọc quy tắc an toàn và ví dụ lớp học"]
   C --> D{"Muốn tham gia?"}
   D -->|Dự một buổi| E["Xem lịch, đến buổi thử hoặc workshop"]
@@ -122,18 +145,18 @@ MVP chưa có tài khoản giáo viên. Việc đặt đề bài và nhận vai 
 ```mermaid
 flowchart LR
   P["Poster có mã QR"] --> H["/ Trang chủ"]
-  T["Buổi thử"] --> J["/tham-gia"]
+  T["Buổi thử"] --> J["/join"]
   H --> T
-  E["Triển lãm ở trường: bàn trưng bày có QR"] --> S["/san-pham"]
+  E["Triển lãm ở trường: bàn trưng bày có QR"] --> S["/products"]
 ```
 
 ### Các trạng thái đặc biệt
 | Tình huống | Hành vi mong đợi |
 |---|---|
-| Không có thử thách đang mở | `/tuan-nay` hiện "Tuần này chưa có thử thách mới" và danh sách "Đã đóng, vẫn chơi được" |
+| Không có thử thách đang mở | `/this-week` hiện "Tuần này chưa có thử thách mới" và danh sách "Đã đóng, vẫn chơi được" |
 | Tệp thử thách lỗi hoặc không tải được | Thông báo lỗi bằng tiếng Việt và nút "Thử lại"; không để màn hình trống |
 | Mất mạng giữa chừng | Thử thách đã tải tiếp tục chơi được; chỉ ảnh chưa tải thì hiện chữ thay thế |
-| Đường dẫn sai (`/thu-thach/xyz`) | Trang "Không tìm thấy" có nút về `/tuan-nay` |
+| Đường dẫn sai (`/challenge/xyz`) | Trang "Không tìm thấy" có nút về `/this-week` |
 | Chưa có lịch buổi thử | Trang hiện "Chưa có lịch. Liên hệ [kênh]" thay vì ngày trống |
 | Người dùng tắt JavaScript | Hiện thông báo "Cần bật JavaScript để chơi" (trang là SPA) |
 
@@ -167,22 +190,22 @@ Số cha: FR/NFR trong `requirements.md`. Ưu tiên: **M** = phải có để ch
 |---|---|---|---|
 | MVP-FR-1 | The system shall show on every page a header with the club name and a menu that lists Tuần này, Sản phẩm, Lộ trình, Về CLB and Dành cho giáo viên, and a footer with links to Quy tắc an toàn, Dành cho giáo viên, Xin tham gia and Giới thiệu. | M | FR-1, FR-4 |
 | MVP-FR-2 | The home page shall show, in this order: the club promise in one sentence with the primary action "Thử ngay" and the secondary action "Xem CLB làm gì"; the three pillars Khám phá, Học, Làm ra; up to two current challenges; up to three club products; the next taster session; the roles open to people who do not code; a strip for teachers; and a short safety note. | M | FR-1 |
-| MVP-FR-3 | The page `/tuan-nay` shall list every challenge whose open window includes the current time under "Đang mở" with kind, title, estimated minutes and close time in Vietnam time, and list all other published challenges under "Đã đóng, vẫn chơi được". If none is open, the page shall show an explanatory empty state. | M | FR-2, FR-5 |
+| MVP-FR-3 | The page `/this-week` shall list every challenge whose open window includes the current time under "Đang mở" with kind, title, estimated minutes and close time in Vietnam time, and list all other published challenges under "Đã đóng, vẫn chơi được". If none is open, the page shall show an explanatory empty state. | M | FR-2, FR-5 |
 | MVP-FR-4 | When a visitor opens a challenge, the system shall show the first item immediately, without an intro screen, sign-in or consent prompt, and shall show progress as "n / N". | M | FR-5 |
 | MVP-FR-5 | When a visitor answers a quiz item, the system shall lock the answer, show correct or incorrect with text and an icon, show the explanation, and offer "Tiếp" (or "Xem kết quả" on the last item). | M | FR-5, FR-7 |
 | MVP-FR-6 | A detective item shall show an image with author-written alt text, ask "thật hay do AI tạo", and after the answer reveal the correct label, the list of clues, and the image source and licence. | M | FR-5, FR-7 |
 | MVP-FR-7 | When the last item is answered, the system shall show the score, a per-item review the visitor can expand, and the actions "Thử thách khác", "Đến buổi thử", "Xem CLB làm gì" and "Sao chép liên kết", with a line saying the result is stored only on this device. | M | FR-5, FR-6 |
-| MVP-FR-8 | The page `/clb` shall show what the club does, who may join (including people who do not code), the roles, the weekly time commitment, the schedule of workshops and monthly open taster sessions, the mentors that agreed to be listed, five frequently asked questions, the AI safety rules, and the actions "Đến buổi thử" and "Xin tham gia". | M | FR-3, FR-45 |
-| MVP-FR-9 | The page `/san-pham` shall list the club's products, each with title, image, and a short story that says the idea, who made it, where AI was used and how long it took, plus a link to the product when it exists. | M | FR-1 |
-| MVP-FR-10 | The page `/lo-trinh/:id` shall show the ordered steps with estimated minutes and external links; every external link shall show its destination domain and carry `rel="noopener noreferrer nofollow"`; when a step sends the user to an external AI tool, the page shall show the safety rules above the steps. A visitor may tick steps; the ticks are stored only on the device. | M | FR-37, FR-39, FR-45 |
-| MVP-FR-11 | The page `/giao-vien` shall show the benefits for teachers, the ways to take part (attend a session, post a brief, act as mentor), the AI safety rules, example uses in class, and a contact channel. | M | FR-3, FR-45 |
-| MVP-FR-12 | The page `/tham-gia` shall explain the steps (taster session, short form, reply within 3 days), show the next taster dates, state exactly which data the temporary form collects and who reads it, and link to the form. The site shall not collect or store any application data itself. | M | FR-16 (tạm) |
+| MVP-FR-8 | The page `/club` shall show what the club does, who may join (including people who do not code), the roles, the weekly time commitment, the schedule of workshops and monthly open taster sessions, the mentors that agreed to be listed, five frequently asked questions, the AI safety rules, and the actions "Đến buổi thử" and "Xin tham gia". | M | FR-3, FR-45 |
+| MVP-FR-9 | The page `/products` shall list the club's products, each with title, image, and a short story that says the idea, who made it, where AI was used and how long it took, plus a link to the product when it exists. | M | FR-1 |
+| MVP-FR-10 | The page `/paths/:id` shall show the ordered steps with estimated minutes and external links; every external link shall show its destination domain and carry `rel="noopener noreferrer nofollow"`; when a step sends the user to an external AI tool, the page shall show the safety rules above the steps. A visitor may tick steps; the ticks are stored only on the device. | M | FR-37, FR-39, FR-45 |
+| MVP-FR-11 | The page `/teachers` shall show the benefits for teachers, the ways to take part (attend a session, post a brief, act as mentor), the AI safety rules, example uses in class, and a contact channel. | M | FR-3, FR-45 |
+| MVP-FR-12 | The page `/join` shall explain the steps (taster session, short form, reply within 3 days), show the next taster dates, state exactly which data the temporary form collects and who reads it, and link to the form. The site shall not collect or store any application data itself. | M | FR-16 (tạm) |
 | MVP-FR-13 | All content shall come from files in the repository: `public/challenges/*.json`, `public/paths/*.json`, `src/content/club.json`, `src/content/products.json`. The build shall fail when a file does not match its schema, an image lacks alt text, a quiz answer index is outside its options, or a date is not a valid ISO time with offset. | M | NFR-12 |
 | MVP-FR-14 | Each route shall set a distinct Vietnamese page title. | S | NFR-13 |
-| MVP-FR-15 | The system shall keep every existing route and its behavior unchanged: `/ve-clb-ai`, `/gui-thiep`, `/t/:token`, `/admin`, `/dang-ky`, `/dang-nhap`, `/:slug` and the 20/11 pages. | M | FR-4 |
+| MVP-FR-15 | The system shall keep every existing route and its behavior unchanged: `/about`, `/send-card`, `/t/:token`, `/admin`, `/dang-ky`, `/dang-nhap`, `/:slug` and the 20/11 pages. | M | FR-4 |
 | MVP-FR-16 | The system shall remember which challenges the visitor finished and which path steps were ticked, in the browser's local storage only, and shall show a "Đã chơi" mark; if storage is unavailable the pages shall still work. | S | FR-6 |
 | MVP-FR-17 | When the challenge loader receives a response that is not valid JSON of the expected shape (including the HTML page that the single-page-application fallback returns with status 200 for a missing file), it shall treat the challenge as not found and show the "Không tìm thấy" page. | M | FR-5 |
-| MVP-FR-18 | The temporary application channel shall have a named data controller, a named list of people who may read the answers, a stated retention period after the decision, a consent basis appropriate for minors that the school has approved, and no third-party trackers; the page `/tham-gia` shall state all of these. | M | FR-16 |
+| MVP-FR-18 | The temporary application channel shall have a named data controller, a named list of people who may read the answers, a stated retention period after the decision, a consent basis appropriate for minors that the school has approved, and no third-party trackers; the page `/join` shall state all of these. | M | FR-16 |
 
 ### Nội dung tối thiểu trước khi công khai (MVP-NFR-9)
 - 4 Quiz và 4 Detective, mỗi thử thách 5 đến 10 mục, có lời giải.
@@ -234,25 +257,25 @@ Cách kiểm: **A** = tự động (vitest), **T** = thủ công trên thiết b
 | MVP-AC-2 | Cho trang chủ, khi quan sát, thì các phần xuất hiện đúng thứ tự trong MVP-FR-2 và có đúng một thẻ `h1`. | A | MVP-FR-2 |
 | MVP-AC-3 | Cho 5 học sinh ngoài CLB xem trang chủ trong 5 giây, khi hỏi "CLB này làm gì?", thì ít nhất 4 em nêu được đại ý "thử, học hoặc làm ra gì đó với AI". | U | MVP-FR-2 |
 | MVP-AC-4 | Cho trang chủ, khi bấm "Thử ngay", thì tới thử thách đang mở đầu tiên và thấy câu 1 ngay, không qua màn hình trung gian, không đăng nhập. | T | MVP-FR-4 |
-| MVP-AC-5 | Cho thời điểm hiện tại nằm trong cửa sổ mở của hai thử thách, khi mở `/tuan-nay`, thì hai thử thách nằm trong "Đang mở" kèm loại, tên, số phút và giờ đóng theo giờ Việt Nam; thử thách quá hạn nằm trong "Đã đóng, vẫn chơi được". | A | MVP-FR-3 |
-| MVP-AC-6 | Cho không có thử thách đang mở, khi mở `/tuan-nay`, thì thấy trạng thái trống có giải thích và danh sách thử thách đã đóng; trang không để trống. | A | MVP-FR-3 |
+| MVP-AC-5 | Cho thời điểm hiện tại nằm trong cửa sổ mở của hai thử thách, khi mở `/this-week`, thì hai thử thách nằm trong "Đang mở" kèm loại, tên, số phút và giờ đóng theo giờ Việt Nam; thử thách quá hạn nằm trong "Đã đóng, vẫn chơi được". | A | MVP-FR-3 |
+| MVP-AC-6 | Cho không có thử thách đang mở, khi mở `/this-week`, thì thấy trạng thái trống có giải thích và danh sách thử thách đã đóng; trang không để trống. | A | MVP-FR-3 |
 | MVP-AC-7 | Cho một câu Quiz, khi chọn một đáp án, thì đáp án bị khóa, hiện đúng hoặc sai bằng chữ và biểu tượng, hiện lời giải, và không đổi được lựa chọn. | A | MVP-FR-5 |
 | MVP-AC-8 | Cho một mục Detective, khi trả lời, thì hiện nhãn đúng, danh sách dấu hiệu, nguồn và giấy phép ảnh. | A | MVP-FR-6 |
 | MVP-AC-9 | Cho người chơi trả lời hết mục cuối, khi hết thử thách, thì thấy điểm, phần xem lại có thể mở từng câu, bốn hành động trong MVP-FR-7 và dòng nói kết quả chỉ lưu trên máy. | A | MVP-FR-7 |
 | MVP-AC-10 | Cho một thử thách đã tải xong, khi chơi hết, thì DevTools không ghi nhận request nào tới `/api/*` hoặc tên miền khác. | T | MVP-NFR-1 |
 | MVP-AC-11 | Cho nội dung thử thách, khi chạy kiểm tra nội dung trong `npm test`, thì thất bại nếu thiếu `alt`, chỉ số `answer` ngoài phạm vi, ngày không có múi giờ, hoặc thiếu trường bắt buộc. | A | MVP-FR-13 |
 | MVP-AC-12 | Cho 5 học sinh chưa biết trang, khi tự chơi một thử thách trên điện thoại, thì ít nhất 4 em hoàn thành trong dưới 3 phút mà không cần hướng dẫn. | U | MVP-FR-4 |
-| MVP-AC-13 | Cho `/clb`, khi mở, thì có đủ các khối trong MVP-FR-8 và khối quy tắc an toàn. | A | MVP-FR-8 |
+| MVP-AC-13 | Cho `/club`, khi mở, thì có đủ các khối trong MVP-FR-8 và khối quy tắc an toàn. | A | MVP-FR-8 |
 | MVP-AC-14 | Cho một giáo viên chưa từng vào trang, khi tìm quy tắc an toàn từ trang chủ, thì tới được trong tối đa 2 lần chạm. Ít nhất 3 trên 3 giáo viên thử thành công. | U | MVP-FR-11 |
-| MVP-AC-15 | Cho `/giao-vien`, khi mở, thì có đủ các khối trong MVP-FR-11. | A | MVP-FR-11 |
-| MVP-AC-16 | Cho `/san-pham`, khi mở, thì mỗi sản phẩm có tên, ảnh có alt, câu chuyện bốn ý (ý tưởng, ai làm, dùng AI ở đâu, mất bao lâu). | A | MVP-FR-9 |
+| MVP-AC-15 | Cho `/teachers`, khi mở, thì có đủ các khối trong MVP-FR-11. | A | MVP-FR-11 |
+| MVP-AC-16 | Cho `/products`, khi mở, thì mỗi sản phẩm có tên, ảnh có alt, câu chuyện bốn ý (ý tưởng, ai làm, dùng AI ở đâu, mất bao lâu). | A | MVP-FR-9 |
 | MVP-AC-17 | Cho một bước lộ trình có liên kết ngoài, khi hiển thị, thì thấy tên miền đích và thẻ có `rel="noopener noreferrer nofollow"`. | A | MVP-FR-10 |
 | MVP-AC-18 | Cho một lộ trình có bước dẫn tới công cụ AI ngoài, khi mở, thì khối quy tắc an toàn xuất hiện phía trên danh sách bước. | A | MVP-FR-10 |
-| MVP-AC-19 | Cho `/tham-gia`, khi mở, thì có các bước, ngày buổi thử kế tiếp, câu nói rõ biểu mẫu thu thập dữ liệu gì và ai đọc, và không có ô nhập dữ liệu nào do website xử lý. | A | MVP-FR-12 |
-| MVP-AC-20 | Cho không có lịch buổi thử trong nội dung, khi mở `/clb` hoặc `/tham-gia`, thì hiện dòng "Chưa có lịch" kèm cách liên hệ, không hiện ngày trống. | A | MVP-FR-8, MVP-FR-12 |
-| MVP-AC-21 | Cho mọi đường dẫn mới, khi kiểm `RESERVED_SLUGS` và bảng route, thì `/tuan-nay`, `/thu-thach`, `/san-pham`, `/lo-trinh`, `/clb`, `/giao-vien`, `/tham-gia` không bị `/:slug` nuốt. | A | MVP-FR-1 |
+| MVP-AC-19 | Cho `/join`, khi mở, thì có các bước, ngày buổi thử kế tiếp, câu nói rõ biểu mẫu thu thập dữ liệu gì và ai đọc, và không có ô nhập dữ liệu nào do website xử lý. | A | MVP-FR-12 |
+| MVP-AC-20 | Cho không có lịch buổi thử trong nội dung, khi mở `/club` hoặc `/join`, thì hiện dòng "Chưa có lịch" kèm cách liên hệ, không hiện ngày trống. | A | MVP-FR-8, MVP-FR-12 |
+| MVP-AC-21 | Cho mọi đường dẫn mới, khi kiểm `RESERVED_SLUGS` và bảng route, thì `/this-week`, `/challenge`, `/products`, `/paths`, `/club`, `/teachers`, `/join` không bị `/:slug` nuốt. | A | MVP-FR-1 |
 | MVP-AC-22 | Cho bộ kiểm thử hiện có, khi chạy sau khi làm MVP, thì toàn bộ test hiện có vẫn đạt và các route trong MVP-FR-15 trả về như trước. | A | MVP-FR-15, MVP-NFR-8 |
-| MVP-AC-23 | Cho khách đã hoàn thành một thử thách, khi quay lại `/tuan-nay` trên cùng thiết bị, thì thấy dấu "Đã chơi"; khi tắt lưu trữ cục bộ, thì trang vẫn dùng được và không có dấu. | A | MVP-FR-16 |
+| MVP-AC-23 | Cho khách đã hoàn thành một thử thách, khi quay lại `/this-week` trên cùng thiết bị, thì thấy dấu "Đã chơi"; khi tắt lưu trữ cục bộ, thì trang vẫn dùng được và không có dấu. | A | MVP-FR-16 |
 | MVP-AC-24 | Cho mỗi route, khi mở, thì tiêu đề trang khác nhau và bằng tiếng Việt. | A | MVP-FR-14 |
 | MVP-AC-25 | Cho trang trên điện thoại Android tầm trung qua 4G, khi mở thử thách, thì câu hỏi đầu tiên trả lời được trong 3 giây; mỗi ảnh không quá 150 KB. | T | MVP-NFR-3 |
 | MVP-AC-26 | Cho mọi trang MVP, khi kiểm bằng bàn phím và trình đọc màn hình, thì mọi hành động tới được, thứ tự focus hợp lý, ảnh có alt, độ tương phản đạt WCAG AA, mục tiêu chạm ≥ 44 px, đúng/sai không chỉ dựa vào màu. | T | MVP-NFR-4 |
@@ -260,11 +283,11 @@ Cách kiểm: **A** = tự động (vitest), **T** = thủ công trên thiết b
 | MVP-AC-28 | Cho trình duyệt, khi mở các trang MVP, thì không có cookie nào được đặt và không có script phân tích. | T | MVP-NFR-2 |
 | MVP-AC-29 | Cho bản dựng sản phẩm, khi chạy `npm run build`, thì thành công và không thay đổi bảng, cột hoặc route `/api/*` nào. | A | MVP-NFR-8 |
 | MVP-AC-30 | Cho ngày dự kiến công khai, khi kiểm nội dung tối thiểu, thì đủ 4 Quiz, 4 Detective, 1 lộ trình, 3 sản phẩm, lịch buổi thử và FAQ đã được thầy cô cố vấn xem. | T | MVP-NFR-9 |
-| MVP-AC-31 | Cho kênh nộp đơn tạm, khi người dùng bấm "Xin tham gia", thì tới đúng biểu mẫu do CLB quản lý, và trang `/tham-gia` đã ghi rõ biểu mẫu chỉ hỏi họ tên, lớp, cách liên hệ, lý do quan tâm. | T | MVP-FR-12 |
-| MVP-AC-32 | Cho đường dẫn `/thu-thach/khong-ton-tai` và một tệp JSON không có thật, khi tải, thì hiện trang "Không tìm thấy" có nút về `/tuan-nay`, không hiện màn hình trống hay lỗi trình duyệt. | A | MVP-FR-17 |
-| MVP-AC-33 | Cho DB production trước khi deploy, khi chạy kiểm tra slug, thì không có campaign nào dùng slug trùng `tuan-nay`, `thu-thach`, `san-pham`, `lo-trinh`, `clb`, `giao-vien`, `tham-gia`. | T | MVP-FR-1 |
+| MVP-AC-31 | Cho kênh nộp đơn tạm, khi người dùng bấm "Xin tham gia", thì tới đúng biểu mẫu do CLB quản lý, và trang `/join` đã ghi rõ biểu mẫu chỉ hỏi họ tên, lớp, cách liên hệ, lý do quan tâm. | T | MVP-FR-12 |
+| MVP-AC-32 | Cho đường dẫn `/challenge/khong-ton-tai` và một tệp JSON không có thật, khi tải, thì hiện trang "Không tìm thấy" có nút về `/this-week`, không hiện màn hình trống hay lỗi trình duyệt. | A | MVP-FR-17 |
+| MVP-AC-33 | Cho DB production trước khi deploy, khi chạy kiểm tra slug, thì không có campaign nào dùng slug trùng `this-week`, `challenge`, `products`, `paths`, `club`, `teachers`, `join`. | T | MVP-FR-1 |
 | MVP-AC-34 | Cho tệp nội dung có chuỗi chứa `<script>` hoặc thẻ HTML ở tiêu đề, câu hỏi, lời giải, mô tả sản phẩm hay FAQ, khi hiển thị, thì hiện nguyên văn như chữ và không có gì chạy. | A | MVP-FR-13 |
-| MVP-AC-35 | Cho `/tham-gia`, khi mở, thì nêu rõ người chịu trách nhiệm dữ liệu, ai được đọc, thời hạn lưu sau quyết định, căn cứ đồng ý, và biểu mẫu không có công cụ theo dõi bên thứ ba. | T | MVP-FR-18 |
+| MVP-AC-35 | Cho `/join`, khi mở, thì nêu rõ người chịu trách nhiệm dữ liệu, ai được đọc, thời hạn lưu sau quyết định, căn cứ đồng ý, và biểu mẫu không có công cụ theo dõi bên thứ ba. | T | MVP-FR-18 |
 | MVP-AC-36 | Cho ngày dự kiến công khai, khi kiểm cổng khởi chạy, thì có văn bản hoặc tin nhắn xác nhận của nhà trường về kênh nộp đơn tạm. | T | MVP-NFR-10 |
 
 ### Tiêu chí chuyển tiếp sang Phase 2 (cổng quyết định, từ `docs/ai-club-business-plan.md` mục 13)

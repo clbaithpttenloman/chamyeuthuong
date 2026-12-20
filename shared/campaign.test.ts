@@ -140,6 +140,9 @@ describe('isValidSlug — rejects invalid slugs', () => {
     expect(isValidSlug('t')).toBe(false)
   })
 
+  it.each(['send-card','about','this-week','challenge','products','paths','club','teachers','join','monthly'])(
+    'rejects new reserved path %s', (slug) => { expect(isValidSlug(slug)).toBe(false) })
+
   it('rejects reserved slug "gui-thiep"', () => {
     expect(isValidSlug('gui-thiep')).toBe(false)
   })
