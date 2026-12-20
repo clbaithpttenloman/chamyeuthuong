@@ -1,6 +1,7 @@
 import { Link, Route, Routes } from 'react-router-dom'
 import site from './content/site.json'
 import { ROUTES } from './routes.ts'
+import ProfileWidget from './components/ProfileWidget.tsx'
 
 export default function App() {
   return (
@@ -9,6 +10,7 @@ export default function App() {
         <Link to="/">♥ {site.title}</Link>
         <nav className="bar-nav">
           <Link to="/about">Về CLB AI</Link>
+          <ProfileWidget />
         </nav>
       </header>
       <main>

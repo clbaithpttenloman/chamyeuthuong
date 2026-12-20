@@ -2210,3 +2210,8 @@ button:disabled { opacity: 0.5; cursor: default; }
 .home-pillars { list-style: none; padding: 0; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
 .home-pillars li { flex: 1 1 10rem; padding: 0.75rem; border: 1px solid currentColor; border-radius: 10px; }
 .home-roles, .home-safety { font-size: 0.95rem; }
+
+/* Header profile widget (top-right) */
+.bar-nav { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.profile-widget { font-size: 0.9rem; }
+.profile-widget button { background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; color: inherit; font: inherit; }
