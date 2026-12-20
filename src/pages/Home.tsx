@@ -45,7 +45,7 @@ export default function Home() {
       <h1>{club.promise}</h1>
       <p className="lead">{club.intro}</p>
       <div className="home-actions">
-        {active && <Link to={`/${active.slug}`} className="btn-primary-link">Thử ngay</Link>}
+        <Link to="/this-week" className="btn-primary-link">Thử ngay</Link>
         <Link to="/about" className="btn-secondary-link">Xem CLB làm gì</Link>
       </div>
 
