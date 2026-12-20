@@ -56,10 +56,10 @@ export async function handleGiftModeration(request: Request, env: GiftModeration
 
   const { pathname } = new URL(request.url)
 
-  // ── GET /api/admin/gifts?status=reported|hidden ──────────────────────────────
+  // ── GET /api/admin/gifts?status=reported|hidden|all ──────────────────────────
   if (request.method === 'GET' && pathname === '/api/admin/gifts') {
     const statusParam = new URL(request.url).searchParams.get('status')
-    if (statusParam !== 'reported' && statusParam !== 'hidden') {
+    if (statusParam !== 'reported' && statusParam !== 'hidden' && statusParam !== 'all') {
       return json({ error: 'bad_request' }, 400)
     }
 
@@ -85,6 +85,21 @@ export async function handleGiftModeration(request: Request, env: GiftModeration
           'LEFT JOIN app_user u ON u.id = g.user_id ' +
           "WHERE g.report_count > 0 AND g.status != 'deleted' " +
           'ORDER BY g.report_count DESC, g.created_at ASC ' +
+          'LIMIT 200',
+        )
+        .all<GiftWithUser>())
+    } else if (statusParam === 'all') {
+      // Every gift that is not deleted (visible, auto-hidden, admin-hidden), newest first.
+      ;({ results: rows } = await env.DB
+        .prepare(
+          'SELECT g.id, g.public_id, g.campaign_id, g.user_id, g.status, g.report_count,' +
+          '       g.heart_count, g.nickname, g.class_name, g.message, g.created_at,' +
+          '       g.layout, g.font, g.ink, g.background_template_id,' +
+          '       COALESCE(u.banned, 0) AS user_banned ' +
+          'FROM gift g ' +
+          'LEFT JOIN app_user u ON u.id = g.user_id ' +
+          "WHERE g.status != 'deleted' " +
+          'ORDER BY g.created_at DESC ' +
           'LIMIT 200',
         )
         .all<GiftWithUser>())

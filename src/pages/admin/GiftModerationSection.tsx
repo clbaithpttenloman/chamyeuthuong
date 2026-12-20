@@ -41,11 +41,12 @@ import {
 } from './moderationHelpers.ts'
 import site from '../../content/site.json'
 
-type FilterTab = 'reported' | 'hidden'
+type FilterTab = 'reported' | 'hidden' | 'all'
 
 const TAB_LABELS: Record<FilterTab, string> = {
   reported: 'Bị báo cáo',
   hidden: 'Đã ẩn',
+  all: 'Tất cả quà',
 }
 
 /** GiftModerationSection props */

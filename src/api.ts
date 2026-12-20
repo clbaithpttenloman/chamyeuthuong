@@ -649,7 +649,7 @@ export type AdminGiftItem = {
  * reported → gifts with report_count ≥ 1 and not deleted (review queue).
  * hidden   → gifts with status hidden_auto or hidden_admin.
  */
-export async function listAdminGifts(status: 'reported' | 'hidden'): Promise<AdminGiftItem[]> {
+export async function listAdminGifts(status: 'reported' | 'hidden' | 'all'): Promise<AdminGiftItem[]> {
   return (await expectOk(await apiFetch(`/api/admin/gifts?status=${status}`))).json() as Promise<AdminGiftItem[]>
 }
 
