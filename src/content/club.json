@@ -3,13 +3,64 @@
   "promise": "Thử AI trong 5 phút. Không cần biết code.",
   "intro": "CLB AI giúp bạn khám phá, học kỹ năng mới và biến ý tưởng thành sản phẩm thật.",
   "pillars": [
-    { "title": "Khám phá", "text": "Thử AI, hỏi, kiểm chứng" },
-    { "title": "Học", "text": "Kỹ năng mới, từng bước" },
-    { "title": "Làm ra", "text": "Sản phẩm thật, cùng nhóm" }
+    {
+      "title": "Khám phá",
+      "text": "Thử AI, hỏi, kiểm chứng"
+    },
+    {
+      "title": "Học",
+      "text": "Kỹ năng mới, từng bước"
+    },
+    {
+      "title": "Làm ra",
+      "text": "Sản phẩm thật, cùng nhóm"
+    }
   ],
   "products": [],
   "tasterSession": null,
-  "roles": ["Ý tưởng", "Viết nội dung", "Thiết kế", "Quay dựng", "Kiểm thử", "Thuyết trình"],
+  "roles": [
+    "Ý tưởng",
+    "Viết nội dung",
+    "Thiết kế",
+    "Quay dựng",
+    "Kiểm thử",
+    "Thuyết trình"
+  ],
   "teacherLine": "Dành cho thầy cô: dùng AI an toàn trong lớp học, đặt đề bài cho học sinh.",
-  "safetyNote": "Dùng AI an toàn: không nhập thông tin cá nhân, không dùng khuôn mặt người thật, chỉ dùng công cụ miễn phí."
+  "safetyNote": "Dùng AI an toàn: không nhập thông tin cá nhân, không dùng khuôn mặt người thật, chỉ dùng công cụ miễn phí.",
+  "about": {
+    "primaryAction": "Xin tham gia",
+    "secondaryAction": "Đến buổi thử",
+    "whoCanJoin": "Mọi học sinh. Bạn không cần biết lập trình.",
+    "weeklyTime": "",
+    "schedule": [],
+    "faq": [
+      {
+        "q": "Mình không biết code thì sao?",
+        "a": "Không cần biết code. Có nhiều vai trò như ý tưởng, viết nội dung, thiết kế."
+      },
+      {
+        "q": "Tốn bao nhiêu thời gian?",
+        "a": "Chưa có lịch cụ thể. CLB sẽ cập nhật."
+      },
+      {
+        "q": "Có tốn tiền không?",
+        "a": "Các công cụ AI được dùng là miễn phí."
+      },
+      {
+        "q": "Mình phải làm gì để vào?",
+        "a": "Đến một buổi thử, sau đó điền đơn ngắn."
+      },
+      {
+        "q": "Dùng AI có an toàn không?",
+        "a": "Xem quy tắc an toàn bên dưới."
+      }
+    ],
+    "safetyRules": [
+      "Không nhập tên thật, số điện thoại, địa chỉ.",
+      "Không dùng khuôn mặt bạn bè hoặc thầy cô.",
+      "Chỉ dùng công cụ miễn phí.",
+      "Kiểm tra độ tuổi cho phép của công cụ."
+    ]
+  }
 }
