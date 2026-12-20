@@ -82,3 +82,20 @@ describe('logout — checks the response status', () => {
     expect((f.mock.calls[0] as unknown as [string, RequestInit])[1].headers).toMatchObject({ 'X-Requested-With': 'fetch' })
   })
 })
+
+// Regression: GET /api/admin/tombstones returns a bare array. Reading `.tombstones` gave
+// undefined and blanked the moderation page (render called .map on undefined).
+describe('listAdminTombstones — bare-array response', () => {
+  afterEach(() => { vi.unstubAllGlobals() })
+  it('returns the array as-is', async () => {
+    const rows = [{ id: 3, createdAt: '2026-12-01T00:00:00Z' }]
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(rows), { status: 200, headers: { 'Content-Type': 'application/json' } })))
+    const { listAdminTombstones } = await import('./api')
+    await expect(listAdminTombstones()).resolves.toEqual(rows)
+  })
+  it('returns an empty array for a non-array body instead of undefined', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({}), { status: 200, headers: { 'Content-Type': 'application/json' } })))
+    const { listAdminTombstones } = await import('./api')
+    await expect(listAdminTombstones()).resolves.toEqual([])
+  })
+})

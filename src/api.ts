@@ -697,8 +697,10 @@ export type AdminTombstoneItem = {
  * Requires Google session.
  */
 export async function listAdminTombstones(): Promise<AdminTombstoneItem[]> {
-  const data = await (await expectOk(await apiFetch('/api/admin/tombstones'))).json() as { tombstones: AdminTombstoneItem[] }
-  return data.tombstones
+  // The worker returns a bare array (see worker/giftModeration.ts). Reading `.tombstones`
+  // gave undefined, and rendering `.map` on it blanked the moderation page.
+  const data = await (await expectOk(await apiFetch('/api/admin/tombstones'))).json() as AdminTombstoneItem[]
+  return Array.isArray(data) ? data : []
 }
 
 /**
