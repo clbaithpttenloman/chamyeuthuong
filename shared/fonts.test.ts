@@ -37,12 +37,15 @@ describe('resolveFont (read fallback)', () => {
 })
 
 describe('INKS', () => {
-  it('Xanh (default), Đen, Tím presets', () => {
-    expect(INKS).toEqual([
+  it('Xanh (default), Đen, Tím first, then more presets; all valid and unique', () => {
+    expect(INKS.slice(0, 3)).toEqual([
       { value: '#1d3fa6', label: 'Xanh' },
       { value: '#1c1917', label: 'Đen' },
       { value: '#6b21a8', label: 'Tím' },
     ])
+    expect(INKS.length).toBeGreaterThan(3)
+    expect(new Set(INKS.map((i) => i.value)).size).toBe(INKS.length)
+    for (const i of INKS) expect(isInkInput(i.value)).toBe(true)
     expect(DEFAULT_INK).toBe('#1d3fa6')
   })
 })
