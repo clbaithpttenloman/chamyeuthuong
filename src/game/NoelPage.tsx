@@ -167,6 +167,9 @@ export default function NoelPage({ slug, focusPublicId }: NoelPageProps): ReactN
   const [campaignName, setCampaignName] = useState('Cây Thông Điều Ước')
   const [campaignOpen, setCampaignOpen] = useState(true)
   const [themeOverrides, setThemeOverrides] = useState<Record<string, ThemeAsset>>({})
+  // False until the campaign (and its uploaded theme) has loaded, so the scene never mounts
+  // with the default art and then swaps to the uploaded images.
+  const [themeReady, setThemeReady] = useState(false)
   const [treeSlots, setTreeSlots] = useState(15)
   const [groundSlots, setGroundSlots] = useState(10)
   const [giftsPerUser, setGiftsPerUser] = useState(3)
@@ -268,6 +271,7 @@ export default function NoelPage({ slug, focusPublicId }: NoelPageProps): ReactN
         setCampaignName(c.name || 'Cây Thông Điều Ước')
         setCampaignOpen(!!c.open)
         setThemeOverrides(c.theme ?? {})
+        setThemeReady(true)
         const s = c.settings as Record<string, unknown> | null
         if (s && typeof s === 'object') {
           if (typeof s['tree_slots'] === 'number') setTreeSlots(s['tree_slots'])
@@ -275,7 +279,7 @@ export default function NoelPage({ slug, focusPublicId }: NoelPageProps): ReactN
           if (typeof s['gifts_per_user'] === 'number') setGiftsPerUser(s['gifts_per_user'])
         }
       })
-      .catch(() => { /* use defaults */ })
+      .catch(() => { if (alive) setThemeReady(true) /* use defaults */ })
     return () => { alive = false }
   }, [slug])
 
@@ -615,14 +619,16 @@ export default function NoelPage({ slug, focusPublicId }: NoelPageProps): ReactN
   return (
     <ThemeOverridesContext.Provider value={themeOverrides}>
     <div className="noel-page">
-      {/* ── Scene (fills full page) */}
-      <Scene
-        gifts={sceneGifts}
-        treeSlots={treeSlots}
-        groundSlots={groundSlots}
-        onOpen={handleOpen}
-        focusPublicId={focusPublicId}
-      />
+      {/* ── Scene (fills full page); waits for the campaign theme so default art never flashes */}
+      {themeReady && (
+        <Scene
+          gifts={sceneGifts}
+          treeSlots={treeSlots}
+          groundSlots={groundSlots}
+          onOpen={handleOpen}
+          focusPublicId={focusPublicId}
+        />
+      )}
 
       {/* ── Header */}
       <header className="noel-page-header">
