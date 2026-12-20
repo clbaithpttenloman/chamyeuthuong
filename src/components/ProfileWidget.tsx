@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { logout } from '../api.ts'
 import { useMe } from '../auth/useMe.ts'
+import { notifyAuthChanged } from '../auth/authEvents.ts'
 
 export default function ProfileWidget() {
   const { user, loading, refresh } = useMe()
@@ -25,6 +26,7 @@ export default function ProfileWidget() {
     setError(null)
     try {
       await logout()
+      notifyAuthChanged()
       refresh()
     } catch {
       setError('Đăng xuất thất bại. Thử lại.')

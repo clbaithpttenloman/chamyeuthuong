@@ -7,6 +7,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { register } from '../api'
 import { authMessage } from '../auth/authMessages.ts'
 import { nextPath } from '../auth/nextPath.ts'
+import { notifyAuthChanged } from '../auth/authEvents.ts'
 
 export default function Register() {
   const navigate = useNavigate()
@@ -29,6 +30,7 @@ export default function Register() {
     setBusy(true)
     try {
       await register({ username: username.trim(), password, nickname: nickname.trim(), className: className.trim() })
+      notifyAuthChanged()
       navigate(nextPath(params.get('next'), window.location.origin), { replace: true })
     } catch (err) {
       setError(authMessage(err))

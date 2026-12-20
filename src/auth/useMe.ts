@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { getMe } from '../api.ts'
 import type { MeUser } from '../api.ts'
+import { AUTH_CHANGED } from './authEvents.ts'
 
 export type { MeUser }
 
@@ -43,6 +44,12 @@ export function useMe() {
   }, [tick])
 
   const refresh = useCallback(() => setTick((t) => t + 1), [])
+
+  useEffect(() => {
+    const onChange = () => setTick((t) => t + 1)
+    window.addEventListener(AUTH_CHANGED, onChange)
+    return () => window.removeEventListener(AUTH_CHANGED, onChange)
+  }, [])
 
   return { user, isAdmin, isModerator, loading, refresh }
 }

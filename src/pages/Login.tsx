@@ -4,6 +4,7 @@
  */
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { notifyAuthChanged } from '../auth/authEvents.ts'
 import { changePassword, login } from '../api'
 import { authMessage } from '../auth/authMessages.ts'
 import { nextPath } from '../auth/nextPath.ts'
@@ -32,6 +33,7 @@ export default function Login() {
         setMustChange(true)
         return
       }
+      notifyAuthChanged()
       navigate(target(), { replace: true })
     } catch (err) {
       setError(authMessage(err))
@@ -50,6 +52,7 @@ export default function Login() {
     setBusy(true)
     try {
       await changePassword({ current: password, next })
+      notifyAuthChanged()
       navigate(target(), { replace: true })
     } catch (err) {
       setError(authMessage(err))
