@@ -12,28 +12,30 @@ import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import Home, { extractHomeContent } from './Home.tsx'
 import site from '../content/site.json'
+import club from '../content/club.json'
 
 const html = () => renderToString(<MemoryRouter><Home /></MemoryRouter>)
 
 describe('Home', () => {
-  it('renders the club intro immediately (no loading gate, no campaign redirect)', () => {
+  it('shows the club promise and the two actions, no loading gate', () => {
     const out = html()
-    expect(out).toContain(site.home.heading)
+    expect(out).toContain(club.promise)
+    expect(out).toContain('Xem CLB làm gì')
     expect(out).not.toContain('Đang tải')
   })
 
-  it('links to the send and about pages', () => {
+  it('shows the three pillars in order', () => {
     const out = html()
-    expect(out).toMatch(/href="\/send-card"/)
-    expect(out).toMatch(/href="\/about"/)
+    const i = club.pillars.map((p) => out.indexOf(p.title))
+    expect(i.every((x) => x >= 0)).toBe(true)
+    expect([...i].sort((a, b) => a - b)).toEqual(i)
   })
 
-  it('has no teacher search, tổ filter or teacher list', () => {
+  it('links the teacher strip to /send-card and never renders a campaign itself', () => {
     const out = html()
+    expect(out).toMatch(/href="\/send-card"/)
     expect(out).not.toContain('wall-search')
-    expect(out).not.toContain('wall-dept')
     expect(out).not.toContain('teacher-grid')
-    expect(out).not.toContain('?thay=')
   })
 })
 

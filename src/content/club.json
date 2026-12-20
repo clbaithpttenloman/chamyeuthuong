@@ -1,0 +1,15 @@
+{
+  "_note": "Nội dung tạm (placeholder) theo docs/design/ai-club-mvp. Thay bằng nội dung CLB xác nhận. Mục rỗng thì trang ẩn mục đó.",
+  "promise": "Thử AI trong 5 phút. Không cần biết code.",
+  "intro": "CLB AI giúp bạn khám phá, học kỹ năng mới và biến ý tưởng thành sản phẩm thật.",
+  "pillars": [
+    { "title": "Khám phá", "text": "Thử AI, hỏi, kiểm chứng" },
+    { "title": "Học", "text": "Kỹ năng mới, từng bước" },
+    { "title": "Làm ra", "text": "Sản phẩm thật, cùng nhóm" }
+  ],
+  "products": [],
+  "tasterSession": null,
+  "roles": ["Ý tưởng", "Viết nội dung", "Thiết kế", "Quay dựng", "Kiểm thử", "Thuyết trình"],
+  "teacherLine": "Dành cho thầy cô: dùng AI an toàn trong lớp học, đặt đề bài cho học sinh.",
+  "safetyNote": "Dùng AI an toàn: không nhập thông tin cá nhân, không dùng khuôn mặt người thật, chỉ dùng công cụ miễn phí."
+}

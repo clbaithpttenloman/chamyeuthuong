@@ -1,19 +1,16 @@
 /**
- * Home page — `/`
+ * Home page — `/` (MVP-FR-2, MVP-FR-2a).
  *
- * A landing page, not a campaign. It never renders a campaign itself:
- *   - club intro from src/content/site.json (static, no flash);
- *   - one card for the active campaign (name, tagline) linking to /<slug>, when one is active;
- *   - links to the club pages (/send-card, /about).
- *
- * Data source: GET /api/campaigns/active (only for the card). If it fails or nothing is
- * active, the card is hidden and the page still works.
+ * Order: promise + two actions · three pillars · active campaign card (MVP-FR-2a, only
+ * `/api/*` call here) · roles · teacher strip · safety note.
+ * Content is static from src/content/club.json (placeholder until the club confirms).
+ * Sections with no content are hidden, never shown empty.
  */
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getActiveCampaign } from '../api'
 import type { CampaignData } from '../api'
-import site from '../content/site.json'
+import club from '../content/club.json'
 
 type HomeContent = { kicker: string; heading: string; body: string }
 
@@ -43,29 +40,43 @@ export default function Home() {
     return () => { cancelled = true }
   }, [])
 
-  const intro: HomeContent = site.home
-
   return (
-    <section className="wall-hero">
-      <p className="kicker">{intro.kicker}</p>
-      <h1>{intro.heading}</h1>
-      <p className="lead">{intro.body}</p>
+    <section className="home">
+      <h1>{club.promise}</h1>
+      <p className="lead">{club.intro}</p>
+      <div className="home-actions">
+        {active && <Link to={`/${active.slug}`} className="btn-primary-link">Thử ngay</Link>}
+        <Link to="/about" className="btn-secondary-link">Xem CLB làm gì</Link>
+      </div>
+
+      <h2>Ở CLB bạn làm gì</h2>
+      <ul className="home-pillars">
+        {club.pillars.map((p) => (
+          <li key={p.title}><strong>{p.title}</strong> {p.text}</li>
+        ))}
+      </ul>
 
       {active && (
         <div className="home-campaign">
           <p className="kicker">Đang diễn ra</p>
           <h2>{active.name}</h2>
           {active.tagline && <p className="lead">{active.tagline}</p>}
-          <Link to={`/${active.slug}`} className="btn-primary-link">
-            Vào chiến dịch
-          </Link>
+          <Link to={`/${active.slug}`} className="btn-primary-link">Vào chiến dịch</Link>
         </div>
       )}
 
-      <nav className="home-links">
-        <Link to="/send-card">✍ Gửi thiệp</Link>
-        <Link to="/about">Về CLB AI</Link>
-      </nav>
+      {club.roles.length > 0 && (
+        <>
+          <h2>CLB có chỗ cho bạn</h2>
+          <p className="home-roles">{club.roles.join(' · ')}</p>
+        </>
+      )}
+
+      <p className="home-teacher">
+        <Link to="/send-card">{club.teacherLine}</Link>
+      </p>
+
+      <p className="home-safety">{club.safetyNote}</p>
     </section>
   )
 }

@@ -2203,3 +2203,10 @@ button:disabled { opacity: 0.5; cursor: default; }
 .home-campaign { margin: 2rem auto 0; max-width: 32rem; padding: 1.25rem; border: 1px solid currentColor; border-radius: 12px; }
 .home-campaign h2 { margin: 0.25rem 0; }
 .home-links { display: flex; gap: 1.25rem; justify-content: center; flex-wrap: wrap; margin-top: 1.5rem; }
+
+/* Home (MVP-FR-2): actions, pillars, roles, safety */
+.home { text-align: center; padding: 2rem 1rem 1.5rem; max-width: 52rem; margin: 0 auto; }
+.home-actions { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin: 1.25rem 0; }
+.home-pillars { list-style: none; padding: 0; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+.home-pillars li { flex: 1 1 10rem; padding: 0.75rem; border: 1px solid currentColor; border-radius: 10px; }
+.home-roles, .home-safety { font-size: 0.95rem; }
