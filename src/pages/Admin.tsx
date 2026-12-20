@@ -24,6 +24,7 @@ import ModerationSection from './admin/ModerationSection.tsx'
 import TeachersSection from './admin/TeachersSection.tsx'
 import TemplateSection from './admin/TemplateSection.tsx'
 import ThemeSection from './admin/ThemeSection.tsx'
+import ResourcesSection from './admin/ResourcesSection.tsx'
 import WishLibrary from './admin/WishLibrary.tsx'
 
 /** Inject <meta name="robots" content="noindex"> while this component is mounted. */
@@ -52,7 +53,7 @@ function SignInPage({ message }: { message: string | null }) {
 
 // ── Section tabs ──────────────────────────────────────────────────────────
 
-type Section = 'moderation' | 'giftModeration' | 'templates' | 'teachers' | 'wishes' | 'images' | 'about' | 'admins' | 'campaigns' | 'theme'
+type Section = 'moderation' | 'giftModeration' | 'templates' | 'teachers' | 'wishes' | 'images' | 'about' | 'admins' | 'campaigns' | 'theme' | 'resources'
 
 const SECTION_LABELS: Record<Section, string> = {
   moderation: 'Duyệt thiệp',
@@ -65,6 +66,7 @@ const SECTION_LABELS: Record<Section, string> = {
   admins: 'Quản trị viên',
   campaigns: 'Hoạt động',
   theme: 'Chủ đề cây thông',
+  resources: 'Nội dung trang',
 }
 
 // ── Main admin page ───────────────────────────────────────────────────────
@@ -237,6 +239,9 @@ export default function Admin() {
         )}
         {section === 'theme' && (
           <ThemeSection onAccessError={handleAccessError} />
+        )}
+        {section === 'resources' && (
+          <ResourcesSection onAccessError={handleAccessError} />
         )}
       </div>
     </section>

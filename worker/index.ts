@@ -3,6 +3,7 @@ import { handleSubmit } from './submit.ts'
 import { handleQr } from './qr.ts'
 import { handleAdmin } from './admin.ts'
 import { handleAbout } from './about.ts'
+import { handlePublicResource } from './resources.ts'
 import { handlePublicImage } from './images.ts'
 import { handleCampaigns, handleAdminCampaigns } from './campaigns.ts'
 import { handleGifts } from './gifts.ts'
@@ -64,6 +65,7 @@ export default {
         return await handlePublic(request, env)
       }
       if (pathname === '/api/about') return await handleAbout(request, env)
+      if (pathname.startsWith('/api/resources/')) return await handlePublicResource(request, env, pathname)
       // Auth and profile endpoints (no legacy email auth)
       if (pathname === '/api/auth/register' || pathname === '/api/auth/login') {
         return await handleAccounts(request, env as never)

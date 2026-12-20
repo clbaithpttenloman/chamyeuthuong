@@ -4,6 +4,7 @@
  */
 import { Link } from 'react-router-dom'
 import club from '../content/club.json'
+import { useResource } from '../resources/useResource.ts'
 
 type TeachersContent = {
   headline: string
@@ -14,9 +15,8 @@ type TeachersContent = {
   contact: string
 }
 
-const t: TeachersContent = club.teachers
-
 export default function Teachers() {
+  const t = useResource<TeachersContent>('teachers', club.teachers)
   return (
     <div className="teachers">
       <section className="hero">

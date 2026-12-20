@@ -16,7 +16,8 @@ import type { D1Stmt } from './types.ts'
 // in CAMPAIGN_INDEX_SQLS), one re-probe after the campaign upgrade, the role-CHECK probe,
 // the seed-flag probe, and the seed batch.
 // +1 vs Phase 1: the app_user probe that guards against a stale Phase 1 database (Phase 2b).
-const FRESH_COLD_START = SCHEMA.length + 15 + SEED_STATEMENT_COUNT
+// +1 more: the site_content key probe (upgradeSiteContentKey) added with editable resources.
+const FRESH_COLD_START = SCHEMA.length + 16 + SEED_STATEMENT_COUNT
 
 // ---- SCHEMA shape ----
 
@@ -871,13 +872,12 @@ describe('site_content table', () => {
     expect(names).toContain('site_content')
   })
 
-  it('site_content key CHECK only allows "about"', async () => {
+  it('site_content accepts resource:<key> rows (key allow-list is enforced in code, not by CHECK)', async () => {
     const { db, sqlite } = testDb({ schema: false })
     await ensureSchema(db)
-    // Should fail for unknown keys
     expect(() => {
-      sqlite.prepare("INSERT INTO site_content (key, value, updated_at, updated_by) VALUES ('unknown', '{}', datetime('now'), 'test')").run()
-    }).toThrow()
+      sqlite.prepare("INSERT INTO site_content (key, value, updated_at, updated_by) VALUES ('resource:club', '{}', datetime('now'), 'test')").run()
+    }).not.toThrow()
   })
 
   it('about seed row is present on a fresh DB', async () => {
@@ -1061,7 +1061,7 @@ describe('ensureSchema — upgrades teacher_profile from the 4d3a5df shape', () 
     const before = sqlite.prepare("SELECT sql FROM sqlite_master WHERE name = 'teacher_profile'").get()
     await ensureSchema(db)
     expect(sqlite.prepare("SELECT sql FROM sqlite_master WHERE name = 'teacher_profile'").get()).toEqual(before)
-    expect(state.ddl).toBe(SCHEMA.length + 7) // SCHEMA + 3 table probes + role-CHECK probe + audit-CHECK probe + seed probe, no rebuild
+    expect(state.ddl).toBe(SCHEMA.length + 8) // SCHEMA + 3 table probes + role-CHECK + audit-CHECK + site_content-key probes + seed probe, no rebuild
   })
 
   it('running the rebuild twice keeps the same rows', async () => {
@@ -1168,7 +1168,7 @@ describe('ensureSchema — teacher_profile.role gains Giám thị', () => {
     t.sqlite.exec(NO_ROLE_TEACHER_PROFILE)
     await ensureSchema(t.db)
     // SCHEMA + 3 column probes + ADD COLUMN + re-probe + role probe + seed probe; a copy would add 4.
-    expect(t.state.ddl).toBe(SCHEMA.length + 9)
+    expect(t.state.ddl).toBe(SCHEMA.length + 10)
   })
 
   it('cascade from teacher still works after the rebuild', async () => {
@@ -1185,7 +1185,7 @@ describe('ensureSchema — teacher_profile.role gains Giám thị', () => {
     await ensureSchema(db)
     const t2 = testDb({ shareWith: sqlite })
     await ensureSchema(t2.db)
-    expect(t2.state.ddl).toBe(SCHEMA.length + 7) // SCHEMA + 3 column probes + role-CHECK probe + audit-CHECK probe + seed probe
+    expect(t2.state.ddl).toBe(SCHEMA.length + 8) // SCHEMA + 3 column probes + role-CHECK + audit-CHECK + site_content-key probes + seed probe
   })
 })
 
@@ -1324,7 +1324,7 @@ describe('ensureSchema — student_card.font / ink', () => {
     const { db, state } = testDb()
     await ensureSchema(db)
     // SCHEMA batch + teacher_profile probe + student_card probe + seed-flag probe
-    expect(state.ddl).toBe(SCHEMA.length + 7)
+    expect(state.ddl).toBe(SCHEMA.length + 8)
     expect(state.prepares).toBe(0)
   })
 })
@@ -1418,7 +1418,7 @@ describe('ensureSchema — one-time image seed', () => {
   it('flag already set → no seed statement is prepared', async () => {
     const { db, sqlite, state } = testDb()
     await ensureSchema(db)
-    expect(state.ddl).toBe(SCHEMA.length + 7)
+    expect(state.ddl).toBe(SCHEMA.length + 8)
     expect(count(sqlite, 'SELECT COUNT(*) AS n FROM image')).toBe(0)
   })
 

@@ -3,13 +3,13 @@
  * Until the club sets a channel, the page says so instead of showing an empty list.
  */
 import club from '../content/club.json'
+import { useResource } from '../resources/useResource.ts'
 
 type Channel = { label: string; value: string; href?: string }
 type ContactContent = { intro: string; channels: Channel[] }
 
-const c: ContactContent = club.contact
-
 export default function Contact() {
+  const c = useResource<ContactContent>('contact', club.contact)
   return (
     <div className="contact">
       <section className="hero">

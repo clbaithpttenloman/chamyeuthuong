@@ -94,6 +94,7 @@ const PUBLIC_ROUTES: ReadonlyArray<{ path: string }> = [
   { path: '/api/templates' },
   { path: '/api/wishes' },
   { path: '/api/about' },
+  { path: '/api/resources/' },
   { path: '/api/auth/nonce' },
   { path: '/api/auth/google' },
   { path: '/api/auth/' },

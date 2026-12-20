@@ -18,6 +18,7 @@ import { handleWishes } from './wishes.ts'
 import { handleTemplates } from './templates.ts'
 import { handleModeration } from './moderation.ts'
 import { handleAdminAbout } from './about.ts'
+import { handleAdminResource } from './resources.ts'
 import { newToken } from './token.ts'
 import { isTitle } from '../shared/honorific.ts'
 import { DEFAULT_ROLE, isRole, type Role } from '../shared/api.ts'
@@ -363,6 +364,11 @@ export async function handleAdmin(request: Request, env: Env): Promise<Response>
 
     if (parts.length >= 3 && parts[2] === 'cards') {
       return await handleModeration(request, env, email)
+    }
+
+    // ---- Editable resources (quiz, challenges, club pages) ----
+    if (parts.length >= 3 && parts[2] === 'resources') {
+      return await handleAdminResource(request, env, email, pathname)
     }
 
     // ---- About content (admin editor) ----

@@ -201,7 +201,7 @@ Số cha: FR/NFR trong `requirements.md`. Ưu tiên: **M** = phải có để ch
 | MVP-FR-10 | The page `/paths/:id` shall show the ordered steps with estimated minutes and external links; every external link shall show its destination domain and carry `rel="noopener noreferrer nofollow"`; when a step sends the user to an external AI tool, the page shall show the safety rules above the steps. A visitor may tick steps; the ticks are stored only on the device. | M | FR-37, FR-39, FR-45 |
 | MVP-FR-11 | The page `/teachers` shall show the benefits for teachers, the ways to take part (attend a session, post a brief, act as mentor), the AI safety rules, example uses in class, and a contact channel. | M | FR-3, FR-45 |
 | MVP-FR-12 | The page `/join` shall explain the steps (taster session, short form, reply within 3 days), show the next taster dates, state exactly which data the temporary form collects and who reads it, and link to the form. The site shall not collect or store any application data itself. | M | FR-16 (tạm) |
-| MVP-FR-13 | All content shall come from files in the repository: `public/challenges/*.json`, `public/paths/*.json`, `src/content/club.json`, `src/content/products.json`. The build shall fail when a file does not match its schema, an image lacks alt text, a quiz answer index is outside its options, or a date is not a valid ISO time with offset. | M | NFR-12 |
+| MVP-FR-13 | Editable content (challenges, quiz and detective items, club, teachers, contact) shall be stored in D1 (`site_content`, key `resource:<key>`), edited by a full admin in the `/admin` tab "Nội dung trang", and read through `GET /api/resources/<key>`. Each value shall be validated on save with the same rules on server and client (`shared/resources.ts`); an invalid value shall be rejected and nothing stored. When no stored value exists, or a stored value fails validation, the public page shall use the bundled default (`src/content/club.json`, `public/challenges/index.json`). An image lacks alt text or a quiz answer index outside its options shall fail validation. | M | NFR-12, ADR-0004 |
 | MVP-FR-14 | Each route shall set a distinct Vietnamese page title. | S | NFR-13 |
 | MVP-FR-15 | The system shall keep every existing route and its behavior unchanged: `/about`, `/send-card`, `/t/:token`, `/admin`, `/dang-ky`, `/dang-nhap`, `/:slug` and the 20/11 pages. | M | FR-4 |
 | MVP-FR-16 | The system shall remember which challenges the visitor finished and which path steps were ticked, in the browser's local storage only, and shall show a "Đã chơi" mark; if storage is unavailable the pages shall still work. | S | FR-6 |
@@ -237,7 +237,7 @@ Số cha: FR/NFR trong `requirements.md`. Ưu tiên: **M** = phải có để ch
 ### Phi chức năng
 | ID | Yêu cầu | Cha |
 |---|---|---|
-| MVP-NFR-1 | The MVP pages shall make no request to `/api/*` and none to a third-party domain, except links the visitor chooses to follow. | NFR-1, NFR-2 |
+| MVP-NFR-1 | The MVP pages shall make no request to a third-party domain, except links the visitor chooses to follow. Requests to `/api/*` are allowed only for the home campaign card (MVP-FR-2a), `/api/about`, and `/api/resources/<key>` (MVP-FR-13), and each shall fall back to the bundled default when it fails. | NFR-1, NFR-2 |
 | MVP-NFR-2 | The MVP shall set no cookie, run no analytics script and store no personal data on a server. Local storage shall hold only challenge completion and ticked steps. | NFR-11 |
 | MVP-NFR-3 | The first item of a challenge shall be answerable within 3 seconds on a mid-range Android phone over 4G, measured on a real device. Each image shall be at most 150 KB. | NFR-5 |
 | MVP-NFR-4 | Every page shall work at 360 px width and up, with touch targets of at least 44 px, keyboard-only operation, visible focus, WCAG AA text contrast, and no meaning carried by colour alone. | NFR-6 |
@@ -290,6 +290,8 @@ Cách kiểm: **A** = tự động (vitest), **T** = thủ công trên thiết b
 | MVP-AC-33 | Cho DB production trước khi deploy, khi chạy kiểm tra slug, thì không có campaign nào dùng slug trùng `this-week`, `challenge`, `products`, `paths`, `club`, `teachers`, `join`. | T | MVP-FR-1 |
 | MVP-AC-34 | Cho tệp nội dung có chuỗi chứa `<script>` hoặc thẻ HTML ở tiêu đề, câu hỏi, lời giải, mô tả sản phẩm hay FAQ, khi hiển thị, thì hiện nguyên văn như chữ và không có gì chạy. | A | MVP-FR-13 |
 | MVP-AC-35 | Cho `/join`, khi mở, thì nêu rõ người chịu trách nhiệm dữ liệu, ai được đọc, thời hạn lưu sau quyết định, căn cứ đồng ý, và biểu mẫu không có công cụ theo dõi bên thứ ba. | T | MVP-FR-18 |
+| MVP-AC-37 | Cho một khóa tài nguyên, khi admin đầy đủ lưu giá trị sai cấu trúc hoặc chứa `javascript:` trong liên kết, thì server trả 400, không ghi D1, và trang công khai vẫn hiện nội dung cũ hoặc mặc định. | T | MVP-FR-13 |
+| MVP-AC-38 | Cho moderator, khi mở `/admin` hoặc gọi `PUT /api/admin/resources/<key>`, thì không thấy tab "Nội dung trang" và nhận 403 khi ghi. | T | MVP-FR-13, ADR-0003 |
 | MVP-AC-36 | Cho ngày dự kiến công khai, khi kiểm cổng khởi chạy, thì có văn bản hoặc tin nhắn xác nhận của nhà trường về kênh nộp đơn tạm. | T | MVP-NFR-10 |
 
 ### Tiêu chí chuyển tiếp sang Phase 2 (cổng quyết định, từ `docs/ai-club-business-plan.md` mục 13)

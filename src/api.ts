@@ -626,6 +626,20 @@ export async function deleteWish(id: number): Promise<void> {
 
 // ── About (admin) ─────────────────────────────────────────────────────────
 
+/** GET /api/admin/resources/<key> — read an editable resource (full admin). */
+export async function getAdminResource(key: string): Promise<unknown> {
+  return (await expectOk(await apiFetch(`/api/admin/resources/${encodeURIComponent(key)}`))).json()
+}
+
+/** PUT /api/admin/resources/<key> — replace an editable resource (full admin). Server validates. */
+export async function putAdminResource(key: string, value: unknown): Promise<unknown> {
+  return (await expectOk(await apiFetch(`/api/admin/resources/${encodeURIComponent(key)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(value),
+  }))).json()
+}
+
 /** GET /api/admin/about — read current About content (admin auth). */
 export async function getAdminAbout(): Promise<AboutContent> {
   return (await expectOk(await apiFetch('/api/admin/about'))).json() as Promise<AboutContent>

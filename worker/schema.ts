@@ -200,7 +200,7 @@ export const SCHEMA: string[] = [
   value TEXT NOT NULL
 )`,
   `CREATE TABLE IF NOT EXISTS site_content (
-  key        TEXT PRIMARY KEY CHECK (key IN ('about')),
+  key        TEXT PRIMARY KEY,
   value      TEXT NOT NULL,
   updated_at TEXT NOT NULL,
   updated_by TEXT NOT NULL
@@ -459,6 +459,9 @@ const ROLE_REBUILD_SQL: string[] = [
   'ALTER TABLE teacher_profile_new RENAME TO teacher_profile',
 ]
 
+// site_content key probe (see upgradeSiteContentKey). Declared before UPGRADE_SQL, which lists it.
+const SITE_CONTENT_PROBE_SQL =
+  "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'site_content'"
 // admin_audit.action probe (see upgradeAdminAuditCheck). Declared before UPGRADE_SQL, which lists it.
 const AUDIT_CHECK_PROBE_SQL =
   "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'admin_audit'"
@@ -469,7 +472,7 @@ export const UPGRADE_SQL: string[] = [
   ...UPGRADES.flatMap((u) => u.sql),
   ...CAMPAIGN_INDEX_SQLS,
   ROLE_CHECK_PROBE_SQL, ...ROLE_REBUILD_SQL,
-  AUDIT_CHECK_PROBE_SQL,
+  AUDIT_CHECK_PROBE_SQL, SITE_CONTENT_PROBE_SQL,
   SEED_PROBE_SQL, SEED_IMAGE_SQL, SEED_TEMPLATE_SQL, SEED_LINK_SQL, SEED_FLAG_SQL,
 ]
 
@@ -503,6 +506,24 @@ async function upgradeAdminAuditCheck(db: D1): Promise<void> {
   })
 }
 
+// site_content.key once allowed only 'about'; resources (resource:<key>) need more keys. Probe the
+// stored DDL and rebuild the table once, copying rows. Keys are validated in code (shared/resources.ts).
+async function upgradeSiteContentKey(db: D1): Promise<void> {
+  const row = await db.prepare(SITE_CONTENT_PROBE_SQL).first<{ sql: string }>()
+  if (!row || !row.sql.includes("CHECK (key IN ('about'))")) return
+  const ddl = SCHEMA.find((q) => q.includes('CREATE TABLE IF NOT EXISTS site_content ('))!
+  await db.batch([
+    db.prepare('DROP TABLE IF EXISTS site_content_new'),
+    db.prepare(ddl.replace('IF NOT EXISTS site_content (', 'site_content_new (')),
+    db.prepare('INSERT INTO site_content_new (key, value, updated_at, updated_by) SELECT key, value, updated_at, updated_by FROM site_content'),
+    db.prepare('DROP TABLE site_content'),
+    db.prepare('ALTER TABLE site_content_new RENAME TO site_content'),
+  ]).catch((e: unknown) => {
+    console.error('schema: site_content upgrade failed')
+    throw e
+  })
+}
+
 async function runUpgrades(db: D1): Promise<void> {
   // One probe per table on an up-to-date database; re-probe a table only after one of its
   // steps changed it.
@@ -515,6 +536,7 @@ async function runUpgrades(db: D1): Promise<void> {
     throw new Error('stale app_user (recreate this database, docs/runbooks/staging.md)')
   }
   await upgradeAdminAuditCheck(db)
+  await upgradeSiteContentKey(db)
   for (const u of UPGRADES) {
     if (!u.needed(cols.get(u.table)!)) continue
     if (u.runFn) {
