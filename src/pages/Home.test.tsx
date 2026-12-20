@@ -31,9 +31,9 @@ describe('Home', () => {
     expect([...i].sort((a, b) => a - b)).toEqual(i)
   })
 
-  it('links the teacher strip to /send-card and never renders a campaign itself', () => {
+  it('does not link into the 20/11 send flow and never renders a campaign itself', () => {
     const out = html()
-    expect(out).toMatch(/href="\/send-card"/)
+    expect(out).not.toMatch(/href="\/send-card"/)
     expect(out).not.toContain('wall-search')
     expect(out).not.toContain('teacher-grid')
   })

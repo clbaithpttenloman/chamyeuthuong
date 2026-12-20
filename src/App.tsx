@@ -8,7 +8,6 @@ export default function App() {
       <header className="bar">
         <Link to="/">♥ {site.title}</Link>
         <nav className="bar-nav">
-          <Link to="/send-card">Gửi thiệp</Link>
           <Link to="/about">Về CLB AI</Link>
         </nav>
       </header>

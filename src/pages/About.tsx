@@ -8,14 +8,12 @@
  * Sections with no content are hidden, never shown empty.
  */
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import type { AboutContent } from '../../shared/api.ts'
 import { getAbout } from '../api'
 import club from '../content/club.json'
 
 type AboutPlaceholder = {
   primaryAction: string
-  secondaryAction: string
   whoCanJoin: string
   weeklyTime: string
   schedule: Array<{ kind: string; when: string; where: string }>
@@ -54,8 +52,7 @@ export default function About() {
         <h1>{about.heading}</h1>
         <p className="lead" style={{ whiteSpace: 'pre-line' }}>{about.intro}</p>
         <div className="home-actions">
-          <Link to="/join" className="btn-primary-link">{a.primaryAction}</Link>
-          <Link to="/send-card" className="btn-secondary-link">{a.secondaryAction}</Link>
+          <a href="#lich" className="btn-primary-link">{a.primaryAction}</a>
         </div>
       </section>
 
@@ -73,7 +70,7 @@ export default function About() {
       </section>
 
       {a.schedule.length > 0 && (
-        <section>
+        <section id="lich">
           <h2>Lịch</h2>
           <table>
             <thead><tr><th>Loại</th><th>Khi nào</th><th>Ở đâu</th></tr></thead>

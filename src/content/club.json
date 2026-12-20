@@ -29,8 +29,7 @@
   "teacherLine": "Dành cho thầy cô: dùng AI an toàn trong lớp học, đặt đề bài cho học sinh.",
   "safetyNote": "Dùng AI an toàn: không nhập thông tin cá nhân, không dùng khuôn mặt người thật, chỉ dùng công cụ miễn phí.",
   "about": {
-    "primaryAction": "Xin tham gia",
-    "secondaryAction": "Đến buổi thử",
+    "primaryAction": "Đến buổi thử",
     "whoCanJoin": "Mọi học sinh. Bạn không cần biết lập trình.",
     "weeklyTime": "",
     "schedule": [],
