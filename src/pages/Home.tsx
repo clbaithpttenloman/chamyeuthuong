@@ -73,7 +73,7 @@ export default function Home() {
       )}
 
       <p className="home-teacher">
-        {club.teacherLine}
+        <Link to="/teachers">{club.teacherLine}</Link>
       </p>
 
       <p className="home-safety">{club.safetyNote}</p>

@@ -30,6 +30,7 @@ import QrPage from './pages/QrPage'
 import Register from './pages/Register'
 import SendPage from './pages/SendPage'
 import ThisWeek from './pages/ThisWeek'
+import Teachers from './pages/Teachers'
 
 export type RouteEntry = { path: string; element: ReactNode }
 
@@ -61,6 +62,7 @@ export const ROUTES: RouteEntry[] = [
   { path: '/t/:token', element: createElement(QrPage) },
   { path: '/about', element: createElement(About) },
   { path: '/this-week', element: createElement(ThisWeek) },
+  { path: '/teachers', element: createElement(Teachers) },
   // Old path kept: existing links use it
   { path: '/ve-clb-ai', element: createElement(About) },
   { path: '/admin', element: createElement(Admin) },
