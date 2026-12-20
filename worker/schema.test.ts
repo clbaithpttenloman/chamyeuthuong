@@ -16,7 +16,7 @@ import type { D1Stmt } from './types.ts'
 // in CAMPAIGN_INDEX_SQLS), one re-probe after the campaign upgrade, the role-CHECK probe,
 // the seed-flag probe, and the seed batch.
 // +1 vs Phase 1: the app_user probe that guards against a stale Phase 1 database (Phase 2b).
-const FRESH_COLD_START = SCHEMA.length + 14 + SEED_STATEMENT_COUNT
+const FRESH_COLD_START = SCHEMA.length + 15 + SEED_STATEMENT_COUNT
 
 // ---- SCHEMA shape ----
 
@@ -945,6 +945,45 @@ function oldDb() {
 const cols = (sqlite: ReturnType<typeof testDb>['sqlite']) =>
   (sqlite.prepare("PRAGMA table_info('teacher_profile')").all() as { name: string }[]).map((c) => c.name)
 
+describe('ensureSchema — upgrades admin_audit CHECK (adds hide/restore/delete_gift)', () => {
+  const OLD_AUDIT = `CREATE TABLE admin_audit (
+  id              INTEGER PRIMARY KEY,
+  actor_user_id   INTEGER,
+  action          TEXT    NOT NULL CHECK (action IN ('first_account','reset_password','grant_admin','revoke_admin','ban','unban','remove_tombstone')),
+  target_user_id  INTEGER,
+  at              TEXT    NOT NULL
+)`
+
+  function oldAuditDb() {
+    const t = testDb()
+    t.sqlite.exec('DROP TABLE admin_audit')
+    t.sqlite.exec(OLD_AUDIT)
+    t.sqlite.exec(`INSERT INTO admin_audit (actor_user_id, action, target_user_id, at) VALUES (1, 'ban', 2, '2026-11-17')`)
+    return t
+  }
+
+  it('rebuilds the table so delete_gift is accepted, and keeps existing rows', async () => {
+    const { db, sqlite } = oldAuditDb()
+    await ensureSchema(db)
+    expect(() => sqlite.exec(`INSERT INTO admin_audit (actor_user_id, action, at) VALUES (1, 'delete_gift', '2026-11-18')`)).not.toThrow()
+    expect(sqlite.prepare('SELECT action, target_user_id FROM admin_audit ORDER BY id').all())
+      .toEqual([{ action: 'ban', target_user_id: 2 }, { action: 'delete_gift', target_user_id: null }])
+  })
+
+  it('rejects an unknown action after the rebuild (CHECK still enforced)', async () => {
+    const { db, sqlite } = oldAuditDb()
+    await ensureSchema(db)
+    expect(() => sqlite.exec(`INSERT INTO admin_audit (action, at) VALUES ('nonsense', '2026-11-18')`)).toThrow()
+  })
+
+  it('leaves a current admin_audit untouched (no rebuild)', async () => {
+    const { db, sqlite } = testDb()
+    const before = sqlite.prepare("SELECT sql FROM sqlite_master WHERE name = 'admin_audit'").get()
+    await ensureSchema(db)
+    expect(sqlite.prepare("SELECT sql FROM sqlite_master WHERE name = 'admin_audit'").get()).toEqual(before)
+  })
+})
+
 describe('ensureSchema — upgrades teacher_profile from the 4d3a5df shape', () => {
   it('drops public_id so new teachers can be inserted', async () => {
     const { db, sqlite } = oldDb()
@@ -976,7 +1015,7 @@ describe('ensureSchema — upgrades teacher_profile from the 4d3a5df shape', () 
     const before = sqlite.prepare("SELECT sql FROM sqlite_master WHERE name = 'teacher_profile'").get()
     await ensureSchema(db)
     expect(sqlite.prepare("SELECT sql FROM sqlite_master WHERE name = 'teacher_profile'").get()).toEqual(before)
-    expect(state.ddl).toBe(SCHEMA.length + 6) // SCHEMA + 3 table probes + role-CHECK probe + seed probe, no rebuild
+    expect(state.ddl).toBe(SCHEMA.length + 7) // SCHEMA + 3 table probes + role-CHECK probe + audit-CHECK probe + seed probe, no rebuild
   })
 
   it('running the rebuild twice keeps the same rows', async () => {
@@ -1083,7 +1122,7 @@ describe('ensureSchema — teacher_profile.role gains Giám thị', () => {
     t.sqlite.exec(NO_ROLE_TEACHER_PROFILE)
     await ensureSchema(t.db)
     // SCHEMA + 3 column probes + ADD COLUMN + re-probe + role probe + seed probe; a copy would add 4.
-    expect(t.state.ddl).toBe(SCHEMA.length + 8)
+    expect(t.state.ddl).toBe(SCHEMA.length + 9)
   })
 
   it('cascade from teacher still works after the rebuild', async () => {
@@ -1100,7 +1139,7 @@ describe('ensureSchema — teacher_profile.role gains Giám thị', () => {
     await ensureSchema(db)
     const t2 = testDb({ shareWith: sqlite })
     await ensureSchema(t2.db)
-    expect(t2.state.ddl).toBe(SCHEMA.length + 6) // SCHEMA + 3 column probes + role-CHECK probe + seed probe
+    expect(t2.state.ddl).toBe(SCHEMA.length + 7) // SCHEMA + 3 column probes + role-CHECK probe + audit-CHECK probe + seed probe
   })
 })
 
@@ -1239,7 +1278,7 @@ describe('ensureSchema — student_card.font / ink', () => {
     const { db, state } = testDb()
     await ensureSchema(db)
     // SCHEMA batch + teacher_profile probe + student_card probe + seed-flag probe
-    expect(state.ddl).toBe(SCHEMA.length + 6)
+    expect(state.ddl).toBe(SCHEMA.length + 7)
     expect(state.prepares).toBe(0)
   })
 })
@@ -1333,7 +1372,7 @@ describe('ensureSchema — one-time image seed', () => {
   it('flag already set → no seed statement is prepared', async () => {
     const { db, sqlite, state } = testDb()
     await ensureSchema(db)
-    expect(state.ddl).toBe(SCHEMA.length + 6)
+    expect(state.ddl).toBe(SCHEMA.length + 7)
     expect(count(sqlite, 'SELECT COUNT(*) AS n FROM image')).toBe(0)
   })
 

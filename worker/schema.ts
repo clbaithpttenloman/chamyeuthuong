@@ -450,18 +450,48 @@ const ROLE_REBUILD_SQL: string[] = [
   'ALTER TABLE teacher_profile_new RENAME TO teacher_profile',
 ]
 
+// admin_audit.action probe (see upgradeAdminAuditCheck). Declared before UPGRADE_SQL, which lists it.
+const AUDIT_CHECK_PROBE_SQL =
+  "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'admin_audit'"
+
 /** Every SQL string the upgrade and seed steps can prepare (probes included); testDb counts these as DDL. */
 export const UPGRADE_SQL: string[] = [
   ...TABLES.map(columnsSql),
   ...UPGRADES.flatMap((u) => u.sql),
   ...CAMPAIGN_INDEX_SQLS,
   ROLE_CHECK_PROBE_SQL, ...ROLE_REBUILD_SQL,
+  AUDIT_CHECK_PROBE_SQL,
   SEED_PROBE_SQL, SEED_IMAGE_SQL, SEED_TEMPLATE_SQL, SEED_LINK_SQL, SEED_FLAG_SQL,
 ]
 
 async function tableColumns(db: D1, table: Table): Promise<Set<string>> {
   const { results } = await db.prepare(columnsSql(table)).all<{ name: string }>()
   return new Set(results.map((c) => c.name))
+}
+
+// admin_audit.action gained hide_gift / restore_gift / delete_gift (commit 2448063), but
+// CREATE TABLE IF NOT EXISTS never alters an existing table, so an older DB keeps the old CHECK
+// and every gift hide/delete fails on its audit insert. Probe the stored DDL and rebuild the
+// table once. The rebuild is one batch (one transaction): a failure rolls back and retries.
+const AUDIT_NEW_CHECK = 'delete_gift'
+async function upgradeAdminAuditCheck(db: D1): Promise<void> {
+  const row = await db.prepare(AUDIT_CHECK_PROBE_SQL).first<{ sql: string }>()
+  if (!row || row.sql.includes(AUDIT_NEW_CHECK)) return
+  const ddl = SCHEMA.find((q) => q.includes('CREATE TABLE IF NOT EXISTS admin_audit ('))!
+  await db.batch([
+    db.prepare('DROP TABLE IF EXISTS admin_audit_new'),
+    db.prepare(ddl.replace('IF NOT EXISTS admin_audit (', 'admin_audit_new (')),
+    db.prepare(
+      'INSERT INTO admin_audit_new (id, actor_user_id, action, target_user_id, at) ' +
+        'SELECT id, actor_user_id, action, target_user_id, at FROM admin_audit',
+    ),
+    db.prepare('DROP TABLE admin_audit'),
+    db.prepare('ALTER TABLE admin_audit_new RENAME TO admin_audit'),
+    db.prepare('CREATE INDEX IF NOT EXISTS idx_admin_audit_at ON admin_audit(at)'),
+  ]).catch((e: unknown) => {
+    console.error('schema: upgrade failed')
+    throw e
+  })
 }
 
 async function runUpgrades(db: D1): Promise<void> {
@@ -475,6 +505,7 @@ async function runUpgrades(db: D1): Promise<void> {
   if (cols.get('app_user')!.has('google_sub')) {
     throw new Error('stale app_user (recreate this database, docs/runbooks/staging.md)')
   }
+  await upgradeAdminAuditCheck(db)
   for (const u of UPGRADES) {
     if (!u.needed(cols.get(u.table)!)) continue
     if (u.runFn) {
