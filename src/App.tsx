@@ -10,6 +10,7 @@ export default function App() {
         <Link to="/">♥ {site.title}</Link>
         <nav className="bar-nav">
           <Link to="/about">Về CLB AI</Link>
+          <Link to="/contact">Liên hệ</Link>
           <ProfileWidget />
         </nav>
       </header>

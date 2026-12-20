@@ -89,5 +89,9 @@
       "Cho học sinh so sánh bài viết do người và AI viết, rồi thảo luận cách nhận biết."
     ],
     "contact": ""
+  },
+  "contact": {
+    "intro": "Hỏi về CLB, đặt đề bài, hoặc làm cố vấn. Chúng tôi trả lời trong vài ngày làm việc.",
+    "channels": []
   }
 }

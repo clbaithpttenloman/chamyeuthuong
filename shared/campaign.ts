@@ -27,6 +27,7 @@ export const RESERVED_SLUGS: Set<string> = new Set([
   'teachers',
   'join',
   'monthly',
+  'contact',
   'assets',
   'theme',
   'g',

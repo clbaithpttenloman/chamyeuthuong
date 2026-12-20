@@ -31,6 +31,7 @@ import Register from './pages/Register'
 import SendPage from './pages/SendPage'
 import ThisWeek from './pages/ThisWeek'
 import Teachers from './pages/Teachers'
+import Contact from './pages/Contact'
 
 export type RouteEntry = { path: string; element: ReactNode }
 
@@ -63,6 +64,7 @@ export const ROUTES: RouteEntry[] = [
   { path: '/about', element: createElement(About) },
   { path: '/this-week', element: createElement(ThisWeek) },
   { path: '/teachers', element: createElement(Teachers) },
+  { path: '/contact', element: createElement(Contact) },
   // Old path kept: existing links use it
   { path: '/ve-clb-ai', element: createElement(About) },
   { path: '/admin', element: createElement(Admin) },
