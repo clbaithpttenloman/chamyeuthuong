@@ -198,6 +198,7 @@ export default function NoelPage({ slug, focusPublicId }: NoelPageProps): ReactN
 
   // Per-user state
   const [user, setUser] = useState<MeUser | null>(null)
+  const [isAdmin, setIsAdmin] = useState(false)
   const [heartsLeft, setHeartsLeft] = useState(5)
   const [heartedIds, setHeartedIds] = useState<Set<string>>(new Set())
 
@@ -287,6 +288,7 @@ export default function NoelPage({ slug, focusPublicId }: NoelPageProps): ReactN
   const refreshMe = useCallback(async () => {
     const me = await getMeForCampaign(slug)
     setUser(me.user)
+    setIsAdmin(!!me.user && me.isAdmin)
     setHeartsLeft(me.heartsLeft)
     setHeartedIds(new Set(me.heartedGiftIds))
   }, [slug])
@@ -529,6 +531,7 @@ export default function NoelPage({ slug, focusPublicId }: NoelPageProps): ReactN
   // ── Sign-out ──────────────────────────────────────────────────────────────
   const handleSignOut = useCallback(() => {
     setUser(null)
+    setIsAdmin(false)
     setHeartsLeft(5)
     setHeartedIds(new Set())
     setMyGifts([])
@@ -664,6 +667,16 @@ export default function NoelPage({ slug, focusPublicId }: NoelPageProps): ReactN
                   >
                     🎁 Quà của tôi
                   </button>
+                  {isAdmin && (
+                    <Link
+                      to="/admin"
+                      role="menuitem"
+                      className="noel-user-menu-item"
+                      onClick={() => setUserMenuOpen(false)}
+                    >
+                      ⚙ Quản trị
+                    </Link>
+                  )}
                   {logoutError && (
                     <p className="noel-logout-error" role="alert" style={{ fontSize: '0.8rem', color: '#ef4444', padding: '0 0.5rem' }}>
                       {logoutError}
