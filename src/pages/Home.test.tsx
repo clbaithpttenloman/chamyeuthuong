@@ -15,8 +15,10 @@ import site from '../content/site.json'
 const html = () => renderToString(<MemoryRouter><Home /></MemoryRouter>)
 
 describe('Home', () => {
-  it('always shows the Gửi thiệp call to action (even before the counters load)', () => {
-    expect(html()).toMatch(/<a[^>]*href="\/gui-thiep"[^>]*>[^<]*Gửi thiệp/)
+  it('shows a loading state first, not the 20/11 hero (avoids flashing the wrong campaign)', () => {
+    const out = html()
+    expect(out).toContain('Đang tải')
+    expect(out).not.toMatch(/href="\/gui-thiep"/)
   })
 
   it('has no teacher search, tổ filter or teacher list', () => {

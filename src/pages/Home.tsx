@@ -44,6 +44,9 @@ export default function Home() {
   const [totals, setTotals] = useState<WallResponse['totals'] | null>(null)
   // Initialise from site.json so the first render is instant (no flash).
   const [homeContent, setHomeContent] = useState<HomeContent>(site.home)
+  // Until the active campaign is known, show a loading state instead of the 20/11 hero,
+  // so visitors do not see the wrong campaign before the Noel page replaces it.
+  const [resolving, setResolving] = useState(true)
 
   useEffect(() => {
     let cancelled = false
@@ -55,8 +58,12 @@ export default function Home() {
           const h = extractHomeContent(c.content)
           if (h) setHomeContent(h)
         }
+        setResolving(false)
       })
-      .catch(() => { /* keep site.json fallback */ })
+      .catch(() => {
+        // Fetch failed: fall back to the site.json hero.
+        if (!cancelled) setResolving(false)
+      })
     return () => { cancelled = true }
   }, [])
 
@@ -77,7 +84,15 @@ export default function Home() {
     )
   }
 
-  // teacher_cards (or not yet loaded) → existing 20/11 home (unchanged behavior)
+  if (resolving) {
+    return (
+      <section className="wall-hero">
+        <p className="admin-loading">Đang tải…</p>
+      </section>
+    )
+  }
+
+  // teacher_cards or fetch failed → existing 20/11 home (unchanged behavior)
   return (
     <section className="wall-hero">
       <p className="kicker">{homeContent.kicker}</p>
