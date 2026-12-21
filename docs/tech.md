@@ -348,7 +348,7 @@ CREATE UNIQUE INDEX one_active ON campaign(status) WHERE status = 'active'
 | POST | `/api/admin/campaigns/<id>/close` | — | Set status='closed' | 200 + campaign |
 | DELETE | `/api/admin/campaigns/<id>` | — | Remove campaign | 204 (or 409 if campaign 1 or owns rows) |
 
-**Slug validation:** 2–32 chars, regex `[a-z0-9-]+` (lowercase, digits, hyphens only); reserved words: admin, api, t, gui-thiep, ve-clb-ai, assets, theme, g.
+**Slug validation:** 2–32 chars, regex `[a-z0-9-]+` (lowercase, digits, hyphens only); reserved words: admin, api, t, send-card, gui-thiep, ve-clb-ai, assets, theme, g.
 
 **Content shape:** `{ home: { kicker?: string, heading?: string, body?: string } }`; seeded for campaign 1 from `src/content/site.json`.
 

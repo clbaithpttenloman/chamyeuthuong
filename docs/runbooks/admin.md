@@ -8,8 +8,8 @@
 
 **Players and admins register and sign in with a username and password** (Phase 2b, ADR-9).
 
-- **Register:** `/dang-ky` — username (3–20 chars: a–z, 0–9, _), password (8–128 chars), nickname, class. **The first account registered on an empty database automatically becomes an admin.**
-- **Sign in:** `/dang-nhap` — username, password. 10 wrong attempts lock the username for 15 minutes.
+- **Register:** `/register` — username (3–20 chars: a–z, 0–9, _), password (8–128 chars), nickname, class. **The first account registered on an empty database automatically becomes an admin.**
+- **Sign in:** `/login` — username, password. 10 wrong attempts lock the username for 15 minutes.
 - **Forgot password:** Ask an admin to reset it via the admin page.
 
 ### First Admin (Production Cut-Over)
@@ -20,7 +20,7 @@
 1. Create a Time Travel bookmark on the production D1 (Cloudflare Dashboard → D1 → select database → **Time Travel** tab). Name it `pre-noel-production` for reference.
 2. Deploy the new Worker code: `git push && npx wrangler deploy`
 3. Test the registration on a preview URL (if available, requires preview deployments enabled) **that uses the production D1**:
-   - Visit the preview URL and open `/dang-ky`
+   - Visit the preview URL and open `/register`
    - Register a test account with a unique username (e.g., `testadmin2026`)
    - Sign in and visit `/admin` — confirm you see the admin dashboard
 4. If the admin dashboard loaded, you have successfully registered the first account as admin. Delete this test account from the admin page and proceed.
@@ -247,7 +247,7 @@ ERROR: schema: stale app_user (recreate this database, docs/runbooks/staging.md)
 - [ ] Real-phone performance checked: ≥ 50 fps on a mid-range Android with 25 gifts and snow
 - [ ] Secrets verified: `PASSWORD_PEPPER`, `IP_HMAC_KEY`, `SUB_HMAC_KEY` are set on production
 - [ ] Run: `git push && npx wrangler deploy`
-- [ ] Verify: `/` loads and shows Noel campaign home (or 20/11 if Noel is still draft); `/dang-nhap` loads
+- [ ] Verify: `/` loads and shows Noel campaign home (or 20/11 if Noel is still draft); `/login` loads
 - [ ] **Register the first admin account** (see "First Admin (Production Cut-Over)" section above)
 - [ ] Grant other admins in `/admin` → **Quản trị viên** tab
 - [ ] Test: create a gift, give a heart, report a gift, view the tree, check the leaderboard
@@ -286,9 +286,9 @@ No action needed; the campaign automatically becomes "closed" at the `ends_at` t
 
 ### How It Works
 
-- **Home page** (`/`): intro, total teachers and approved cards, and a "Gửi thiệp" button. No teacher list and no card content. Links of the form `/gui-thiep?thay=<id>` still preselect a teacher.
+- **Home page** (`/`): intro, total teachers and approved cards, and a "Gửi thiệp" button. No teacher list and no card content. Links of the form `/20-11/send?thay=<id>` still preselect a teacher.
 - **QR page** (`/t/<token>`): private link (one per teacher, 16-char random token). Shows a random approved card + "View all" button. This URL stays in browser history and Cloudflare logs, so **open on trusted devices only**.
-- **Send page** (`/gui-thiep`): students can pick a teacher from the wall list (by numeric id), or use `?thay=<id>` or `?t=<token>` query params (the latter from the private QR link).
+- **Send page** (`/20-11/send`): students can pick a teacher from the wall list (by numeric id), or use `?thay=<id>` or `?t=<token>` query params (the latter from the private QR link).
 - **No public teacher pages:** `/thay-co/*` and the `publicId` field are removed. Cards are only readable via the private QR link.
 
 ### Risk: QR Link Leakage
@@ -419,7 +419,7 @@ Each QR encodes the teacher's private 16-char token (e.g., `/t/abc1234567890xyz`
 ### What Students See
 
 1. **Home** (`/`): intro, counters and the "Gửi thiệp" button (no teacher list, no card content)
-2. **Send flow** (`/gui-thiep`): pick a template, then find the teacher in step 2 (search by name or môn, filter by tổ), or arrive with `?thay=<id>` / `?t=<token>`
+2. **Send flow** (`/20-11/send`): pick a template, then find the teacher in step 2 (search by name or môn, filter by tổ), or arrive with `?thay=<id>` / `?t=<token>`
 3. **QR page** (`/t/:token`): random approved card from that teacher, "Thiệp khác", "Xem tất cả", empty state if no cards. No send button: the page is for the teacher to read
 4. Write message (1–300 chars, max 5 newlines) + optional name/class; `Anonymous` on by default
 
@@ -788,7 +788,7 @@ Terminal 2:
 npm run dev
 ```
 
-Visit `http://localhost:5173` (frontend) and `/dang-nhap` to sign in.
+Visit `http://localhost:5173` (frontend) and `/login` to sign in.
 
 ### Local D1 Database
 
@@ -839,7 +839,7 @@ npx wrangler d1 execute cham-yeu-thuong --remote --command "SELECT count(*) AS n
 
 After deploy:
 1. The Cloudflare build succeeded.
-2. `/gui-thiep` shows the six example templates; old templates show as "Dọc – giữa" (or "Ngang – giữa" for Đêm sao).
+2. `/20-11/send` shows the six example templates; old templates show as "Dọc – giữa" (or "Ngang – giữa" for Đêm sao).
 3. Write a card with Thư pháp + Tím: the preview shows that font and colour; after approval the teacher's QR page shows the same.
 4. `/admin` → Mẫu thiệp: the editor preview shows the dashed writing zone.
 5. Adding a teacher still works.
@@ -880,7 +880,7 @@ A **campaign** is one event on the site. 20/11 is campaign 1 (slug `20-11`, kind
 Campaign endpoints need **Google sign-in**: the typed-email login is refused there (401). Sign in on `/admin` with "Đăng nhập bằng Google" (see `docs/runbooks/google-signin.md`).
 
 ### Campaign editor (`/admin` → Chiến dịch)
-1. **Tạo chiến dịch**: slug (2–32 chars, `a-z`, `0-9`, `-`; reserved: admin, api, t, gui-thiep, ve-clb-ai, assets, theme, g), kind, name (required, ≤ 120), tagline (≤ 200), content JSON, start and end in Vietnam time (stored as UTC `YYYY-MM-DDTHH:MM:SSZ`), and for `gift_tree` the settings (ranges shown in the form). A new campaign is always **draft**.
+1. **Tạo chiến dịch**: slug (2–32 chars, `a-z`, `0-9`, `-`; reserved: admin, api, t, send-card, gui-thiep, ve-clb-ai, assets, theme, g), kind, name (required, ≤ 120), tagline (≤ 200), content JSON, start and end in Vietnam time (stored as UTC `YYYY-MM-DDTHH:MM:SSZ`), and for `gift_tree` the settings (ranges shown in the form). A new campaign is always **draft**.
 2. **Sửa**: loads the full campaign; saving changes only the fields you edit. Slug, kind and status cannot be changed here.
 3. **Kích hoạt** (asks for confirmation): closes the currently active campaign and activates this one in one transaction. Activating Noel closes 20/11 — new cards then get "campaign_closed", while 20/11 pages stay readable.
 4. **Đóng**: sets the campaign to `closed`. With no active campaign, `/` shows the most recently closed one, read-only.
@@ -942,7 +942,7 @@ Deploy **not before 23/11 and by 27/11**, outside event traffic. Production is c
 - [ ] Once a custom domain exists: Cloudflare WAF rate-limiting rule on `/api/auth/*` (the Worker limits are per location and approximate).
 
 ### After
-- [ ] `/`, `/gui-thiep`, `/t/<token>` work as before; `/` shows the 20/11 home.
+- [ ] `/`, `/20-11/send`, `/t/<token>` work as before; `/` shows the 20/11 home.
 - [ ] `GET /api/campaigns/active` → slug `20-11`, `open: true`.
 - [ ] `GET /api/auth/nonce` → `clientId` is the real client ID.
 - [ ] `/admin`: Google sign-in works; the typed-email login still works for the 20/11 sections; Chiến dịch tab lists `20-11`.
@@ -1016,7 +1016,7 @@ Private tokens never appear in public responses.
 - [ ] Create a template with the test image
 - [ ] Create a teacher with default role (Giáo viên)
 - [ ] Create a school leader (Hiệu trưởng or Phó hiệu trưởng) teacher; verify "Chức vụ" column shows the role
-- [ ] Test send flow: `/gui-thiep?thay=<id>` → pick template → submit
+- [ ] Test send flow: `/20-11/send?thay=<id>` → pick template → submit
 - [ ] Confirm card is pending (not visible on wall)
 - [ ] Approve the pending card
 - [ ] Confirm card now appears on wall with "Giáo viên: {subject}" label for regular teacher, role-only label for leader

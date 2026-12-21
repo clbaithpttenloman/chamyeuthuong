@@ -16,8 +16,8 @@ A platform that runs different campaigns. **Phase 2b** (Noel) is a 2.5D wish tre
 
 | Route | Purpose |
 |---|---|
-| `/dang-ky` | Register — username, password, nickname, class. |
-| `/dang-nhap` | Sign in — username, password. |
+| `/register` | Register — username, password, nickname, class. |
+| `/login` | Sign in — username, password. |
 | `/` | Home — Noel intro, player sign-in button, "Treo quà" (create gift), "Bảng xếp hạng" (leaderboard), "Tất cả quà" (all gifts). No sign-in required to view. |
 | `/:slug` | Campaign home by slug (e.g., `/noel-2026`). Kind determines component: `gift_tree` → Noel scene, `teacher_cards` → 20/11 home (legacy). Drafts and unknown slugs show 404. Reserved: `admin`, `api`, `t`, `gui-thiep`, `ve-clb-ai`, `assets`, `theme`, `g`, `dang-ky`, `dang-nhap` |
 | `/:slug/g/:publicId` | Share link — opens the tree with that gift already opened. Sign-out users can view; actions (heart, report) prompt sign-in. |
@@ -27,7 +27,7 @@ A platform that runs different campaigns. **Phase 2b** (Noel) is a 2.5D wish tre
 
 | Route | Purpose |
 |---|---|
-| `/gui-thiep` | Send flow — 20/11 campaign only (backwards-compat). Pick teacher → template → write → submit. Uses typed-email admin for post-approval. |
+| `/20-11/send` | Send flow, a sub-page of campaign 20-11 (not a public page). Old `/send-card` and `/gui-thiep` redirect here. Pick teacher → template → write → submit. Uses typed-email admin for post-approval. |
 | `/t/:token` | QR page — teacher's private link; shows their cards. 20/11 campaign only. |
 | `/ve-clb-ai` | About — club info, timeline, members. |
 
@@ -39,8 +39,8 @@ A platform that runs different campaigns. **Phase 2b** (Noel) is a 2.5D wish tre
 
 ### Noel Player Journey (Phase 2b)
 
-1. **Register** (`/dang-ky`) — username (3–20 chars: a–z, 0–9, _), password (8–128 chars), nickname, class. First account auto-becomes admin.
-2. **Sign in** (`/dang-nhap`) — username, password. 10 wrong attempts lock the username for 15 minutes. If you forgot your password, ask an admin to reset it.
+1. **Register** (`/register`) — username (3–20 chars: a–z, 0–9, _), password (8–128 chars), nickname, class. First account auto-becomes admin.
+2. **Sign in** (`/login`) — username, password. 10 wrong attempts lock the username for 15 minutes. If you forgot your password, ask an admin to reset it.
 3. **Visit home** (`/`) — read the intro, view leaderboard preview; no sign-in required to browse
 4. **Create a gift** — "Treo quà": choose box style → ornament style → write a card (message, nickname, class) → see preview → hang it on the tree (slot auto-assigned by hearts after creation)
 5. **View the tree** — 3D tree that spins (drag/swipe or ←/→ keys). Top 15 gifts by hearts on the tree; next 10 on the ground; rest in "Tất cả quà"
@@ -62,7 +62,7 @@ A platform that runs different campaigns. **Phase 2b** (Noel) is a 2.5D wish tre
 
 ### 20/11 Student Journey (Phase 1 legacy)
 
-1. **Visit home** (`/`) — read the intro and press "Gửi thiệp" (or open `/gui-thiep?thay=<id>` to preselect a teacher)
+1. **Visit home** (`/`) — read the intro and press "Gửi thiệp" (or open `/20-11/send?thay=<id>` to preselect a teacher)
 2. **Pick a template** — from active templates (layout + background)
 3. **Find the teacher** — search by name or môn, filter by tổ
 4. **Write a message** — 1–300 characters, max 5 newlines, trimmed, no control characters
@@ -76,7 +76,7 @@ A platform that runs different campaigns. **Phase 2b** (Noel) is a 2.5D wish tre
 ### Admin Workflow (Setup Order)
 
 1. **Deploy** the site
-2. **Register the first account** — go to `/dang-ky`, create a username and password. This account auto-becomes admin. Verify in `/admin`.
+2. **Register the first account** — go to `/register`, create a username and password. This account auto-becomes admin. Verify in `/admin`.
 3. **Grant other admins** — in the admin page, **Quản trị viên** tab, grant admin role by username
 4. Create campaigns, templates, and moderate as needed
 
@@ -567,7 +567,7 @@ Teachers with `show_on_home = 1` only; no card content. Response shows teacher p
 ```
 
 - Only `show_on_home = 1` teachers and their approved card counts
-- `id` is numeric; used to construct `/gui-thiep?thay=<id>` send links
+- `id` is numeric; used to construct `/20-11/send?thay=<id>` send links
 - `role` is one of: `"Giáo viên"` (default), `"Hiệu trưởng"`, `"Phó hiệu trưởng"`, `"Giám thị"`
 - **Display on tiles:** `roleLabel(role, subject)` returns:
   - `"Hiệu trưởng"`, `"Phó hiệu trưởng"` or `"Giám thị"` (môn ignored)
@@ -727,7 +727,7 @@ Rate limit: **20/60 s per IP** (tight for school NAT on 20/11; raise in wrangler
 }
 ```
 
-**Or with private QR token (for `/gui-thiep?t=<token>` flow):**
+**Or with private QR token (for `/20-11/send?t=<token>` flow):**
 ```json
 {
   "teacherToken": "abc1234567890xyz",
@@ -1602,7 +1602,7 @@ Terminal 2 — Vite:
 npm run dev
 ```
 
-Visit `http://localhost:5173` for the frontend, and `/dang-nhap` to sign in.
+Visit `http://localhost:5173` for the frontend, and `/login` to sign in.
 
 Tables are created automatically on the first request. The first account registered becomes admin.
 
@@ -1638,7 +1638,7 @@ Terminal 2:
 npm run dev
 ```
 
-Visit `http://localhost:5173` (frontend) and `/dang-nhap` to sign in.
+Visit `http://localhost:5173` (frontend) and `/login` to sign in.
 
 Tables are created automatically on the first request.
 

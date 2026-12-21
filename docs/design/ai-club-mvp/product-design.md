@@ -1,7 +1,7 @@
 # Thiết kế sản phẩm: MVP cổng CLB AI
 
 Trạng thái: bản nháp trên nhánh `feat/ai-club-direction`. Chưa có mã nguồn.
-Phạm vi: **MVP = Phase 0 + Phase 1** trong `docs/ai-club-business-plan.md` (mục 13 và 15) và `.kiro/delivery/2026-12-08-ai-club/epic.md`.
+Phạm vi: **MVP = Phase 0 + Phase 1** trong `docs/ai-club-business-plan.md` (mục 13 và 15; số phase hiện là 0 đến 6, xem `docs/design/redesign/phases.md`) và `.kiro/delivery/2026-12-08-ai-club/epic.md`.
 Wireframe: [`wireframes.html`](./wireframes.html) (mở bằng trình duyệt, 12 màn hình, điện thoại 360 px là chính).
 Yêu cầu cha: `.kiro/delivery/2026-12-08-ai-club/requirements.md` (FR, NFR, AC). Tài liệu này chi tiết hóa phần thuộc MVP; số FR cha ghi trong ngoặc.
 
@@ -40,7 +40,7 @@ flowchart TD
   C -. "CTA cuối kết quả" .-> K
   C -. "CTA cuối kết quả" .-> J
   H -. "CTA hero" .-> C
-  X["Hiện có, giữ nguyên: /send-card, /t/:token, /admin, /dang-ky, /dang-nhap, /:slug"]
+  X["Hiện có, giữ nguyên: /t/:token, /admin, /register, /login (alias /dang-ky, /dang-nhap), /:slug, /:slug/send (send flow, chỉ trong hoạt động 20-11)"]
 ```
 
 | Đường dẫn | Mục đích | Trạng thái | Dữ liệu | Gọi API |
@@ -54,36 +54,18 @@ flowchart TD
 | `/teachers` | Giá trị, cách tham gia, quy tắc an toàn cho giáo viên | Mới | `src/content/club.json` | Không |
 | `/join` | Các bước xin tham gia, dẫn tới kênh tạm | Mới (phase 2 nâng lên đơn trên web) | `src/content/club.json` | Không |
 | `/about` | Giới thiệu và thành viên | Đã có, giữ nguyên | `/api/about` hiện có | Có (hiện có) |
-| `/send-card`, `/t/:token`, `/admin`, `/dang-ky`, `/dang-nhap`, `/:slug` | Chức năng hiện có | Giữ nguyên | như cũ | như cũ |
+| `/t/:token`, `/admin`, `/register`, `/login`, `/:slug`, `/:slug/send` | Chức năng hiện có | Giữ nguyên | như cũ | như cũ |
+| `/send-card`, `/gui-thiep` | Đường cũ của luồng gửi thiệp | Chuyển hướng sang `/20-11/send`, giữ query | như cũ | — |
 
 **Điều hướng**
 - Thanh trên cùng (điện thoại): logo, nút "Menu". Menu mở danh sách: Tuần này, Sản phẩm, Lộ trình, Về CLB, Dành cho giáo viên.
 - Chân trang: Quy tắc an toàn (neo trong `/club`), Giáo viên, Xin tham gia, Giới thiệu (`/about`).
-- Mục "Gửi thiệp" hiện có bị bỏ khỏi thanh trên; trang `/send-card` vẫn chạy và được liên kết từ `/products`.
+- Mục "Gửi thiệp" hiện có bị bỏ khỏi thanh trên; luồng gửi thiệp nằm trong hoạt động 20-11 tại `/20-11/send`, không phải trang công khai; `/send-card` và `/gui-thiep` chuyển hướng tới đó.
 - Đường dẫn mới phải thêm vào `RESERVED_SLUGS` (`shared/campaign.ts`): `this-week`, `challenge`, `products`, `paths`, `club`, `teachers`, `join`.
 
-### 2.1 Lịch chiến dịch theo tháng (nguồn: mục 6.1 của kế hoạch kinh doanh)
+### 2.1 Hoạt động là nội dung admin tạo
 
-MVP chỉ cần biết chiến dịch nào là nội dung tĩnh, chiến dịch nào phải đợi Phase 3.
-
-| Tháng | Chiến dịch | Slug | Hoạt động | Trạng thái ở MVP |
-|---|---|---|---|---|
-| 1 | Năm mới, mục tiêu mới | `new-year-goals` | AI Learning Paths | Tĩnh, làm được (bản đọc) |
-| 2 | Xuân AI | `lunar-new-year-ai` | AI Art Challenge | Phase 3 (có tải ảnh) |
-| 3 | Phụ nữ và AI | `women-in-ai` | Prompt Battle | Phase 3 |
-| 4 | Quê hương hôm nay | `homeland-april` | AI Art Challenge | Phase 3 |
-| 5 | Thiệp gửi mẹ | `mothers-day-cards` | Prompt Battle | Phase 3 |
-| 6 | Ngày hè sáng tạo | `summer-creative-days` | Digital Exhibition | Phase 3 |
-| 7 | Ôn hè cùng AI | `summer-ai-quiz` | AI Quiz | Tĩnh, làm được (cùng bộ Quiz của `/this-week`) |
-| 8 | Kỹ năng AI cho hè | `summer-ai-skills` | AI Learning Paths | Tĩnh, làm được |
-| 9 | Khai giảng dự án mới | `new-school-year-projects` | Creative Products | Phase 4 |
-| 10 | Đèn lồng AI | `mid-autumn-lanterns` | AI Art Challenge | Phase 3 |
-| 11 | Tri ân thầy cô (20/11) | `20-11` | Thiệp 20/11 | Đã có (`/20-11`, `/send-card`) |
-| 12 | Cây thông ước nguyện (Noel) | `noel-2026` | Cây quà Noel | Đã có (`/:slug`) |
-
-Chưa quyết định (cần chốt trước khi làm MVP):
-- Chiến dịch theo tháng hiển thị ở đâu: thêm đường dẫn riêng `/monthly` (đề xuất), hay gắn vào `/this-week`? Nếu thêm đường dẫn, phải thêm `monthly` vào `RESERVED_SLUGS`.
-- Đã chốt: khối chiến dịch trên trang chủ lấy từ `/api/campaigns/active`, theo MVP-FR-2a.
+MVP không ghi lịch hoạt động cụ thể. Hoạt động là bản ghi do admin tạo trong nền tảng (loại, lịch, slug, nội dung từng kỳ), theo `docs/design/redesign/routes.md`. Hai hoạt động đã có là 20-11 (`20-11`, loại thiệp thầy cô) và Noel 2026 (`noel-2026`, loại cây quà); MVP giữ nguyên cả hai.
 
 ## 3. Luồng người dùng
 
@@ -190,7 +172,7 @@ Số cha: FR/NFR trong `requirements.md`. Ưu tiên: **M** = phải có để ch
 |---|---|---|---|
 | MVP-FR-1 | The system shall show on every page a header with the club name and a menu that lists Tuần này, Sản phẩm, Lộ trình, Về CLB and Dành cho giáo viên, and a footer with links to Quy tắc an toàn, Dành cho giáo viên, Xin tham gia and Giới thiệu. | M | FR-1, FR-4 |
 | MVP-FR-2 | The home page shall show, in this order: the club promise in one sentence with the primary action "Thử ngay" and the secondary action "Xem CLB làm gì"; the three pillars Khám phá, Học, Làm ra; up to two current challenges; up to three club products; the next taster session; the roles open to people who do not code; a strip for teachers; and a short safety note. | M | FR-1 |
-| MVP-FR-2a | The home page shall show, between the club promise and the pillars, a card for the active campaign when one exists: its name and tagline, with the action "Vào chiến dịch" linking to `/<slug>`. The card shall be hidden when no campaign is active or the request fails. The home page shall never render a campaign itself and shall never redirect to one. The card is the only `/api/*` call on the home page; this is an exception to the static rule, limited to this card (decision 3 in section 7). | M | FR-2 |
+| MVP-FR-2a | The home page shall show, between the club promise and the pillars, a card for the active campaign when one exists: its name and tagline, with the action "Vào hoạt động" linking to `/<slug>`. The card shall be hidden when no campaign is active or the request fails. The home page shall never render a campaign itself and shall never redirect to one. The card is the only `/api/*` call on the home page; this is an exception to the static rule, limited to this card (decision 3 in section 7). | M | FR-2 |
 | MVP-FR-3 | The page `/this-week` shall list every challenge whose open window includes the current time under "Đang mở" with kind, title, estimated minutes and close time in Vietnam time, and list all other published challenges under "Đã đóng, vẫn chơi được". If none is open, the page shall show an explanatory empty state. | M | FR-2, FR-5 |
 | MVP-FR-4 | When a visitor opens a challenge, the system shall show the first item immediately, without an intro screen, sign-in or consent prompt, and shall show progress as "n / N". | M | FR-5 |
 | MVP-FR-5 | When a visitor answers a quiz item, the system shall lock the answer, show correct or incorrect with text and an icon, show the explanation, and offer "Tiếp" (or "Xem kết quả" on the last item). | M | FR-5, FR-7 |
@@ -203,7 +185,7 @@ Số cha: FR/NFR trong `requirements.md`. Ưu tiên: **M** = phải có để ch
 | MVP-FR-12 | The page `/join` shall explain the steps (taster session, short form, reply within 3 days), show the next taster dates, state exactly which data the temporary form collects and who reads it, and link to the form. The site shall not collect or store any application data itself. | M | FR-16 (tạm) |
 | MVP-FR-13 | Editable content (challenges, quiz and detective items, club, teachers, contact) shall be stored in D1 (`site_content`, key `resource:<key>`), edited by a full admin in the `/admin` tab "Nội dung trang", and read through `GET /api/resources/<key>`. Each value shall be validated on save with the same rules on server and client (`shared/resources.ts`); an invalid value shall be rejected and nothing stored. When no stored value exists, or a stored value fails validation, the public page shall use the bundled default (`src/content/club.json`, `public/challenges/index.json`). An image lacks alt text or a quiz answer index outside its options shall fail validation. | M | NFR-12, ADR-0004 |
 | MVP-FR-14 | Each route shall set a distinct Vietnamese page title. | S | NFR-13 |
-| MVP-FR-15 | The system shall keep every existing route and its behavior unchanged: `/about`, `/send-card`, `/t/:token`, `/admin`, `/dang-ky`, `/dang-nhap`, `/:slug` and the 20/11 pages. | M | FR-4 |
+| MVP-FR-15 | The system shall keep every existing route and its behavior unchanged: `/about`, `/20-11/send` (old `/send-card` and `/gui-thiep` redirect there), `/t/:token`, `/admin`, `/register`, `/login`, `/:slug` and the 20/11 pages. | M | FR-4 |
 | MVP-FR-16 | The system shall remember which challenges the visitor finished and which path steps were ticked, in the browser's local storage only, and shall show a "Đã chơi" mark; if storage is unavailable the pages shall still work. | S | FR-6 |
 | MVP-FR-17 | When the challenge loader receives a response that is not valid JSON of the expected shape (including the HTML page that the single-page-application fallback returns with status 200 for a missing file), it shall treat the challenge as not found and show the "Không tìm thấy" page. | M | FR-5 |
 | MVP-FR-18 | The temporary application channel shall have a named data controller, a named list of people who may read the answers, a stated retention period after the decision, a consent basis appropriate for minors that the school has approved, and no third-party trackers; the page `/join` shall state all of these. | M | FR-16 |
@@ -283,7 +265,7 @@ Cách kiểm: **A** = tự động (vitest), **T** = thủ công trên thiết b
 | MVP-AC-27 | Cho thiết bị bật giảm chuyển động, khi xem phản hồi đúng/sai, thì không có hoạt ảnh mạnh. | T | MVP-NFR-5 |
 | MVP-AC-28 | Cho trình duyệt, khi mở các trang MVP, thì không có cookie nào được đặt và không có script phân tích. | T | MVP-NFR-2 |
 | MVP-AC-29 | Cho bản dựng sản phẩm, khi chạy `npm run build`, thì thành công và không thay đổi bảng, cột hoặc route `/api/*` nào. | A | MVP-NFR-8 |
-| MVP-AC-33 | Cho trang chủ khi có chiến dịch active, thì thẻ chiến dịch hiện giữa lời hứa và ba trụ cột, nút "Vào chiến dịch" trỏ tới `/<slug>`, và trang không chuyển hướng. Khi không có chiến dịch hoặc gọi API lỗi, thì thẻ ẩn và trang vẫn đầy đủ. | M | MVP-FR-2a |
+| MVP-AC-33 | Cho trang chủ khi có hoạt động active, thì thẻ hoạt động hiện giữa lời hứa và ba trụ cột, nút "Vào hoạt động" trỏ tới `/<slug>`, và trang không chuyển hướng. Khi không có hoạt động hoặc gọi API lỗi, thì thẻ ẩn và trang vẫn đầy đủ. | M | MVP-FR-2a |
 | MVP-AC-30 | Cho ngày dự kiến công khai, khi kiểm nội dung tối thiểu, thì đủ 4 Quiz, 4 Detective, 1 lộ trình, 3 sản phẩm, lịch buổi thử và FAQ đã được thầy cô cố vấn xem. | T | MVP-NFR-9 |
 | MVP-AC-31 | Cho kênh nộp đơn tạm, khi người dùng bấm "Xin tham gia", thì tới đúng biểu mẫu do CLB quản lý, và trang `/join` đã ghi rõ biểu mẫu chỉ hỏi họ tên, lớp, cách liên hệ, lý do quan tâm. | T | MVP-FR-12 |
 | MVP-AC-32 | Cho đường dẫn `/challenge/khong-ton-tai` và một tệp JSON không có thật, khi tải, thì hiện trang "Không tìm thấy" có nút về `/this-week`, không hiện màn hình trống hay lỗi trình duyệt. | A | MVP-FR-17 |
@@ -295,15 +277,15 @@ Cách kiểm: **A** = tự động (vitest), **T** = thủ công trên thiết b
 | MVP-AC-36 | Cho ngày dự kiến công khai, khi kiểm cổng khởi chạy, thì có văn bản hoặc tin nhắn xác nhận của nhà trường về kênh nộp đơn tạm. | T | MVP-NFR-10 |
 
 ### Tiêu chí chuyển tiếp sang Phase 2 (cổng quyết định, từ `docs/ai-club-business-plan.md` mục 13)
-Bắt đầu Phase 2 chỉ khi: (a) đã đo ít nhất 2 tuần và có số liệu thủ công cho các bước 4 đến 7 của phễu (số liệu bước 2 và 3 từ website chỉ có sau Phase 2 nên không là điều kiện); (b) đã có người dự buổi thử và có đơn xin tham gia thật; (c) có đủ người dẫn workshop và người duyệt đơn.
+Bắt đầu Phase 2 chỉ khi: (a) đã đo ít nhất 2 tuần, có số liệu cho các bước của phễu (lượt xem và sự kiện quiz từ `visit_event`, số liệu thủ công cho buổi thử, đơn, nguồn biết CLB, hội nhập); (b) đã có người dự buổi thử và có đơn xin tham gia thật; (c) có đủ người dẫn workshop và người duyệt đơn.
 
 ## 7. Quyết định cần chốt trước khi làm
 
 | # | Quyết định | Lựa chọn | Đề xuất |
 |---|---|---|---|
-| 1 | Trang chủ `/` hiện tải chiến dịch đang chạy qua `/api/campaigns/active` | Thay hẳn bằng trang tĩnh mới, hoặc giữ ở đường dẫn khác | Đã chốt (MVP-FR-2a): trang chủ là trang giới thiệu theo MVP-FR-2, có một thẻ chiến dịch đang diễn ra lấy từ `/api/campaigns/active`. Trang không render chiến dịch và không chuyển hướng. Chiến dịch vẫn truy cập qua `/:slug` |
+| 1 | Trang chủ `/` hiện tải hoạt động đang chạy qua `/api/campaigns/active` | Thay hẳn bằng trang tĩnh mới, hoặc giữ ở đường dẫn khác | Đã chốt (MVP-FR-2a): trang chủ là trang giới thiệu theo MVP-FR-2, có một thẻ hoạt động đang diễn ra lấy từ `/api/campaigns/active`. Trang không render hoạt động và không chuyển hướng. Hoạt động vẫn truy cập qua `/:slug` |
 | 2 | Kênh nộp đơn tạm | Biểu mẫu CLB đang dùng, hoặc điền tại buổi thử | Cần CLB chọn; kiểm quy định dữ liệu học sinh của nhà trường |
-| 3 | Đo lường ở MVP | Số liệu có sẵn của Cloudflare (chưa kiểm), hoặc đếm thủ công | Đo thủ công + hỏi "bạn biết CLB từ đâu" ở buổi thử; xác nhận Cloudflare trước khi dựa vào |
+| 3 | Đo lường ở MVP | Bộ đếm `visit_event` (Phase 1), hoặc đếm thủ công | Bộ đếm tổng hợp không định danh, không cookie, cộng đếm thủ công buổi thử và hỏi "bạn biết CLB từ đâu" |
 | 4 | Ảnh trong Detective | Do CLB tự tạo, hoặc ảnh có giấy phép | Tự tạo hoặc giấy phép rõ ràng; mỗi ảnh ghi nguồn |
 | 5 | Có sản phẩm nào để trưng bày ngoài 20/11 | Cần ít nhất 3 | CLB cung cấp (mục 17 của kế hoạch kinh doanh) |
 | 6 | Tên và nhận diện CLB | Giữ tên "Chạm yêu thương" của trang hay dùng tên CLB AI | Chưa quyết; wireframe dùng "CLB AI" làm chỗ giữ chỗ |

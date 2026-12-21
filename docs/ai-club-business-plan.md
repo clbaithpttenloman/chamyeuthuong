@@ -24,7 +24,7 @@ Ba trụ cột: **Khám phá** AI, **Học** kỹ năng mới, **Làm ra** sản
 - **Cách dùng AI an toàn cho lớp học**: quy tắc, ví dụ, buổi chia sẻ ngắn mà thầy cô áp dụng lại được.
 - **Thấy học sinh đang dùng AI thế nào**: sản phẩm và quy trình công khai, thay vì đoán.
 - **Đặt đề bài thật cho học sinh làm** (ví dụ bộ câu hỏi ôn tập cho môn mình, poster cho một sự kiện của trường) và nhận lại sản phẩm.
-- **Vai trò cố vấn được ghi nhận công khai**, và nếu nhà trường công nhận thì được ghi nhận cho hoạt động chuyên môn (chưa xác nhận, xem mục 8).
+- **Vai trò cố vấn được ghi nhận công khai**, và nếu nhà trường công nhận thì được ghi nhận cho sinh hoạt chuyên môn (chưa xác nhận, xem mục 8).
 
 ## 2. Ai cần được thuyết phục
 
@@ -90,57 +90,48 @@ Phễu có bảy bước. Mỗi bước có một việc người dùng làm, m�
 | Cam kết nhẹ | Đặt một đề bài cho học sinh, hoặc nhận vai trò cố vấn một dự án | Đăng ký giáo viên, admin xác minh thủ công |
 | Đóng góp | Cố vấn qua các mốc dự án, chia sẻ bài học | Ghi nhận công khai |
 
-## 6. Tám hoạt động
+## 6. Chín loại hoạt động
 
-Bảy hoạt động đầu là các thử thách và dự án trên web. Hoạt động thứ 8 là **chiến dịch theo tháng** (mục 6.1): mỗi tháng một chủ đề, gắn với một trong bảy hoạt động trên.
+Chín loại hoạt động, mỗi loại là một khuôn cơ chế. Mỗi hoạt động (instance) thuộc đúng một loại và có một lịch lặp.
 
-| Hoạt động | Cách chơi | AI chạy ở đâu | Website lưu gì | Giữ người dùng bằng gì |
-|---|---|---|---|---|
-| **AI Quiz** | Câu hỏi ngắn: "AI hay người viết?", "AI đúng hay sai?", kiến thức nền | Không có | Bộ câu hỏi, điểm; đáp án của bản xếp hạng chỉ nằm trên server | Quiz hằng tuần, chuỗi ngày, bảng điểm |
-| **AI Detective** | Xem ảnh, văn bản, tin; đoán thật hay do AI tạo, rồi tìm dấu hiệu | Không có (tác phẩm do admin chuẩn bị) | Vụ án, đáp án, lời giải, điểm | "Vụ án của tuần", học nhận biết thông tin giả |
-| **AI Art Challenge** | Mỗi tuần một chủ đề; tạo ảnh bằng công cụ ngoài rồi nộp | Công cụ ngoài | Ảnh nén, prompt, tên công cụ, thả tim, báo cáo | Chủ đề mới mỗi tuần, thả tim, top tuần |
-| **Prompt Battle** | Cùng một đề; mỗi người nộp prompt và kết quả; bình chọn ẩn tên | Công cụ ngoài | Prompt, kết quả, phiếu bầu | Đấu theo vòng, học viết prompt tốt hơn |
-| **AI Learning Paths** | Chuỗi bài ngắn: đọc hoặc xem tài liệu ngoài, làm nhiệm vụ, nộp bằng chứng | Công cụ ngoài | Lộ trình, tiến độ, bằng chứng | Huy hiệu từng cấp, thấy mình tiến bộ |
-| **Creative Products** | Nhóm làm sản phẩm dài hạn (poster, video, bài hát, chatbot, app nhỏ) | Công cụ ngoài | Mô tả, liên kết, ảnh bìa, nhận xét của cố vấn | Sản phẩm thật, được góp ý, được ghi nhận |
-| **Digital Exhibition** | Phòng triển lãm số tuyển từ Art, Battle và Products theo chủ đề | Không có | Danh sách tác phẩm được chọn, lời giới thiệu | Sự kiện mở và đóng, đẹp để chia sẻ, là đầu ra của mọi hoạt động |
+| # | Loại | Hoạt động | Cách chơi | Website lưu gì | Giữ người dùng bằng gì |
+|---|---|---|---|---|---|
+| 1 | `quiz` | AI Quiz | Câu hỏi ngắn: "AI hay người viết?", "AI đúng hay sai?" | Bộ câu hỏi, điểm; đáp án chỉ nằm trên server | Quiz hằng tuần, chuỗi ngày, bảng điểm |
+| 2 | `detective` | AI Detective | Xem ảnh, văn bản, tin; đoán thật hay do AI tạo, rồi tìm dấu hiệu | Vụ án, đáp án, lời giải, điểm | "Vụ án của tuần", học nhận biết thông tin giả |
+| 3 | `art` | AI Art Challenge | Mỗi kỳ một chủ đề; tạo ảnh bằng công cụ ngoài rồi nộp | Ảnh nén, prompt, tên công cụ, thả tim, báo cáo | Chủ đề mới mỗi kỳ, thả tim, top kỳ |
+| 4 | `battle` | Prompt Battle | Cùng một đề; nộp prompt và kết quả; bình chọn ẩn tên | Prompt, kết quả, phiếu bầu | Đấu theo vòng, học viết prompt tốt hơn |
+| 5 | `path` | AI Learning Paths | Chuỗi bài ngắn: đọc tài liệu ngoài, làm nhiệm vụ, nộp bằng chứng | Lộ trình, tiến độ, bằng chứng | Huy hiệu từng cấp, thấy mình tiến bộ |
+| 6 | `product` | Creative Products | Nhóm làm sản phẩm dài hạn (poster, video, bài hát, chatbot, app nhỏ) | Mô tả, liên kết, ảnh bìa, nhận xét của cố vấn | Sản phẩm thật, được góp ý, được ghi nhận |
+| 7 | `exhibition` | Digital Exhibition | Phòng triển lãm số, chọn lại tác phẩm từ loại 3, 4, 6 | Danh sách tác phẩm được chọn, lời giới thiệu | Sự kiện mở và đóng, là đầu ra của mọi hoạt động |
+| 8 | `gift_tree` | Cây Thông Điều Ước (Noel) | Treo quà, thả tim, báo cáo, bảng xếp hạng | Quà, tim, báo cáo, cấu hình cây | Tương tác xã hội, bảng xếp hạng |
+| 9 | `teacher_cards` | Tri ân thầy cô (20/11) | Chọn mẫu thiệp và thầy cô, viết lời chúc, CLB duyệt | Thiệp, mẫu, duyệt | Gửi lời cảm ơn có người nhận |
 
 **Phân loại theo chi phí**
+- Không cần AI ngoài (chi phí 0): quiz, detective, path (nội dung tĩnh), gift_tree, teacher_cards.
+- Cần công cụ ngoài và tải ảnh (chi phí 1): art, battle, product, exhibition. Thuộc Phase 3.
 
-| Mức | Hoạt động | Chi phí chính |
-|---|---|---|
-| 0: nội dung tĩnh, không lưu tệp của người dùng | Quiz, Detective, Learning Paths (bản đọc) | Gần như không có |
-| 1: có tải ảnh hoặc tệp lên | Art Challenge, Prompt Battle, Creative Products, Exhibition | Dung lượng lưu trữ, giới hạn kích thước và số lượt nộp, công sức duyệt |
-| 2: AI chạy trên website | Gợi ý prompt, chatbot hướng dẫn (chưa làm) | Token. Chỉ xem xét khi có ngân sách, có hạn mức theo ngày và theo người |
+## 6.1 Nền tảng hoạt động
 
-**Ngân sách hệ thống** (gói Free của Cloudflare, kiểm 2026-12-08): 100.000 request/ngày, 100.000 dòng ghi D1/ngày, D1 500 MB. Mức 0 làm bằng tệp tĩnh để không tốn request. Ảnh bài nộp bị chặn ở 120 KB mỗi ảnh vì base64 trong D1 chiếm nhiều chỗ.
+Website là một nền tảng: admin tạo hoạt động (instance) về sau, không cố định trong kế hoạch này. Mỗi hoạt động chọn một trong chín loại ở mục 6 và một lịch lặp:
 
-### 6.1 Chiến dịch theo tháng (hoạt động thứ 8)
+| Lịch | Kỳ chạy |
+|---|---|
+| `one_off` | một lần trong khoảng thời gian |
+| `daily` | mỗi ngày (giờ Việt Nam) |
+| `weekly` | mỗi tuần, từ thứ Hai |
+| `monthly` | mỗi tháng |
+| `yearly` | cùng ngày mỗi năm |
 
-Mỗi tháng một chiến dịch, theo lịch lễ và mùa học của năm 2027. Mỗi chiến dịch dùng một trong bảy hoạt động ở trên. Hệ thống chỉ có một chiến dịch active tại một thời điểm, nên chuyển tháng là chuyển chiến dịch (admin bấm Kích hoạt, không cần sửa mã).
+Quy tắc chung:
+- Admin tạo hoạt động, chọn loại, đặt tên, lịch và slug. Kỳ chạy được sinh tự động; admin điền nội dung cho từng kỳ.
+- Nhiều hoạt động có thể chạy cùng lúc. Trang chủ hiện kỳ đang diễn ra cụ thể nhất.
+- Hoạt động có tải ảnh (loại `art`, `battle`, `product`, `exhibition`) thuộc Phase 3.
 
-| Tháng | Chiến dịch | Slug | Lý do chọn | Hoạt động | Mức chi phí |
-|---|---|---|---|---|---|
-| 1 | Năm mới, mục tiêu mới | `new-year-goals` | Đầu năm, học sinh đặt mục tiêu | AI Learning Paths | 0 |
-| 2 | Xuân AI (Tết Nguyên Đán) | `lunar-new-year-ai` | Lễ lớn nhất, dễ thu hút | AI Art Challenge | 1 |
-| 3 | Phụ nữ và AI (8/3) | `women-in-ai` | Ngày Quốc tế Phụ nữ | Prompt Battle | 1 |
-| 4 | Quê hương hôm nay (30/4, 1/5) | `homeland-april` | Lễ lớn, chủ đề lịch sử | AI Art Challenge | 1 |
-| 5 | Thiệp gửi mẹ (Ngày của mẹ) | `mothers-day-cards` | Gần gũi, dễ tham gia | Prompt Battle | 1 |
-| 6 | Ngày hè sáng tạo (1/6, cuối năm học) | `summer-creative-days` | Kết thúc năm học | Digital Exhibition | 1 |
-| 7 | Ôn hè cùng AI | `summer-ai-quiz` | Nghỉ hè, nội dung nhẹ | AI Quiz | 0 |
-| 8 | Kỹ năng AI cho hè | `summer-ai-skills` | Nghỉ hè, học kỹ năng | AI Learning Paths | 0 |
-| 9 | Khai giảng dự án mới (2/9, 5/9) | `new-school-year-projects` | Đầu năm học, bắt đầu dự án nhóm | Creative Products | 1 |
-| 10 | Đèn lồng AI (Trung thu) | `mid-autumn-lanterns` | Lễ thiếu nhi, dễ làm poster | AI Art Challenge | 1 |
-| 11 | Tri ân thầy cô (20/11) | `20-11` | Đã có, đang chạy (`teacher_cards`) | Thiệp gửi thầy cô | 1 |
-| 12 | Cây thông ước nguyện (Noel) | `noel-2026` | Đã có, đang chạy (`gift_tree`) | Cây quà Noel | 1 |
-
-Ghi chú:
-- Tháng 11 và 12 là hai chiến dịch đã có. Tháng 1 đến 10 cần chiến dịch mới; loại hoạt động (Quiz, Art, Battle, Paths, Products, Exhibition) cần nâng cấp schema, vì `campaign.kind` hiện chỉ có `teacher_cards` và `gift_tree` (xem mục 15).
-- Ngày Tết và Trung thu 2027 theo âm lịch chưa được kiểm tra; cần xác nhận lại trước khi lên lịch.
-- Chiến dịch có tải ảnh lên (tháng 2, 3, 4, 5, 6, 9, 10) thuộc Phase 3. Tháng 1, 7, 8 có thể làm sớm dưới dạng nội dung tĩnh ở MVP.
+Lịch cụ thể của từng năm (hoạt động nào, khi nào) do CLB quyết định và nhập vào nền tảng, không ghi trong kế hoạch này. Hai hoạt động hiện có là 20-11 (`yearly`, loại thiệp thầy cô) và Noel 2026 (loại cây quà).
 
 ## 7. Trải nghiệm thành viên
 
-Đây là lý do thật để vào CLB. Tám hoạt động ở mục 6 (gồm chiến dịch theo tháng) là phần của website; phần này mô tả CLB mỗi tuần làm gì với thành viên. Tần suất và thời lượng bên dưới là đề xuất khởi điểm, CLB điều chỉnh theo năng lực người dẫn (mục 17).
+Đây là lý do thật để vào CLB. Chín loại hoạt động ở mục 6 là phần của website; phần này mô tả CLB mỗi tuần làm gì với thành viên. Tần suất và thời lượng bên dưới là đề xuất khởi điểm, CLB điều chỉnh theo năng lực người dẫn (mục 17).
 
 ### Workshop
 - Mỗi buổi 45 đến 60 phút, một chủ đề, mỗi người làm ra một thứ mang về. Đề xuất chủ đề: AI không cần code; viết prompt tốt; nhận biết ảnh và tin do AI tạo (chơi Detective trực tiếp); dùng AI an toàn trong học tập; làm poster hoặc video bằng AI.
@@ -188,7 +179,7 @@ Bảng dưới chỉ ghi những điều CLB có thể thực hiện. Cột "Tr�
 | Được nhìn thấy: triển lãm số, triển lãm ở trường | Trang triển lãm, bàn trưng bày có QR | Triển lãm số: Phase 3; ở trường: cần nhà trường cho phép |
 | Cơ hội dẫn dắt: biên tập nội dung, kèm người mới, làm cố vấn khóa sau | Danh sách vai trò công khai | Làm được ngay |
 | Chứng nhận tham gia hoặc dự án, có thầy cô ký | Mẫu chứng nhận | **Chưa xác nhận.** Cần CLB và nhà trường quyết định ai ký và có giá trị gì |
-| Ghi nhận trong hồ sơ hoạt động, xét thi đua hoặc học bổng | Công văn hoặc xác nhận của nhà trường | **Chưa xác nhận.** Không đưa lên website cho tới khi có văn bản |
+| Ghi nhận trong hồ sơ sinh hoạt, xét thi đua hoặc học bổng | Công văn hoặc xác nhận của nhà trường | **Chưa xác nhận.** Không đưa lên website cho tới khi có văn bản |
 
 Giáo viên thành viên (cố vấn): được ghi nhận công khai trên trang dự án; ghi nhận chuyên môn chỉ khi nhà trường công nhận (chưa xác nhận).
 
@@ -243,7 +234,7 @@ Giáo viên đăng ký ở trạng thái chưa xác minh (quyền như học sin
 
 ## 12. Nội dung là rủi ro lớn nhất
 
-Hoạt động hằng tuần cần nội dung hằng tuần. Hết nội dung là người dùng bỏ đi.
+Sinh hoạt hằng tuần cần nội dung hằng tuần. Hết nội dung là người dùng bỏ đi.
 
 - Soạn trước **ít nhất 4 tuần** (khoảng 4 quiz, 4 vụ án Detective, 2 đề Art, 1 lộ trình) trước khi quảng bá ra trường.
 - Lập **đội biên tập luân phiên** trong CLB, mỗi tuần một nhóm nhỏ chịu trách nhiệm một thử thách. Đây cũng là một vai trò cho học sinh không code.
@@ -257,31 +248,31 @@ Hoạt động hằng tuần cần nội dung hằng tuần. Hết nội dung l�
 **Giả thuyết cần kiểm chứng:** nếu học sinh thử được AI trong vài phút không cần đăng ký, và có một buổi thử ngoài đời, thì một phần đủ lớn sẽ xin vào CLB và ở lại. MVP phải trả lời giả thuyết này sớm, với ít code nhất.
 
 **MVP gồm (khoảng 4 đến 6 tuần sau khi có nội dung)**
-- Web: Phase 0 và Phase 1 trong mục 15. Trang chủ, trang CLB, "Tuần này", Quiz và Detective luyện tập, lộ trình bản đọc, quy tắc an toàn. Thuần tĩnh, không đổi API hay schema.
+- Web: Phase 0 và Phase 1 trong mục 15. Trang chủ, trang CLB, "Tuần này", Quiz và Detective luyện tập, lộ trình bản đọc, quy tắc an toàn. Có đổi D1 (bảng mới, không đổi bảng cũ), migration có kiểm thử; quiz chấm trên máy chủ, không gửi đáp án xuống trình duyệt.
 - Ngoài đời: poster có mã QR; một đến hai buổi thử mở cho mọi người; một workshop thật cho thành viên hiện tại; một nhóm thí điểm 3 đến 5 người làm một dự án nhỏ để có sản phẩm thật trưng bày.
 - **Đường nộp đơn tạm thời**: vì đơn trên web cần Phase 2 (schema mới), MVP dùng một kênh CLB đã có (biểu mẫu hoặc điền trực tiếp tại buổi thử). Cần CLB chọn. Nếu dùng dịch vụ ngoài, phải kiểm quy định dữ liệu học sinh của nhà trường và chỉ thu thông tin tối thiểu (tên, lớp, cách liên hệ).
-- Đo bằng số liệu có sẵn của Cloudflare (chưa kiểm xem có dùng được không), số người dự buổi thử, số đơn, và một câu hỏi "bạn biết CLB từ đâu".
+- Đo bằng bộ đếm tổng hợp của website (`visit_event`: lượt xem và sự kiện theo ngày, không định danh, không cookie), số người dự buổi thử, số đơn, và một câu hỏi "bạn biết CLB từ đâu".
 
 **MVP không gồm**: tài khoản mới, điểm và huy hiệu, nộp bài, thử thách xếp hạng, Art Challenge, Prompt Battle, Creative Products trên web, triển lãm số có nộp, AI chạy trên web. Tất cả đã nằm trong các phase sau (mục 15).
 
-**Cổng quyết định trước Phase 2** (đo sau ít nhất 2 tuần): chỉ bắt đầu đổi schema và tài khoản khi (a) có số liệu thủ công cho các bước 4 đến 7 của phễu (buổi thử, đơn, nguồn biết CLB, hội nhập) và số lượt xem nếu số liệu của Cloudflare dùng được; số liệu bước 2 và 3 từ chính website chỉ có sau Phase 2 nên **không** là điều kiện của cổng, (b) có người đến buổi thử và có đơn xin tham gia thật, (c) có đủ người dẫn workshop và duyệt đơn. Nếu không đạt, sửa trang chủ, nội dung và buổi thử trước, rồi đo lại.
+**Cổng quyết định trước Phase 2** (đo sau ít nhất 2 tuần): chỉ bắt đầu thêm tài khoản và điểm khi (a) có số liệu cho các bước của phễu (lượt xem và sự kiện quiz từ `visit_event` ở Phase 1, số người dự buổi thử, đơn, nguồn biết CLB, hội nhập), (b) có người đến buổi thử và có đơn xin tham gia thật, (c) có đủ người dẫn workshop và duyệt đơn. Nếu không đạt, sửa trang chủ, nội dung và buổi thử trước, rồi đo lại.
 
 ## 14. Thước đo chuyển đổi
 
-Chỉ dùng số liệu tổng hợp, không theo dõi cá nhân. Người chưa đăng nhập không có định danh, nên không đo được "quay lại" của họ; việc đó chỉ đo được từ Phase 2 (có tài khoản). Bộ đếm riêng của website cũng chỉ có từ Phase 2 và đếm cả lượt chơi luyện tập bằng một yêu cầu đếm tổng hợp không chứa kết quả; Phase 1 chưa có bộ đếm nào. Con số trong cột "Giả thuyết khởi điểm" **không phải cam kết**. Chúng là mức để so sánh ban đầu và phải được thay bằng số liệu gốc sau 2 tuần đo.
+Chỉ dùng số liệu tổng hợp, không theo dõi cá nhân. Người chưa đăng nhập không có định danh, nên không đo được "quay lại" của họ; việc đó chỉ đo được từ Phase 2 (có tài khoản). Bộ đếm `visit_event` có từ Phase 1: đếm lượt xem và sự kiện theo ngày, không có định danh, không cookie. Con số trong cột "Giả thuyết khởi điểm" **không phải cam kết**. Chúng là mức để so sánh ban đầu và phải được thay bằng số liệu gốc sau 2 tuần đo.
 
 | Bước | Chỉ số | Cách tính | Nguồn | Có từ | Giả thuyết khởi điểm |
 |---|---|---|---|---|---|
-| 1 Biết đến | Lượt xem trang chủ; số người vào từ mã QR | Đếm | Số liệu có sẵn của Cloudflare (chưa kiểm); bộ đếm website từ Phase 2 | P1 (một phần), P2 | Chỉ ghi nhận, chưa đặt mục tiêu |
-| 2 Thử | Tỷ lệ bắt đầu thử thách | Bắt đầu / lượt xem trang chủ | Bộ đếm `challenge_start` | P2 | ≥ 30% |
-| 2 Thử | Tỷ lệ hoàn thành thử thách | Hoàn thành / bắt đầu | `challenge_finish` | P2 | ≥ 60% |
-| 3 Quan tâm | Tỷ lệ bấm "Đến buổi thử" hoặc "Xin tham gia" | Bấm / lượt xem trang CLB | Bộ đếm `club_view`, `cta_click`, `apply` | P2 | ≥ 8% |
+| 1 Biết đến | Lượt xem trang chủ; số người vào từ mã QR | Đếm | Bộ đếm `visit_event` | P1 | Chỉ ghi nhận, chưa đặt mục tiêu |
+| 2 Thử | Tỷ lệ bắt đầu thử thách | Bắt đầu / lượt xem trang chủ | Bộ đếm `quiz_start` | P1 | ≥ 30% |
+| 2 Thử | Tỷ lệ hoàn thành thử thách | Hoàn thành / bắt đầu | `quiz_finish` | P1 | ≥ 60% |
+| 3 Quan tâm | Tỷ lệ bấm "Đến buổi thử" hoặc "Xin tham gia" | Bấm / lượt xem trang CLB | Bộ đếm `about_view`, `cta_click`; đơn tạm đếm thủ công | P1 | ≥ 8% |
 | 4 Đến thử | Số người dự buổi thử; nguồn biết CLB | Điểm danh, hỏi tại chỗ | Thủ công | P0 | Ghi nhận từ buổi đầu |
 | 5 Xin tham gia | Số đơn mỗi tháng; tỷ lệ đơn đến từ người đã dự buổi thử | Đếm | Kênh đơn tạm (MVP) hoặc admin (P2) | P0 | Ghi nhận; đặt mục tiêu sau baseline |
 | 5 Xin tham gia | Thời gian trả lời đơn (trung vị) | Ngày nộp tới ngày trả lời | Admin | P0 | ≤ 3 ngày |
 | 5 Xin tham gia | Tỷ lệ nhận | Nhận / đơn | Admin | P0 | Ghi nhận; không chạy theo con số cao |
 | 6 Hội nhập | Dự một buổi trong 14 ngày sau khi được nhận | Dự / được nhận | Điểm danh | P0 | ≥ 60% |
-| 7 Đóng góp | Thành viên hoạt động tuần 4 và tuần 12 | Hoạt động / được nhận. "Hoạt động" = dự buổi, hoàn thành mốc dự án, demo hoặc đóng góp nội dung trong 4 tuần gần nhất | Điểm danh, trang dự án | P0 (thủ công), P4 | Tuần 4 ≥ 50%; tuần 12 ≥ 35% |
+| 7 Đóng góp | Thành viên tham gia tích cực tuần 4 và tuần 12 | Sinh hoạt / được nhận. "Sinh hoạt" = dự buổi, hoàn thành mốc dự án, demo hoặc đóng góp nội dung trong 4 tuần gần nhất | Điểm danh, trang dự án | P0 (thủ công), P4 | Tuần 4 ≥ 50%; tuần 12 ≥ 35% |
 | 7 Đóng góp | Số dự án nhóm hoàn thành và demo mỗi học kỳ | Đếm | Thủ công, P4 trang dự án | P0 | Ít nhất 1 nhóm thí điểm |
 | Đa dạng | Tỷ lệ thành viên ngoài nhóm tin học | Ô tự khai tùy chọn trong đơn | Đơn | P0 | Ghi nhận |
 | Giáo viên | Số giáo viên dự một buổi, đặt đề bài, nhận vai trò cố vấn | Đếm | Thủ công, admin | P0 | Ít nhất 1 giáo viên cố vấn cho nhóm thí điểm |
@@ -291,18 +282,19 @@ Chỉ dùng số liệu tổng hợp, không theo dõi cá nhân. Người chưa
 
 ## 15. Lộ trình theo phase
 
-Cùng cách đánh số với `epic.md`.
+Chi tiết route, migration và trang từng phase: `docs/design/redesign/phases.md`. Phase 0 đến 6, theo thứ tự.
 
-| Phase | Nội dung | Ghi chú |
-|---|---|---|
-| 0. Chuẩn bị | Thu thập thông tin thật (mục 17), soạn nội dung 4 tuần, tạo D1 staging, xác nhận cấu hình deploy, sửa lỗi eslint; lên lịch buổi thử và workshop đầu tiên | **MVP.** Không đổi mã sản phẩm |
-| 1. Cửa chính | Trang chủ mới, trang CLB, "Tuần này", Quiz và Detective luyện tập, lộ trình bản đọc, quy tắc an toàn | **MVP.** Thuần tĩnh, không đổi schema hay API. Điểm, nếu có, chỉ lưu ở trình duyệt |
-| 2. Danh tính, thành viên, điểm | Loại người dùng, đơn xin tham gia và duyệt, thử thách xếp hạng chấm trên server, điểm và huy hiệu, admin nhập thử thách | Có bảng mới; cần review bảo mật |
-| 3. Sáng tạo và triển lãm | Art Challenge, thả tim, báo cáo, duyệt trước, triển lãm | Cần chốt đồng ý của nhà trường và phương án lưu ảnh (R2 hay D1) |
-| 4. Học và làm ra | Tiến độ lộ trình, Prompt Battle, Creative Products, cố vấn, góc giáo viên | |
-| 5. Tùy chọn | AI chạy trên web có hạn mức, trình soạn nội dung, chứng nhận PDF | Cần quyết định ngân sách riêng và plan riêng |
+| Phase | Nội dung | D1 | Ghi chú |
+|---|---|---|---|
+| 0. Chuẩn bị | Thông tin thật (mục 17); kênh nộp đơn tạm; người viết và duyệt nội dung 4 tuần; quy trình xác minh giáo viên; D1 staging, xác nhận schema gốc; lên lịch buổi thử và workshop đầu | không đổi | **MVP** |
+| 1. Cửa chính | Trang chủ, trang CLB, thầy cô, liên hệ, "Tuần này"; mô hình hoạt động (chuỗi và kỳ); quiz và detective luyện tập (chấm trên máy chủ); lộ trình bản đọc; bộ đếm `visit_event`; trình soạn quiz cho admin | có (hoạt động, quiz, bộ đếm) | **MVP** |
+| 2. Danh tính, thành viên, điểm | Xác minh học sinh bởi giáo viên; đơn xin tham gia trên web; điểm và huy hiệu chấm trên máy chủ; admin lịch hoạt động đầy đủ | có (đơn, điểm, huy hiệu) | cần review bảo mật |
+| 3. Sáng tạo và triển lãm | Bài nộp, thả tim, báo cáo, duyệt trước, triển lãm | có (ảnh lưu trong D1 trước; chuyển R2 nếu cần) | cần đồng ý của nhà trường |
+| 4. Học và làm ra | Tiến độ lộ trình trên máy chủ, Prompt Battle, sản phẩm, cố vấn, góc giáo viên | có | |
+| 5. Vận hành và an toàn | Bỏ bảng `campaign` cũ; thời hạn lưu dữ liệu; xem và xóa dữ liệu của một tài khoản; sửa giới hạn danh sách quà | có | trước khi giữ dữ liệu học sinh lâu dài |
+| 6. Tùy chọn | AI trên web có hạn mức; chứng nhận PDF; trình soạn nội dung | có | ngân sách và kế hoạch riêng |
 
-Phase 0 và Phase 1 cùng các hoạt động ngoài đời tạo thành MVP (mục 13). **Cổng quyết định ở mục 13 phải đạt trước khi bắt đầu Phase 2.** Phase 2 đến 5 giữ nguyên nội dung; điểm và huy hiệu ở Phase 2 giữ tối thiểu (mục 9).
+Phase 0 và Phase 1 là MVP (mục 13). Cổng trước Phase 2 ở mục 13. Phase 3 chỉ bắt đầu khi chính sách tải ảnh, quy định dữ liệu học sinh và đồng ý của nhà trường đã có văn bản. Phase 2 đến 6 giữ nguyên nội dung; điểm và huy hiệu ở Phase 2 giữ tối thiểu (mục 9).
 
 ## 16. Ràng buộc và điều chưa kiểm chứng
 

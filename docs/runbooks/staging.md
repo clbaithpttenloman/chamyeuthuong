@@ -90,7 +90,7 @@ curl https://cham-yeu-thuong-staging.<account-subdomain>.workers.dev/api/campaig
 
 ### Register the first admin
 
-Visit the staging site and register your first account via `/dang-ky`. This account auto-becomes admin.
+Visit the staging site and register your first account via `/register`. This account auto-becomes admin.
 
 ### Seed load-test users (staging only)
 
@@ -115,7 +115,7 @@ node scripts/staging-seed-users.ts --cleanup
 
 ### Real-phone smoke test
 
-On an iPhone and an older Android phone: open the staging site URL (`https://cham-yeu-thuong-staging.<account-subdomain>.workers.dev/`), sign in with `/dang-nhap`, create a gift, give hearts, check the leaderboard. Verify ≥ 50 fps on Android with 20+ gifts and snow particles.
+On an iPhone and an older Android phone: open the staging site URL (`https://cham-yeu-thuong-staging.<account-subdomain>.workers.dev/`), sign in with `/login`, create a gift, give hearts, check the leaderboard. Verify ≥ 50 fps on Android with 20+ gifts and snow particles.
 
 ### Load test: hearts (NFR-3)
 
@@ -210,7 +210,7 @@ curl -b cookies.txt -H "X-Requested-With: fetch" \
 
 - [ ] **Staging D1 created:** `npx wrangler d1 list` shows `cham-yeu-thuong-staging`
 - [ ] **Secrets set:** `printf '%s' "$(openssl rand -hex 32)"` three times for the three secrets
-- [ ] **First admin registered:** visit `/dang-ky`, register, visit `/admin` and confirm you are admin
+- [ ] **First admin registered:** visit `/register`, register, visit `/admin` and confirm you are admin
 - [ ] **Campaign active:** `curl -s $S/api/campaigns/active` shows the Noel campaign with `"open":true`
 - [ ] **Load test passed:** 50 req/s hearts with 0 × 5xx, tree reads with 0 × 429
 - [ ] **Real phones tested:** iPhone and Android, both ≥ 50 fps
@@ -257,7 +257,7 @@ npx wrangler d1 delete cham-yeu-thuong-staging --skip-confirmation
 
 **Cause:** No valid session (not signed in, session expired, or cookie not sent).
 
-**Fix:** Sign in again on `/dang-nhap` and use the fresh `__Host-cyt_s` cookie.
+**Fix:** Sign in again on `/login` and use the fresh `__Host-cyt_s` cookie.
 
 ### "Database doesn't exist" on `wrangler d1 execute`
 
