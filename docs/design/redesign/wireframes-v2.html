@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe v2 — tất cả trang (mock data)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: #222; background: #f3f3f0; }
+  .layout { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+  nav.toc { position: sticky; top: 0; height: 100vh; overflow: auto; background: #fff; border-right: 1px solid #ddd; padding: 16px; }
+  nav.toc h1 { font-size: 15px; margin: 0 0 4px; }
+  nav.toc small { color: #666; }
+  nav.toc h4 { margin: 14px 0 4px; font-size: 12px; text-transform: uppercase; color: #777; }
+  nav.toc a { display: block; color: #234; text-decoration: none; padding: 3px 0; font-size: 13px; }
+  nav.toc a:hover { text-decoration: underline; }
+  main { padding: 24px; max-width: 1100px; }
+  section.page { background: #fff; border: 1px solid #ccc; border-radius: 8px; margin-bottom: 32px; overflow: hidden; }
+  section.page > header { padding: 12px 16px; background: #eef1ea; border-bottom: 1px solid #ccc; }
+  section.page > header code { background: #fff; padding: 1px 6px; border-radius: 4px; border: 1px solid #ccc; }
+  section.page > header .meta { color: #555; font-size: 12px; margin-top: 4px; }
+  .status { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 10px; margin-left: 6px; vertical-align: middle; }
+  .st-built { background: #d7f0d7; } .st-planned { background: #fde9c7; } .st-moves { background: #d6e6fb; }
+  .frame { padding: 16px; }
+  .browser { border: 2px solid #444; border-radius: 6px; overflow: hidden; max-width: 920px; background: #fafafa; }
+  .bar { background: #444; color: #fff; padding: 4px 10px; font-size: 12px; }
+  .site-head { display: flex; gap: 14px; align-items: center; padding: 8px 14px; background: #fff; border-bottom: 1px solid #ddd; font-size: 13px; }
+  .site-head b { margin-right: auto; }
+  .site-head .acct { border: 1px dashed #999; padding: 2px 8px; border-radius: 4px; }
+  .body { padding: 14px; }
+  .box { border: 1px dashed #999; background: #fff; padding: 10px; margin: 8px 0; border-radius: 4px; }
+  .box h3 { margin: 0 0 6px; font-size: 14px; }
+  .muted { color: #777; font-size: 12px; }
+  .btn { display: inline-block; border: 1px solid #333; padding: 4px 10px; border-radius: 4px; background: #fff; margin: 2px 4px 2px 0; font-size: 13px; }
+  .btn.primary { background: #2d5a3d; color: #fff; border-color: #2d5a3d; }
+  .btn.warn { border-color: #b05; color: #b05; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .tile { border: 1px solid #bbb; border-radius: 4px; padding: 8px; background: #fff; font-size: 13px; }
+  .img { height: 70px; background: repeating-linear-gradient(45deg,#eee,#eee 6px,#ddd 6px,#ddd 12px); border-radius: 3px; margin-bottom: 6px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; background: #fff; }
+  th, td { border: 1px solid #ccc; padding: 4px 6px; text-align: left; vertical-align: top; }
+  th { background: #f4f4f4; }
+  .field { display: block; margin: 6px 0; font-size: 13px; }
+  .field span { display: block; color: #555; font-size: 12px; }
+  .field input, .field select, .field textarea { width: 100%; padding: 4px 6px; border: 1px solid #aaa; border-radius: 3px; font: inherit; }
+  .note { background: #fff8d6; border-left: 3px solid #d9b400; padding: 6px 10px; font-size: 12px; margin-top: 8px; }
+  .admin { display: grid; grid-template-columns: 200px 1fr; }
+  .admin aside { background: #2b2f36; color: #ddd; padding: 10px; font-size: 13px; }
+  .admin aside h5 { color: #9aa; margin: 10px 0 4px; font-size: 11px; text-transform: uppercase; }
+  .admin aside div { padding: 3px 6px; border-radius: 3px; }
+  .admin aside div.on { background: #46505e; color: #fff; }
+  .admin .main { padding: 12px; }
+  .pill { display: inline-block; padding: 0 6px; border-radius: 9px; font-size: 11px; background: #e3e3e3; }
+  .pill.ok { background: #d7f0d7; } .pill.draft { background: #fde9c7; } .pill.off { background: #eee; color: #777; }
+  .quiz-q { border: 1px solid #bbb; border-radius: 4px; padding: 8px; margin: 6px 0; background: #fff; }
+  .opt { padding: 3px 6px; margin: 3px 0; border: 1px solid #ddd; border-radius: 3px; }
+  .opt.correct { background: #e4f5e4; border-color: #6a6; }
+  .steps li { margin: 4px 0; }
+  .prog { height: 8px; background: #e5e5e5; border-radius: 4px; overflow: hidden; }
+  .prog i { display: block; height: 100%; background: #2d5a3d; }
+  .tree { background: linear-gradient(#0d2b3f,#1d4f5e); color: #eef; border-radius: 6px; padding: 16px; min-height: 180px; text-align: center; }
+  .tree .gift { display: inline-block; width: 36px; height: 36px; border-radius: 4px; margin: 6px; background: #e05; }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="toc">
+  <h1>Wireframe v2</h1>
+  <small>Mock data · 2026-12-21 · đánh giá trước khi code</small>
+  <h4>Công khai</h4>
+  <a href="#p1">P1 /</a>
+  <a href="#p2">P2 /about</a>
+  <a href="#p3">P3 /contact</a>
+  <a href="#p4">P4 /teachers</a>
+  <a href="#p5">P5 /join</a>
+  <a href="#p6">P6 /this-week</a>
+  <a href="#p7">P7 /activities</a>
+  <a href="#p8">P8 /activities/:kind</a>
+  <h4>Hoạt động (theo loại)</h4>
+  <a href="#p9a">P9 quiz</a>
+  <a href="#p9b">P9 path</a>
+  <a href="#p9c">P9 art</a>
+  <a href="#p9d">P9 gift_tree (Noel)</a>
+  <a href="#p9e">P9 teacher_cards (20-11)</a>
+  <a href="#p10">P10 /at/:period</a>
+  <a href="#p11">P11 /play</a>
+  <a href="#p12">P12 /path</a>
+  <a href="#p13">P13 /gallery</a>
+  <a href="#p14">P14 /entry/:id</a>
+  <a href="#p15">P15 /exhibition</a>
+  <a href="#p16">P16 /send</a>
+  <a href="#p17">P17 /g/:publicId</a>
+  <h4>Tài khoản & khác</h4>
+  <a href="#p18">P18 /t/:token</a>
+  <a href="#p19">P19 /register</a>
+  <a href="#p20">P20 /login</a>
+  <a href="#p21">P21 404</a>
+  <h4>Admin</h4>
+  <a href="#a0">A0 /admin (điều hướng)</a>
+  <a href="#a1">A1 /admin/activities</a>
+  <a href="#a2">A2 /admin/activities/new (series)</a>
+  <a href="#a3">A3 /admin/activities/:slug</a>
+  <a href="#a4">A4 resource quiz</a>
+  <a href="#a5">A5 moderators</a>
+  <a href="#a6">A6 /admin/gifts</a>
+  <a href="#a7">A7 /admin/gifts/:slug (moderator)</a>
+  <a href="#a8">A8 /admin/cards</a>
+  <a href="#a9">A9 /admin/cards/templates</a>
+  <a href="#a10">A10 /admin/teachers</a>
+  <a href="#a11">A11 /admin/content/wishes</a>
+  <a href="#a12">A12 /admin/content/images</a>
+  <a href="#a13">A13 /admin/content/about</a>
+  <a href="#a14">A14 /admin/content/site</a>
+  <a href="#a15">A15 /admin/themes</a>
+  <a href="#a16">A16 /admin/system/admins</a>
+  <a href="#a17">A17 /admin/system/audit</a>
+  <h4>Ghi chú</h4>
+  <a href="#notes">Câu hỏi để duyệt</a>
+</nav>
+
+<main>
+
+<!-- ============ PUBLIC ============ -->
+
+<section class="page" id="p1">
+  <header><code>/</code> Trang chủ <span class="status st-built">Built</span>
+    <div class="meta">Mock: hoạt động "Xuân AI" đang mở (quiz, one_off). Cần ẩn card khi không có hoạt động nào.</div></header>
+  <div class="frame"><div class="browser">
+    <div class="bar">cham-yeu-thuong.example/</div>
+    <div class="site-head"><b>CLB AI</b><span>Về CLB</span><span>Tuần này</span><span>Thầy cô</span><span>Liên hệ</span><span class="acct">Đăng nhập</span></div>
+    <div class="body">
+      <h2 style="margin:4px 0">Học AI bằng cách làm, mỗi tuần một chút</h2>
+      <p class="muted">Lời hứa của CLB (mock): học sinh tự làm sản phẩm AI nhỏ, có người kèm, không cần biết code.</p>
+      <div class="box"><h3>Đang diễn ra · Xuân AI 2027</h3>
+        <p class="muted">Câu đố mỗi ngày · 06/02–12/02 · kỳ hiện tại: 2027-02-06</p>
+        <span class="btn primary">Chơi ngay</span><span class="btn">Xem hoạt động</span></div>
+      <div class="grid">
+        <div class="tile"><b>Thử ngay</b><br>Quiz, không tài khoản</div>
+        <div class="tile"><b>Sản phẩm</b><br>Việc đã làm</div>
+        <div class="tile"><b>Sinh hoạt</b><br>Buổi thử 45 phút</div>
+      </div>
+      <p class="muted">Thầy cô: <a>Xem cách thầy cô tham gia →</a> (link tới /teachers, không tới /send)</p>
+      <div class="note">Trang chủ không có liên kết tới luồng gửi thiệp.</div>
+    </div>
+  </div></div>
+</section>
+
+<section class="page" id="p2">
+  <header><code>/about</code> (alias <code>/ve-clb-ai</code>) Giới thiệu <span class="status st-built">Built</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/about</div>
+    <div class="site-head"><b>CLB AI</b><span>Về CLB</span><span>Tuần này</span><span>Thầy cô</span><span>Liên hệ</span></div>
+    <div class="body">
+      <h3>Câu chuyện CLB</h3><p class="muted">(mock) Đoạn 3 câu, nội dung từ admin "Giới thiệu CLB".</p>
+      <h3>Bạn tham gia như thế nào</h3><ol class="steps"><li>Dự buổi thử</li><li>Chọn vai trò</li><li>Vào nhóm</li></ol>
+      <h3>Lịch sinh hoạt</h3><p class="muted">Chưa xác nhận — hiển thị "Đang cập nhật".</p>
+      <h3 id="safety">An toàn</h3><p class="muted">Quy tắc dữ liệu học sinh (mock).</p>
+      <h3>Câu hỏi thường gặp</h3><p class="muted">Accordion; câu trả lời chưa xác nhận bị ẩn.</p>
+      <span class="btn primary">Đến buổi thử</span> <span class="btn">Liên hệ</span>
+    </div></div></div>
+</section>
+
+<section class="page" id="p3">
+  <header><code>/contact</code> Liên hệ <span class="status st-built">Built</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/contact</div>
+    <div class="site-head"><b>CLB AI</b><span>Về CLB</span><span>Tuần này</span><span>Thầy cô</span><span>Liên hệ</span></div>
+    <div class="body"><div class="box"><h3>Kênh liên hệ</h3><p class="muted">Chưa có kênh liên hệ.</p></div>
+    <p class="muted">Nội dung đọc từ <code>resource:contact</code> (D1), fallback JSON đóng gói.</p></div></div></div>
+</section>
+
+<section class="page" id="p4">
+  <header><code>/teachers</code> Dành cho thầy cô <span class="status st-built">Built</span>
+    <div class="meta">Không có liên kết vào luồng gửi thiệp.</div></header>
+  <div class="frame"><div class="browser"><div class="bar">/teachers</div>
+    <div class="site-head"><b>CLB AI</b><span>Về CLB</span><span>Tuần này</span><span>Thầy cô</span><span>Liên hệ</span></div>
+    <div class="body">
+      <h3>Lợi ích cho thầy cô</h3><p class="muted">(mock) 3 gạch đầu dòng.</p>
+      <h3>Cách tham gia</h3><div class="grid"><div class="tile">Dự buổi</div><div class="tile">Gửi đề bài</div><div class="tile">Làm cố vấn</div></div>
+      <h3>An toàn AI</h3><p class="muted">(mock)</p>
+      <span class="btn primary">Liên hệ CLB</span>
+    </div></div></div>
+</section>
+
+<section class="page" id="p5">
+  <header><code>/join</code> Tham gia <span class="status st-planned">Planned · MVP-FR-12</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/join</div>
+    <div class="body">
+      <h3>3 bước</h3><ol class="steps"><li>Dự buổi thử 45–60 phút</li><li>Điền đơn ngắn (2 câu hỏi)</li><li>CLB trả lời trong 3 ngày</li></ol>
+      <p class="muted">Buổi thử kế tiếp: <i>chưa xác nhận — ẩn khi trống</i></p>
+      <div class="box"><h3>Đơn (tạm)</h3>
+        <label class="field"><span>Họ tên</span><input value="(mock) Nguyễn Văn A"></label>
+        <label class="field"><span>Vì sao bạn quan tâm?</span><textarea rows="2">(mock)</textarea></label>
+        <span class="btn primary">Gửi đơn</span></div>
+      <div class="note">Kênh nhận đơn tạm thời (spec §7 mục 2) chưa chốt: nếu chưa có, ẩn form và hiện "Liên hệ CLB".</div>
+    </div></div></div>
+</section>
+
+<section class="page" id="p6">
+  <header><code>/this-week</code> Tuần này <span class="status st-built">Built</span>
+    <div class="meta">Liệt kê hoạt động đang mở, kind quiz / detective / art / battle. Mock: 1 đang mở, 1 đã đóng.</div></header>
+  <div class="frame"><div class="browser"><div class="bar">/this-week</div>
+    <div class="body">
+      <h3>Đang mở</h3>
+      <div class="box"><b>Câu đố AI — Tuần 51</b> <span class="pill">quiz</span> <span class="pill">weekly</span>
+        <div class="muted">~5 phút · mở đến Chủ nhật 23:59 (giờ VN)</div><span class="btn primary">Làm bài</span></div>
+      <h3>Đã đóng</h3>
+      <div class="box"><b>Thám tử ảnh — Tuần 50</b> <span class="pill">detective</span> <span class="pill off">đã đóng</span>
+        <div class="muted"><a>Xem lời giải</a></div></div>
+      <p class="muted">Trống: "Chưa có hoạt động nào đang mở."</p>
+    </div></div></div>
+</section>
+
+<section class="page" id="p7">
+  <header><code>/activities</code> Chỉ mục 9 loại <span class="status st-planned">Planned</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/activities</div>
+    <div class="body"><div class="grid">
+      <div class="tile"><b>Câu đố</b> <span class="pill">quiz</span><br><span class="muted">1 đang mở</span></div>
+      <div class="tile"><b>Thám tử</b> <span class="pill">detective</span><br><span class="muted">0 đang mở</span></div>
+      <div class="tile"><b>Vẽ AI</b> <span class="pill">art</span><br><span class="muted">Phase 3</span></div>
+      <div class="tile"><b>Đấu prompt</b> <span class="pill">battle</span><br><span class="muted">Phase 3</span></div>
+      <div class="tile"><b>Lộ trình</b> <span class="pill">path</span><br><span class="muted">1 đang mở</span></div>
+      <div class="tile"><b>Sản phẩm</b> <span class="pill">product</span><br><span class="muted">Phase 3</span></div>
+      <div class="tile"><b>Triển lãm</b> <span class="pill">exhibition</span><br><span class="muted">Phase 3</span></div>
+      <div class="tile"><b>Cây thông</b> <span class="pill">gift_tree</span><br><span class="muted">1 đang mở</span></div>
+      <div class="tile"><b>Thiệp thầy cô</b> <span class="pill">teacher_cards</span><br><span class="muted">Hàng năm</span></div>
+    </div></div></div></div>
+</section>
+
+<section class="page" id="p8">
+  <header><code>/activities/:kind</code> Hoạt động theo loại <span class="status st-planned">Planned</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/activities/quiz</div>
+    <div class="body">
+      <h3>Câu đố AI</h3>
+      <h4>Đang mở</h4><div class="box"><b>Câu đố AI — Tuần 51</b> · weekly · <span class="btn primary">Làm bài</span></div>
+      <h4>Sắp mở</h4><div class="box"><b>Xuân AI — Câu đố mỗi ngày</b> · daily · 06/02 → 12/02/2027</div>
+      <h4>Đã qua (lưu trữ)</h4><div class="box"><a>Câu đố AI — Tuần 50</a> · <a>Tuần 49</a></div>
+    </div></div></div>
+</section>
+
+<!-- ============ HOẠT ĐỘNG (P9 home by kind) ============ -->
+
+<section class="page" id="p9a">
+  <header><code>/lunar-new-year-ai</code> Trang hoạt động · kind <code>quiz</code> <span class="status st-planned">Planned</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/lunar-new-year-ai</div>
+    <div class="body">
+      <h2 style="margin:0">Xuân AI 2027</h2><p class="muted">Tagline (mock): Mỗi ngày một câu đố về AI trong tết.</p>
+      <p class="muted">Kỳ hiện tại: 2027-02-06 · Mở 19:00–21:00 mỗi ngày</p>
+      <span class="btn primary">Bắt đầu</span>
+      <div class="note">Kỳ chưa có nội dung: "Chưa có câu đố cho kỳ này." Kỳ tiếp theo hiện bên dưới.</div>
+    </div></div></div>
+</section>
+
+<section class="page" id="p9b">
+  <header><code>/new-year-goals</code> Trang hoạt động · kind <code>path</code> <span class="status st-planned">Planned</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/new-year-goals</div>
+    <div class="body"><h2 style="margin:0">Năm mới, mục tiêu mới</h2>
+      <ol class="steps"><li>Bước 1 · 10 phút · <a>Đọc tài liệu</a> (đích hiện: tên miền)</li><li>Bước 2 · 15 phút · nộp bằng chứng</li></ol>
+      <span class="btn primary">Tiếp tục bước 1</span></div></div></div>
+</section>
+
+<section class="page" id="p9c">
+  <header><code>/homeland-april</code> Trang hoạt động · kind <code>art</code> <span class="status st-planned">Planned · Phase 3</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/homeland-april</div>
+    <div class="body"><h2 style="margin:0">Quê hương hôm nay</h2>
+      <div class="box"><b>Chủ đề kỳ này:</b> (mock) Phố nhỏ của em</div>
+      <p class="muted">Quy tắc: nộp ảnh tự tạo bằng công cụ ngoài, ghi tên công cụ và prompt.</p>
+      <span class="btn primary">Xem bài nộp</span> <span class="btn">Nộp bài (đóng khi chưa bật upload)</span></div></div></div>
+</section>
+
+<section class="page" id="p9d">
+  <header><code>/noel-2026</code> Trang hoạt động · kind <code>gift_tree</code> <span class="status st-built">Built (NoelPage)</span>
+    <div class="meta">Giữ nguyên trải nghiệm cây thông; chỉ khung hero đổi sang khung chung.</div></header>
+  <div class="frame"><div class="browser"><div class="bar">/noel-2026</div>
+    <div class="site-head"><b>Cây Thông Điều Ước</b><span>Treo quà</span><span>Bảng xếp hạng</span><span>Tất cả quà</span><span class="acct">Tài khoản</span></div>
+    <div class="body"><div class="tree"><div>Cây thông (mock)</div>
+      <span class="gift"></span><span class="gift" style="background:#fc0"></span><span class="gift" style="background:#0c8"></span></div>
+      <p class="muted">Điều khiển ← → xoay cây · Click quà để mở</p></div></div></div>
+</section>
+
+<section class="page" id="p9e">
+  <header><code>/20-11</code> Trang hoạt động · kind <code>teacher_cards</code> <span class="status st-built">Built</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/20-11</div>
+    <div class="body">
+      <h2 style="margin:0">Tri ân thầy cô 20/11</h2>
+      <p class="muted">(mock) Viết một lời cảm ơn gửi tới thầy cô. CLB duyệt trước khi hiện.</p>
+      <span class="btn primary">Gửi thiệp</span>
+      <div class="note">Chỉ hoạt động này có nút "Gửi thiệp". Không xuất hiện trên menu, /about hay /teachers.</div>
+    </div></div></div>
+</section>
+
+<section class="page" id="p10">
+  <header><code>/lunar-new-year-ai/at/2027-02-06</code> Kỳ cụ thể (lưu trữ) <span class="status st-planned">Planned</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/lunar-new-year-ai/at/2027-02-06</div>
+    <div class="body"><div class="box">Kỳ 06/02/2027 · <span class="pill ok">đã qua</span> · bộ câu hỏi 5 câu (mock)</div>
+    <span class="btn">Xem đáp án</span> <span class="btn">Về kỳ hiện tại</span>
+    <p class="muted">Nếu kỳ là "send" (thiệp): không có trang lưu trữ, trả về 404.</p></div></div></div>
+</section>
+
+<section class="page" id="p11">
+  <header><code>/lunar-new-year-ai/play</code> Làm quiz <span class="status st-planned">Planned</span>
+    <div class="meta">Đáp án chỉ nằm trên server. Mock: câu 2/5.</div></header>
+  <div class="frame"><div class="browser"><div class="bar">/lunar-new-year-ai/play</div>
+    <div class="body">
+      <div class="prog"><i style="width:40%"></i></div>
+      <div class="quiz-q"><b>Câu 2/5.</b> Đâu là ví dụ của AI tạo sinh? (mock)
+        <div class="opt">A. Bộ lọc ảnh cũ</div><div class="opt">B. Chatbot viết thơ</div><div class="opt">C. Máy tính bỏ túi</div></div>
+      <span class="btn primary">Trả lời</span>
+      <div class="note">Sau mỗi câu: đúng/sai và giải thích ngắn (mock). Cuối bài: điểm, chia sẻ, "Xem CLB làm gì" → /about.</div>
+    </div></div></div>
+</section>
+
+<section class="page" id="p12">
+  <header><code>/new-year-goals/path</code> Lộ trình <span class="status st-planned">Planned</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/new-year-goals/path</div>
+    <div class="body"><div class="prog"><i style="width:33%"></i></div><p class="muted">1/3 bước · 25 phút còn lại (mock)</p>
+      <ol class="steps"><li>✔ Bước 1 · đã nộp</li><li><b>Bước 2 · 15 phút</b> · nộp bằng chứng <span class="btn">Nộp</span></li><li>Bước 3 · khóa</li></ol></div></div></div>
+</section>
+
+<section class="page" id="p13">
+  <header><code>/homeland-april/gallery</code> Bài nộp <span class="status st-planned">Planned · Phase 3</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/homeland-april/gallery</div>
+    <div class="body"><div class="grid">
+      <div class="tile"><div class="img"></div>(mock) Phố nhỏ · ♥ 12</div>
+      <div class="tile"><div class="img"></div>(mock) Chợ quê · ♥ 8</div>
+      <div class="tile"><div class="img"></div>(mock) Bến đò · ♥ 5</div>
+    </div><p class="muted">Ảnh đã nén; lọc: mới nhất / nhiều tim. Không hiện tên đầy đủ nếu người nộp là trẻ em (chỉ tên gọi).</p></div></div></div>
+</section>
+
+<section class="page" id="p14">
+  <header><code>/homeland-april/entry/:entryId</code> Một bài nộp <span class="status st-planned">Planned · Phase 3</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/homeland-april/entry/e-102</div>
+    <div class="body"><div class="img" style="height:160px"></div>
+      <p><b>Phố nhỏ</b> · (mock) tên gọi "Bé Lan" · công cụ: (mock) "công cụ ảnh A"</p>
+      <p class="muted">Prompt: (mock) ...</p>
+      <span class="btn">♥ Thả tim</span> <span class="btn warn">Báo cáo</span> <span class="btn">Ghi nhận xét của cố vấn</span></div></div></div>
+</section>
+
+<section class="page" id="p15">
+  <header><code>/summer-creative-days/exhibition</code> Triển lãm <span class="status st-planned">Planned · Phase 3</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/summer-creative-days/exhibition</div>
+    <div class="body"><p class="muted">Lời giới thiệu (mock). Chọn từ bài nộp đã duyệt của loại art, battle, product.</p>
+      <div class="grid"><div class="tile"><div class="img"></div>Tác phẩm 1</div><div class="tile"><div class="img"></div>Tác phẩm 2</div></div></div></div></div>
+</section>
+
+<section class="page" id="p16">
+  <header><code>/20-11/send</code> Gửi thiệp (sub-page của 20-11) <span class="status st-built">Built, moved</span>
+    <div class="meta">Không có liên kết từ menu. <code>/send-card</code> và <code>/gui-thiep</code> chuyển hướng tới đây, giữ <code>?t=</code> và <code>?thay=</code>.</div></header>
+  <div class="frame"><div class="browser"><div class="bar">/20-11/send?thay=12</div>
+    <div class="body">
+      <p class="muted">Bước 1/3 · Chọn thầy cô</p>
+      <div class="row"><div class="tile" style="border-color:#2d5a3d">Cô Hương (Toán)</div><div class="tile">Thầy Minh (Văn)</div><div class="tile">Cô Lan (Anh)</div></div>
+      <p class="muted">Bước 2/3 · Chọn mẫu và lời chúc (mock)</p>
+      <div class="row"><div class="tile"><div class="img"></div>Mẫu A</div><div class="tile"><div class="img"></div>Mẫu B</div></div>
+      <label class="field"><span>Lời chúc</span><textarea rows="2">(mock) Cảm ơn cô đã kiên nhẫn...</textarea></label>
+      <span class="btn primary">Gửi (chờ CLB duyệt)</span>
+    </div></div></div>
+</section>
+
+<section class="page" id="p17">
+  <header><code>/noel-2026/g/:publicId</code> Link chia sẻ một quà <span class="status st-built">Built</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/noel-2026/g/k7Qp2</div>
+    <div class="body"><div class="tree" style="min-height:90px"><span class="gift"></span></div>
+      <div class="box"><b>Quà của (mock) Minh</b><p class="muted">Lời nhắn (mock) · ♥ 4</p><span class="btn">♥</span> <span class="btn warn">Báo cáo</span></div></div></div></div>
+</section>
+
+<section class="page" id="p18">
+  <header><code>/t/:token</code> Trang QR giáo viên <span class="status st-built">Built</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/t/ab12…</div>
+    <div class="body"><h3>Thiệp gửi cô Hương</h3><p class="muted">Danh sách thiệp đã duyệt (mock 3). Không hiện nội dung cho người không có token.</p>
+    <div class="box">"Cảm ơn cô..." · học sinh lớp 8A</div></div></div></div>
+</section>
+
+<section class="page" id="p19">
+  <header><code>/register</code> (alias <code>/dang-ky</code>) <span class="status st-built">Built</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/register</div>
+    <div class="body" style="max-width:360px">
+      <label class="field"><span>Email</span><input value="ban@example.com"></label>
+      <label class="field"><span>Mật khẩu</span><input type="password" value="••••••••"></label>
+      <span class="btn primary">Tạo tài khoản</span> <span class="btn">Đã có tài khoản? Đăng nhập</span></div></div></div>
+</section>
+
+<section class="page" id="p20">
+  <header><code>/login</code> (alias <code>/dang-nhap</code>) <span class="status st-built">Built</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/login</div>
+    <div class="body" style="max-width:360px">
+      <label class="field"><span>Email</span><input value="ban@example.com"></label>
+      <label class="field"><span>Mật khẩu</span><input type="password"></label>
+      <span class="btn primary">Đăng nhập</span>
+      <p class="muted">Lỗi (mock): "Sai email hoặc mật khẩu." · Đổi mật khẩu bắt buộc lần đầu.</p></div></div></div>
+</section>
+
+<section class="page" id="p21">
+  <header><code>*</code> Không tìm thấy <span class="status st-built">Built</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/abc-khong-co</div>
+    <div class="body"><h3>Không tìm thấy trang.</h3><p class="muted">Hoạt động không tồn tại, chưa công khai, hoặc đã gỡ.</p><span class="btn">Về trang chủ</span></div></div></div>
+</section>
+
+<!-- ============ ADMIN ============ -->
+
+<section class="page" id="a0">
+  <header><code>/admin</code> Điều hướng theo vai trò <span class="status st-planned">Planned</span></header>
+  <div class="frame"><div class="muted">Quản trị viên → <code>/admin/activities</code> · Moderator → <code>/admin/gifts</code>. Chưa đăng nhập → form đăng nhập.</div></div>
+</section>
+
+<section class="page" id="a1">
+  <header><code>/admin/activities</code> Danh sách hoạt động <span class="status st-moves">Built as tab, moves</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/admin/activities</div>
+    <div class="admin">
+      <aside>
+        <h5>Hoạt động</h5><div class="on">Danh sách hoạt động</div><div>Tạo mới</div>
+        <h5>Nội dung</h5><div>Giới thiệu CLB</div><div>Nội dung trang</div><div>Thư viện lời chúc</div><div>Thư viện ảnh</div>
+        <h5>Thiệp</h5><div>Duyệt thiệp</div><div>Mẫu thiệp</div><div>Thầy cô</div>
+        <h5>Chủ đề</h5><div>Cây thông</div>
+        <h5>Hệ thống</h5><div>Quản trị viên</div><div>Nhật ký</div>
+      </aside>
+      <div class="main">
+        <div class="row"><select><option>Tất cả loại</option></select><select><option>Tất cả trạng thái</option></select><span class="btn primary">+ Tạo chuỗi (hiếm)</span></div>
+        <table style="margin-top:8px">
+          <tr><th>Tên</th><th>Slug</th><th>Loại</th><th>Lịch</th><th>Kỳ hiện tại</th><th>Trạng thái</th><th></th></tr>
+          <tr><td>Xuân AI 2027</td><td>lunar-new-year-ai</td><td>quiz</td><td>daily</td><td>2027-02-06</td><td><span class="pill ok">Đang chạy</span></td><td>Mở</td></tr>
+          <tr><td>Quê hương hôm nay</td><td>homeland-april</td><td>art</td><td>monthly</td><td>—</td><td><span class="pill draft">Nháp</span></td><td>Mở</td></tr>
+          <tr><td>Năm mới, mục tiêu mới</td><td>new-year-goals</td><td>path</td><td>monthly</td><td>2027-01</td><td><span class="pill ok">Đang chạy</span></td><td>Mở</td></tr>
+          <tr><td>Noel 2026</td><td>noel-2026</td><td>gift_tree</td><td>yearly</td><td>2026</td><td><span class="pill ok">Đang chạy</span></td><td>Mở</td></tr>
+          <tr><td>Tri ân thầy cô 20/11</td><td>20-11</td><td>teacher_cards</td><td>yearly</td><td>2026</td><td><span class="pill off">Đã đóng</span></td><td>Mở</td></tr>
+        </table>
+        <p class="muted">Nhiều hoạt động có thể chạy cùng lúc (không còn ràng buộc một active).</p>
+      </div>
+    </div></div></div>
+</section>
+
+<section class="page" id="a2">
+  <header><code>/admin/activities/new</code> Tạo chuỗi hoạt động (hiếm) <span class="status st-planned">Planned</span><div class="meta">Chỉ khi đổi loại, đối tượng, quy tắc hoặc moderator. Chạy lại cùng hoạt động: thêm kỳ ở A3.</div></header>
+  <div class="frame"><div class="browser"><div class="bar">/admin/activities/new</div>
+    <div class="body" style="max-width:520px">
+      <label class="field"><span>1. Loại</span><select><option>quiz — Câu đố</option><option>detective</option><option>art</option><option>battle</option><option>path</option><option>product</option><option>exhibition</option><option>gift_tree</option><option>teacher_cards</option></select></label>
+      <label class="field"><span>2. Tên</span><input value="Xuân AI 2027"></label>
+      <label class="field"><span>3. Slug (tự sinh, sửa được trước khi công khai)</span><input value="xuan-ai-2027"><span>Đã kiểm tra: không trùng, không nằm trong danh sách dành riêng.</span></label>
+      <label class="field"><span>4. Lịch</span><select><option>one_off</option><option selected>daily</option><option>weekly</option><option>monthly</option><option>yearly</option></select></label>
+      <label class="field"><span>5. Bắt đầu lần đầu (kỳ đầu tiên)</span><input value="2027-02-06"></label>
+      <span class="btn primary">Tạo chuỗi</span> <span class="btn">Hủy</span>
+      <div class="note">Giờ mở, số kỳ và nội dung từng kỳ nhập ở A3. Slug không đổi sau khi tạo.</div>
+    </div></div></div>
+</section>
+
+<section class="page" id="a3">
+  <header><code>/admin/activities/:slug</code> Chi tiết hoạt động <span class="status st-planned">Planned</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/admin/activities/lunar-new-year-ai</div>
+    <div class="body">
+      <div class="row"><span class="btn">Chi tiết</span><span class="btn primary">Kỳ &amp; nội dung</span><span class="btn">Moderator</span><span class="btn">Trạng thái</span></div>
+      <table style="margin-top:8px">
+        <tr><th>Kỳ</th><th>Giờ</th><th>Nội dung</th><th>Trạng thái</th><th></th></tr>
+        <tr><td>2027-02-06</td><td>19–21</td><td>5 câu</td><td><span class="pill ok">Đã duyệt</span></td><td><span class="btn">Sửa</span></td></tr>
+        <tr><td>2027-02-07</td><td>19–21</td><td>Chưa có nội dung</td><td><span class="pill draft">Nháp</span></td><td><span class="btn primary">Thêm nội dung</span></td></tr>
+        <tr><td>2027-02-08 … 12</td><td>19–21</td><td>Chưa có nội dung</td><td><span class="pill off">Chưa có</span></td><td></td></tr>
+      </table>
+      <div class="box"><b>Kỳ sắp tới</b> (tự sinh từ lịch) · 2027-02-08 … 2027-02-12 · <span class="btn">Thêm nội dung cho cả tuần</span></div>
+      <p class="muted">Slug cố định. Chạy lại (ví dụ Tết năm sau, 20/11 năm sau) = thêm kỳ mới ở đây, không tạo chuỗi mới. Link kỳ cũ: <code>/lunar-new-year-ai/at/2027-02-06</code>.</p>
+    </div></div></div>
+</section>
+
+<section class="page" id="a4">
+  <header><code>/admin/activities/:slug/resources/quiz</code> Bộ câu hỏi (form, không JSON) <span class="status st-planned">Planned</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/admin/activities/lunar-new-year-ai/kỳ/2027-02-06</div>
+    <div class="body">
+      <div class="quiz-q"><b>Câu 1</b>
+        <label class="field"><span>Nội dung</span><input value="(mock) Ảnh này do người hay AI tạo?"></label>
+        <div class="opt">A. Người</div><div class="opt correct">B. AI <span class="muted">(đúng)</span></div>
+        <label class="field"><span>Giải thích (hiện sau khi trả lời)</span><textarea rows="2">(mock)</textarea></label></div>
+      <span class="btn">+ Thêm câu</span> <span class="btn primary">Lưu nháp</span> <span class="btn">Duyệt và công khai kỳ</span>
+      <div class="note">Đáp án không được trả về cho trình duyệt trước khi trả lời. Không có ô JSON.</div>
+    </div></div></div>
+</section>
+
+<section class="page" id="a5">
+  <header><code>/admin/activities/:slug/moderators</code> Moderator của hoạt động <span class="status st-moves">Built as part of tab</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/admin/activities/lunar-new-year-ai/moderators</div>
+    <div class="body">
+      <table><tr><th>Email</th><th>Vai trò</th><th>Phạm vi</th><th></th></tr>
+      <tr><td>lan@clb.example</td><td>Moderator</td><td>Chỉ hoạt động này</td><td><span class="btn warn">Gỡ</span></td></tr></table>
+      <label class="field"><span>Thêm moderator (email)</span><input value="minh@clb.example"></label>
+      <span class="btn primary">Gán</span>
+      <div class="note">Moderator chỉ thấy quà và nội dung của hoạt động được gán. Không cấp quyền loại hoạt động.</div>
+    </div></div></div>
+</section>
+
+<section class="page" id="a6">
+  <header><code>/admin/gifts</code> Kiểm duyệt quà (admin và moderator) <span class="status st-moves">Built, moves</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/admin/gifts</div>
+    <div class="body">
+      <table><tr><th>Hoạt động</th><th>Số quà chờ</th><th>Báo cáo</th><th></th></tr>
+      <tr><td>Noel 2026</td><td>3</td><td>1</td><td><span class="btn">Mở</span></td></tr>
+      <tr><td>Xuân AI 2027</td><td>0</td><td>0</td><td><span class="btn">Mở</span></td></tr></table>
+      <p class="muted">Moderator chỉ thấy hàng của hoạt động được gán. Lưu ý: danh sách hiện giới hạn 200 bản ghi trước khi lọc theo quyền (cần sửa).</p>
+    </div></div></div>
+</section>
+
+<section class="page" id="a7">
+  <header><code>/admin/gifts/:slug</code> Quà của một hoạt động <span class="status st-planned">Route planned</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/admin/gifts/noel-2026</div>
+    <div class="body">
+      <table><tr><th>Quà</th><th>Người tạo</th><th>Trạng thái</th><th>Báo cáo</th><th></th></tr>
+      <tr><td>Sổ tay (mock)</td><td>Bé Lan</td><td><span class="pill draft">Chờ duyệt</span></td><td>0</td><td><span class="btn">Duyệt</span> <span class="btn warn">Xóa (vĩnh viễn)</span></td></tr>
+      <tr><td>Cây bút (mock)</td><td>Bé Nam</td><td><span class="pill ok">Đã duyệt</span></td><td>1</td><td><span class="btn">Ẩn</span></td></tr></table>
+      <p class="muted">Xóa là vĩnh viễn: cần xác nhận hai bước.</p>
+    </div></div></div>
+</section>
+
+<section class="page" id="a8">
+  <header><code>/admin/cards</code> Duyệt thiệp (kind teacher_cards) <span class="status st-moves">Built as tab, moves</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/admin/cards</div>
+    <div class="body"><div class="box"><b>Gửi tới cô Hương</b> · hoạt động 20-11 · chờ duyệt<p class="muted">"Cảm ơn cô..." (mock)</p><span class="btn primary">Duyệt</span> <span class="btn warn">Từ chối</span></div></div></div></div>
+</section>
+
+<section class="page" id="a9">
+  <header><code>/admin/cards/templates</code> Mẫu thiệp <span class="status st-moves">Built, moves</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/admin/cards/templates</div>
+    <div class="body"><div class="grid"><div class="tile"><div class="img"></div>Mẫu A · bật</div><div class="tile"><div class="img"></div>Mẫu B · tắt</div></div><span class="btn">+ Thêm mẫu</span></div></div></div>
+</section>
+
+<section class="page" id="a10">
+  <header><code>/admin/teachers</code> Thầy cô <span class="status st-moves">Built, moves</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/admin/teachers</div>
+    <div class="body"><table><tr><th>Tên</th><th>Môn</th><th>Nhận thiệp mới</th><th>Mã QR</th></tr>
+    <tr><td>Cô Hương</td><td>Toán</td><td>Bật</td><td><span class="btn">Tạo QR</span></td></tr></table></div></div></div>
+</section>
+
+<section class="page" id="a11">
+  <header><code>/admin/content/wishes</code> Thư viện lời chúc <span class="status st-moves">Built, moves</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/admin/content/wishes</div>
+    <div class="body"><div class="box">"Cảm ơn cô đã kiên nhẫn" <span class="pill ok">bật</span> <span class="btn">Sửa</span></div></div></div></div>
+</section>
+
+<section class="page" id="a12">
+  <header><code>/admin/content/images</code> Thư viện ảnh <span class="status st-moves">Built, moves</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/admin/content/images</div>
+    <div class="body"><div class="grid"><div class="tile"><div class="img"></div>ảnh-1.jpg · nguồn: (mock) có giấy phép</div></div></div></div></div>
+</section>
+
+<section class="page" id="a13">
+  <header><code>/admin/content/about</code> Giới thiệu CLB <span class="status st-moves">Built, moves</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/admin/content/about</div>
+    <div class="body"><label class="field"><span>Đoạn giới thiệu</span><textarea rows="3">(mock)</textarea></label><span class="btn primary">Lưu</span></div></div></div>
+</section>
+
+<section class="page" id="a14">
+  <header><code>/admin/content/site</code> Nội dung trang (club, teachers, contact) <span class="status st-moves">JSON now, form planned</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/admin/content/site</div>
+    <div class="body">
+      <div class="row"><span class="btn primary">Liên hệ</span><span class="btn">Thầy cô</span><span class="btn">CLB</span></div>
+      <h4>Kênh liên hệ</h4>
+      <table><tr><th>Loại</th><th>Nhãn</th><th>Giá trị</th><th></th></tr><tr><td>Email</td><td>(mock) Hỗ trợ</td><td>(mock) clb@example.com</td><td><span class="btn warn">Xóa</span></td></tr></table>
+      <span class="btn">+ Thêm kênh</span>
+      <div class="note">Thay thế ô JSON bằng biểu mẫu từng khóa. Chưa xác nhận: giá trị để trống thì trang công khai ẩn mục đó.</div>
+    </div></div></div>
+</section>
+
+<section class="page" id="a15">
+  <header><code>/admin/themes</code> Chủ đề cây thông <span class="status st-moves">Built, moves</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/admin/themes</div>
+    <div class="body"><div class="grid"><div class="tile"><div class="img"></div>Chủ đề A (đang dùng)</div><div class="tile"><div class="img"></div>Chủ đề B</div></div></div></div></div>
+</section>
+
+<section class="page" id="a16">
+  <header><code>/admin/system/admins</code> Quản trị viên <span class="status st-moves">Built, moves</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/admin/system/admins</div>
+    <div class="body"><table><tr><th>Email</th><th>Vai trò</th><th></th></tr><tr><td>admin@clb.example</td><td>Admin</td><td></td></tr><tr><td>lan@clb.example</td><td>Moderator</td><td><span class="btn warn">Gỡ</span></td></tr></table></div></div></div>
+</section>
+
+<section class="page" id="a17">
+  <header><code>/admin/system/audit</code> Nhật ký <span class="status st-planned">Planned (API có sẵn)</span></header>
+  <div class="frame"><div class="browser"><div class="bar">/admin/system/audit</div>
+    <div class="body"><table><tr><th>Thời gian</th><th>Người</th><th>Việc</th><th>Đối tượng</th></tr><tr><td>2026-12-21 09:10</td><td>admin</td><td>Tạo hoạt động</td><td>xuan-ai-2027</td></tr></table></div></div></div>
+</section>
+
+<section class="page" id="notes">
+  <header><code>Câu hỏi để duyệt</code></header>
+  <div class="frame"><ol>
+    <li>Nhóm admin 4 mục có đúng không (Hoạt động, Nội dung, Chủ đề, Hệ thống)?</li>
+    <li>Trang chủ hiện bao nhiêu hoạt động đang mở khi có nhiều (một card hay danh sách)?</li>
+    <li>Form quiz (A4) theo kỳ, hay theo hoạt động?</li>
+    <li>/join: có hiện form khi chưa có kênh nhận đơn không (đề xuất: không, chỉ "Liên hệ CLB")?</li>
+    <li>Thông tin mock (tên, email, sản phẩm) chỉ để xem bố cục; không dùng làm nội dung thật.</li>
+  </ol></div>
+</section>
+
+</main>
+</div>
+</body>
+</html>

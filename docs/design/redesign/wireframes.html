@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe redesign · CLB AI</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 24px; color: #222; background: #f4f4f4; }
+  h1 { font-size: 1.4rem; }
+  h2 { font-size: 1.05rem; margin: 32px 0 8px; border-bottom: 1px solid #ccc; padding-bottom: 4px; }
+  .screen { background: #fff; border: 1px solid #bbb; border-radius: 8px; padding: 12px; margin-bottom: 12px; max-width: 760px; }
+  .screen .label { font-size: .75rem; color: #666; margin-bottom: 6px; }
+  .bar { background: #e6e6e6; padding: 6px 10px; display: flex; gap: 14px; font-size: .85rem; border-radius: 4px; }
+  .box { border: 1px dashed #999; padding: 8px; margin: 8px 0; font-size: .85rem; }
+  .hero { background: #eef3ff; padding: 16px; border-radius: 4px; }
+  .btn { display: inline-block; border: 1px solid #333; padding: 4px 10px; border-radius: 4px; font-size: .85rem; margin-right: 6px; }
+  .btn.primary { background: #333; color: #fff; }
+  .row { display: flex; gap: 8px; }
+  .row > .box { flex: 1; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tab { border: 1px solid #888; border-radius: 16px; padding: 3px 10px; font-size: .8rem; }
+  .tab.on { background: #333; color: #fff; }
+  .note { font-size: .75rem; color: #a31621; margin-top: 6px; }
+  .cols { display: grid; grid-template-columns: 180px 1fr; gap: 10px; }
+  ul { margin: 4px 0; padding-left: 18px; font-size: .85rem; }
+</style>
+</head>
+<body>
+<h1>Wireframe redesign · CLB AI</h1>
+<p>Bố cục ô vuông, không có màu thương hiệu. Danh sách trang: <code>pages.md</code>. Ghi chú đỏ là điều cần chốt hoặc chưa có dữ liệu.</p>
+
+<h2>Khung chung (mọi trang công khai)</h2>
+<div class="screen">
+  <div class="label">Header (sticky) · P-all</div>
+  <div class="bar"><strong>CLB AI</strong><span>Về CLB</span><span>Tuần này</span><span>Thầy cô</span><span>Liên hệ</span><span style="margin-left:auto">Đăng nhập</span></div>
+  <div class="box">Nội dung trang</div>
+  <div class="box">Footer: liên hệ · quy tắc an toàn · riêng tư</div>
+  <div class="note">Mobile: menu ☰ thay cho các mục trên. Đăng nhập chuyển thành "Xin chào, <tên> · Đăng xuất".</div>
+</div>
+
+<h2>P1 · Trang chủ `/`</h2>
+<div class="screen">
+  <div class="label">Desktop</div>
+  <div class="hero"><strong>Lời hứa của CLB (1 câu)</strong><p>Giới thiệu ngắn</p><span class="btn primary">Thử ngay</span><span class="btn">Dành cho thầy cô</span></div>
+  <div class="box">Thẻ chiến dịch đang diễn ra (ẩn khi không có) · nút "Vào chiến dịch"</div>
+  <div class="row"><div class="box">Trụ cột 1</div><div class="box">Trụ cột 2</div><div class="box">Trụ cột 3</div></div>
+  <div class="box">Vai trò trong CLB · dòng cho thầy cô (liên kết `/teachers`)</div>
+  <div class="box">Nhắc an toàn</div>
+</div>
+
+<h2>P4 · Về CLB `/about`</h2>
+<div class="screen">
+  <div class="label">Desktop</div>
+  <div class="box"><strong>Tiêu đề CLB</strong> · giới thiệu · số liệu (3 ô)</div>
+  <div class="box">Quá trình: các bước theo thời gian (dọc)</div>
+  <div class="box">Thành viên: lưới ảnh + tên + vai trò</div>
+  <div class="box">Ai được tham gia · lịch sinh hoạt · FAQ (accordion)</div>
+  <div class="box" id="safety">Quy tắc an toàn AI</div>
+  <div class="row"><span class="btn primary">Đến buổi thử</span><span class="btn">Liên hệ</span></div>
+  <div class="note">Mục lịch và FAQ ẩn khi chưa có nội dung. Chưa có dữ liệu lịch sinh hoạt.</div>
+</div>
+
+<h2>P5 · Tuần này `/this-week`</h2>
+<div class="screen">
+  <div class="tabs"><span class="tab on">Đang mở</span><span class="tab">Đã đóng</span></div>
+  <div class="box">Thẻ thử thách: tên · loại (Quiz / Detective) · số phút · hạn · nút Chơi</div>
+  <div class="box">Trạng thái trống: "Chưa có thử thách nào. Quay lại sau." (dữ liệu hiện trống)</div>
+</div>
+
+<h2>P6 · Thầy cô `/teachers`</h2>
+<div class="screen">
+  <div class="hero"><strong>Dùng AI an toàn trong lớp học</strong><p>Thầy cô không cần chuyên môn tin học.</p><span class="btn primary">Xem quy tắc an toàn</span></div>
+  <div class="row"><div class="box">Lợi ích 1</div><div class="box">Lợi ích 2</div><div class="box">Lợi ích 3</div></div>
+  <div class="box">Cách tham gia: Dự buổi · Đặt đề bài · Làm cố vấn (3 thẻ)</div>
+  <div class="box">Ví dụ dùng trong lớp (danh sách)</div>
+  <div class="box">Liên hệ (ẩn khi chưa có kênh)</div>
+  <div class="note">Trang này không liên kết tới luồng gửi thiệp 20/11.</div>
+</div>
+
+<h2>P7 · Liên hệ `/contact`</h2>
+<div class="screen">
+  <div class="box"><strong>Liên hệ</strong> · đoạn giới thiệu</div>
+  <div class="box">Kênh: email · form · Zalo (mỗi kênh một thẻ có nút)</div>
+  <div class="note">Hiện chưa có kênh; hiển thị "Chưa có kênh liên hệ".</div>
+</div>
+
+<h2>P10 · Chiến dịch (`/:slug`)</h2>
+<div class="screen">
+  <div class="label">Chiến dịch dạng thiệp (20-11) · dạng quà cây thông (noel-2026): xem G1–G3</div>
+  <div class="hero"><strong>Tên chiến dịch</strong><p>Tagline · thời gian diễn ra</p><span class="btn primary">Gửi thiệp</span></div>
+  <div class="box">Thư viện mẫu thiệp (lưới)</div>
+  <div class="box">Nút "Xem thiệp đã gửi" (ẩn khi chiến dịch đóng)</div>
+</div>
+
+<h2>G1–G3 · Cây Thông Điều Ước (Noel)</h2>
+<div class="screen">
+  <div class="label">Toàn màn hình · G1 cảnh cây · G2 thanh trên · G3 thanh dưới</div>
+  <div class="bar"><strong>Cây Thông Điều Ước</strong><span style="margin-left:auto">Đăng nhập · ❤ 5</span></div>
+  <div class="box" style="height:220px;display:flex;align-items:center;justify-content:center">Cây thông (G1), đọc trên bàn phím ← →</div>
+  <div class="row"><span class="btn primary">🎁 Treo quà</span><span class="btn">🏆 Bảng xếp hạng</span><span class="btn">🎄 Tất cả quà</span></div>
+  <div class="note">Khi đóng: ẩn thanh dưới, hiện banner "Hoạt động đã kết thúc".</div>
+</div>
+<div class="screen">
+  <div class="label">G5 Treo quà (hộp thoại) · G6 Chi tiết quà · G9 Quà của tôi (hộp thoại)</div>
+  <div class="box">Lời chúc (300 ký tự) · biệt danh · lớp · Gửi</div>
+  <div class="box">Quà: nội dung · số tim · xếp hạng · nút ❤ · Báo cáo</div>
+  <div class="box">Quà của tôi · Tài khoản · Xoá tài khoản</div>
+</div>
+
+<h2>Admin · A0 khung và nhóm tab</h2>
+<div class="screen">
+  <div class="label">Desktop · nhóm trái, nội dung phải. Mobile: tab chọn nhóm rồi tab con.</div>
+  <div class="cols">
+    <div class="box">
+      <strong>Nội dung</strong>
+      <ul><li>Nội dung trang (A11)</li><li>Giới thiệu CLB (A7)</li><li>Thầy cô (A4)</li><li>Mẫu thiệp (A3)</li><li>Lời chúc (A5)</li><li>Thư viện ảnh (A6)</li></ul>
+      <strong>Hoạt động</strong>
+      <ul><li>Hoạt động (A9)</li><li>Kiểm duyệt quà (A2)</li><li>Duyệt thiệp (A1)</li></ul>
+      <strong>Chủ đề</strong>
+      <ul><li>Chủ đề cây thông (A10)</li></ul>
+      <strong>Hệ thống</strong>
+      <ul><li>Quản trị viên (A8)</li></ul>
+    </div>
+    <div class="box">Tiêu đề mục · mô tả ngắn · nội dung (form hoặc bảng) · trạng thái lưu</div>
+  </div>
+  <div class="note">Moderator chỉ thấy nhóm Hoạt động → Kiểm duyệt quà.</div>
+</div>
+
+<h2>A11 · Nội dung trang (trình soạn)</h2>
+<div class="screen">
+  <div class="label">Thay JSON thô bằng form theo từng loại: club · teachers · contact · challenges</div>
+  <div class="box">Chọn loại: [Trang chủ ▾] · Xem trước (mở trang công khai)</div>
+  <div class="box">Form: từng trường (tiêu đề, đoạn văn, danh sách có nút thêm / xoá)</div>
+  <div class="box">Lỗi kiểm tra hiện ngay cạnh trường, không chỉ ở đầu trang</div>
+  <div class="row"><span class="btn primary">Lưu nội dung</span><span class="btn">Khôi phục mặc định</span></div>
+</div>
+
+<h2>Mục cần chốt</h2>
+<div class="screen">
+  <ul>
+    <li>Thương hiệu: "CLB AI" (mặc định đã chọn, đổi nếu cần).</li>
+    <li>Thẻ chiến dịch và trang chiến dịch có dùng chung khung không (chưa chốt).</li>
+    <li>Số liệu trên trang Về CLB: cần CLB xác nhận.</li>
+  </ul>
+</div>
+</body>
+</html>
