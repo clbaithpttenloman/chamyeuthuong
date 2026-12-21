@@ -30,7 +30,7 @@ describe('ROUTES — /thay-co removed', () => {
     expect(paths).toContain('/')
   })
 
-  it('has /send-card and /about routes, old paths kept as aliases', () => {
+  it('has /about; old /send-card and /gui-thiep stay as redirects into campaign 20-11', () => {
     const paths = ROUTES.map((r: { path: string }) => r.path)
     expect(paths).toContain('/send-card')
     expect(paths).toContain('/about')
@@ -38,9 +38,9 @@ describe('ROUTES — /thay-co removed', () => {
     expect(paths).toContain('/ve-clb-ai')
   })
 
-  it('has /gui-thiep route (send flow)', () => {
+  it('send flow is a sub-page of the campaign, not a top-level public route', () => {
     const paths = ROUTES.map((r: { path: string }) => r.path)
-    expect(paths).toContain('/gui-thiep')
+    expect(paths).toContain('/:slug/send')
   })
 
   it('has /ve-clb-ai route (about page)', () => {

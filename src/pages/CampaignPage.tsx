@@ -14,7 +14,8 @@
  * FR-4, FR-6; plan.md § Frontend.
  */
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
+import SendPage from './SendPage.tsx'
 import { getCampaign, ApiError } from '../api'
 import ErrorBoundary from '../components/ErrorBoundary.tsx'
 import type { CampaignData } from '../api'
@@ -24,6 +25,8 @@ const NoelPage = lazy(() => import('../game/NoelPage.tsx'))
 
 export default function CampaignPage() {
   const { slug, publicId } = useParams<{ slug: string; publicId?: string }>()
+  const { pathname } = useLocation()
+  const isSend = pathname.endsWith('/send')
   const [campaign, setCampaign] = useState<CampaignData | null>(null)
   const [notFound, setNotFound] = useState(false)
   const [networkError, setNetworkError] = useState(false)
@@ -98,6 +101,11 @@ export default function CampaignPage() {
     )
   }
 
+  // teacher_cards: the send flow is a sub-page of the campaign (/<slug>/send), not a public page
+  if (campaign.kind === 'teacher_cards' && isSend) {
+    return <SendPage />
+  }
+
   // teacher_cards campaigns: existing Phase 1 view (unchanged)
   const kindLabel = campaign.kind === 'gift_tree' ? 'Cây Thông Điều Ước' : 'Ngày Nhà giáo Việt Nam'
 
@@ -106,6 +114,11 @@ export default function CampaignPage() {
       <p className="kicker">{kindLabel}</p>
       <h1>{campaign.name}</h1>
       {campaign.tagline && <p className="lead">{campaign.tagline}</p>}
+      {campaign.open && (
+        <p className="home-actions">
+          <Link to={`/${slug}/send`} className="btn-primary-link">Gửi thiệp</Link>
+        </p>
+      )}
       {!campaign.open && (
         <p className="note">
           {campaign.status === 'closed'

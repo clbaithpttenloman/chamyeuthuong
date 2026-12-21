@@ -17,7 +17,7 @@ export default function ProfileWidget() {
   if (!user) {
     return (
       <span className="profile-widget">
-        Xin chào, khách · <Link to="/dang-nhap">Đăng nhập</Link>
+        Xin chào, khách · <Link to="/login">Đăng nhập</Link>
       </span>
     )
   }

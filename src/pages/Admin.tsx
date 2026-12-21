@@ -2,7 +2,7 @@
  * Admin — /admin
  *
  * Signed in with a username and password (ADR-9). The account must hold the admin role and must not
- * have to change its password. Anyone else is sent to /dang-nhap. There is no typed-email login.
+ * have to change its password. Anyone else is sent to /login. There is no typed-email login.
  *
  * Admin sections:
  *   Duyệt thiệp | Mẫu thiệp | Thầy cô | Thư viện lời chúc | Thư viện ảnh
@@ -45,7 +45,7 @@ function SignInPage({ message }: { message: string | null }) {
       <h1>Quản lý</h1>
       {message && <p className="admin-signin-error" role="alert">{message}</p>}
       <p>
-        <Link to="/dang-nhap?next=/admin">Đăng nhập bằng tên đăng nhập và mật khẩu</Link>
+        <Link to="/login?next=/admin">Đăng nhập bằng tên đăng nhập và mật khẩu</Link>
       </p>
     </section>
   )

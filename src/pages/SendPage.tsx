@@ -1,5 +1,5 @@
 /**
- * SendPage — `/gui-thiep`
+ * SendPage — `/20-11/send` (sub-page of campaign 20-11; old `/send-card` and `/gui-thiep` redirect here)
  *
  * 4-step card-sending flow:
  *   Step 1 — Chọn mẫu thiệp  (from /api/templates)
@@ -556,7 +556,7 @@ export default function SendPage() {
           <div className="thanks-actions">
             {/* Dispatch RESET before navigation so the reducer is at step 1 when the same
                 route re-renders (same-route Link does not remount the component). */}
-            <Link to="/send-card" className="btn-primary-link" onClick={() => dispatch({ type: 'RESET' })}>
+            <Link to="/20-11/send" className="btn-primary-link" onClick={() => dispatch({ type: 'RESET' })}>
               Gửi thêm thiệp
             </Link>
             <Link to="/" className="btn-link-ghost">

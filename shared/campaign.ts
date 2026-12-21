@@ -31,6 +31,8 @@ export const RESERVED_SLUGS: Set<string> = new Set([
   'assets',
   'theme',
   'g',
+  'register',
+  'login',
   'dang-ky',
   'dang-nhap',
 ])

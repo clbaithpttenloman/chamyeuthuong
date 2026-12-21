@@ -1,5 +1,5 @@
 /**
- * Login — /dang-nhap. Username and password sign-in (ADR-9). When the account must change its
+ * Login — /login. Username and password sign-in (ADR-9). When the account must change its
  * password (after an admin reset), the same page shows the change form before going on.
  */
 import { useState, type FormEvent } from 'react'
@@ -21,7 +21,7 @@ export default function Login() {
   const [busy, setBusy] = useState(false)
 
   const target = () => nextPath(params.get('next'), window.location.origin)
-  const registerLink = `/dang-ky${params.get('next') ? `?next=${encodeURIComponent(params.get('next')!)}` : ''}`
+  const registerLink = `/register${params.get('next') ? `?next=${encodeURIComponent(params.get('next')!)}` : ''}`
 
   async function onLogin(e: FormEvent) {
     e.preventDefault()

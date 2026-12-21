@@ -152,8 +152,8 @@ function SignInDialog({
         </div>
         <p>Tạo tài khoản bằng tên đăng nhập và mật khẩu, rồi quay lại đây để thả tim.</p>
         <p className="noel-signin-links">
-          <Link to={`/dang-nhap?next=${encodeURIComponent(currentPath())}`}>Đăng nhập</Link>{' · '}
-          <Link to={`/dang-ky?next=${encodeURIComponent(currentPath())}`}>Đăng ký</Link>
+          <Link to={`/login?next=${encodeURIComponent(currentPath())}`}>Đăng nhập</Link>{' · '}
+          <Link to={`/register?next=${encodeURIComponent(currentPath())}`}>Đăng ký</Link>
         </p>
       </div>
     </div>

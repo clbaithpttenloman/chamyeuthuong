@@ -1,5 +1,5 @@
 /**
- * Register — /dang-ky. Username and password account (ADR-9). The server checks every rule;
+ * Register — /register. Username and password account (ADR-9). The server checks every rule;
  * the page checks only that the two password fields match before sending.
  */
 import { useState, type FormEvent } from 'react'
@@ -74,7 +74,7 @@ export default function Register() {
           <button type="submit" disabled={busy}>Tạo tài khoản</button>
         </div>
       </form>
-      <p>Đã có tài khoản? <Link to={`/dang-nhap${params.get('next') ? `?next=${encodeURIComponent(params.get('next')!)}` : ''}`}>Đăng nhập</Link></p>
+      <p>Đã có tài khoản? <Link to={`/login${params.get('next') ? `?next=${encodeURIComponent(params.get('next')!)}` : ''}`}>Đăng nhập</Link></p>
     </section>
   )
 }
