@@ -9,6 +9,7 @@ import {
   validateCard,
   validateName,
 } from './createGiftValidation.ts'
+import { ORNAMENT_COUNT } from '../../shared/themeSlots.ts'
 
 // ── validateBox ───────────────────────────────────────────────────────────────
 
@@ -29,14 +30,14 @@ describe('validateBox', () => {
 // ── validateOrnament ──────────────────────────────────────────────────────────
 
 describe('validateOrnament', () => {
-  it('returns null for all valid styles 1–6', () => {
-    for (let i = 1; i <= 6; i++) {
+  it('returns null for all valid styles 1–ORNAMENT_COUNT', () => {
+    for (let i = 1; i <= ORNAMENT_COUNT; i++) {
       expect(validateOrnament(i)).toBeNull()
     }
   })
   it('returns error for null', () => expect(validateOrnament(null)).not.toBeNull())
   it('returns error for 0', () => expect(validateOrnament(0)).not.toBeNull())
-  it('returns error for 7', () => expect(validateOrnament(7)).not.toBeNull())
+  it('returns error for ORNAMENT_COUNT + 1', () => expect(validateOrnament(ORNAMENT_COUNT + 1)).not.toBeNull())
 })
 
 // ── validateCard ──────────────────────────────────────────────────────────────

@@ -32,6 +32,9 @@ export type ThemeSlotSpec = {
   fps?: { min: number; max: number }
 }
 
+/** Ornament styles: ornament_1 … ornament_N. Shared by the slot list, the worker, the DB CHECK and the UI. */
+export const ORNAMENT_COUNT = 12
+
 /** Decoded animation cap: frames × width × height × 4 bytes. Stops a small file from forcing a huge decode. */
 export const MAX_DECODED_BYTES = 64 * 1024 * 1024
 /** Sprite sheets: each cell is 512 px, the sheet is at most 2048×2048, 2–4 cells per side, 6–16 cells in total. */
@@ -72,7 +75,7 @@ export const THEME_SLOTS: ReadonlyArray<ThemeSlotSpec> = [
     slot: 'star', purpose: 'Ngôi sao trên ngọn', formats: LOOP_FORMATS, width: 256, height: 256, transparent: true, maxBytes: 300 * KB,
     animation: 'loop', frames: { min: 1, max: 24 },
   },
-  ornament(1), ornament(2), ornament(3), ornament(4), ornament(5), ornament(6),
+  ...Array.from({ length: ORNAMENT_COUNT }, (_, i) => ornament(i + 1)),
   boxClosed(1), boxClosed(2), boxClosed(3), boxClosed(4), boxClosed(5), boxClosed(6),
   boxOpen(1), boxOpen(2), boxOpen(3), boxOpen(4), boxOpen(5), boxOpen(6),
   {

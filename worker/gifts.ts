@@ -29,6 +29,7 @@
  */
 
 import { ensureSchema } from './schema.ts'
+import { ORNAMENT_COUNT } from '../shared/themeSlots.ts'
 import { readSession } from './session.ts'
 import { newToken } from './token.ts'
 import { error, json, readJson } from './http.ts'
@@ -155,7 +156,7 @@ async function handleCreateGift(slug: string, request: Request, env: GiftsEnv): 
   if (typeof boxStyle !== 'number' || !Number.isInteger(boxStyle) || boxStyle < 1 || boxStyle > 6) {
     return json({ error: 'bad_request' }, 400)
   }
-  if (typeof ornamentStyle !== 'number' || !Number.isInteger(ornamentStyle) || ornamentStyle < 1 || ornamentStyle > 6) {
+  if (typeof ornamentStyle !== 'number' || !Number.isInteger(ornamentStyle) || ornamentStyle < 1 || ornamentStyle > ORNAMENT_COUNT) {
     return json({ error: 'bad_request' }, 400)
   }
   if (typeof layout !== 'string' || !isLayout(layout)) {

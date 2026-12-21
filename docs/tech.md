@@ -515,7 +515,7 @@ file public/theme/gift_tree/default/sky_portrait.webp
 | layer_ground | 1920×500 | PNG/WebP | yes | 400 KB | Snow/floor overlay |
 | tree | 1200×1600 | PNG/WebP | yes | 800 KB | Tree (no ornaments) |
 | star | 256×256 | PNG/WebP/GIF | yes | 300 KB | Star on tip |
-| ornament_1…6 | 256×256 | PNG/WebP | yes | 150 KB | 6 styles |
+| ornament_1…12 | 256×256 | PNG/WebP | yes | 150 KB | 12 styles |
 | box_1…6_closed | 512×512 | PNG/WebP | yes | 200 KB | 6 closed box styles |
 | box_1…6_open | sprite grid (cells 512×512, ≤2048×2048) | PNG/WebP | yes | 1 MB | Box opening animation |
 

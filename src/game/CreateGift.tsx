@@ -49,6 +49,7 @@ import {
   validateName,
 } from './createGiftValidation.ts'
 import { LAYOUTS } from '../../shared/layouts.ts'
+import { ORNAMENT_COUNT } from '../../shared/themeSlots.ts'
 import { FONTS, INKS, DEFAULT_FONT, DEFAULT_INK } from '../../shared/fonts.ts'
 import InkPicker from './InkPicker.tsx'
 import site from '../content/site.json'
@@ -447,7 +448,7 @@ export default function CreateGift({
             {step === 'ornament' && (
               <StylePicker
                 label="Chọn kiểu trang trí"
-                count={6}
+                count={ORNAMENT_COUNT}
                 selected={draft.ornamentStyle}
                 urlFor={(i) =>
                   theme[`ornament_${i}` as keyof ThemeUrls] ??

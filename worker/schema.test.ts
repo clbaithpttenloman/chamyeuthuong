@@ -17,7 +17,7 @@ import type { D1Stmt } from './types.ts'
 // the seed-flag probe, and the seed batch.
 // +1 vs Phase 1: the app_user probe that guards against a stale Phase 1 database (Phase 2b).
 // +1 more: the site_content key probe (upgradeSiteContentKey) added with editable resources.
-const FRESH_COLD_START = SCHEMA.length + 16 + SEED_STATEMENT_COUNT
+const FRESH_COLD_START = SCHEMA.length + 17 + SEED_STATEMENT_COUNT
 
 // ---- SCHEMA shape ----
 
@@ -1061,7 +1061,7 @@ describe('ensureSchema — upgrades teacher_profile from the 4d3a5df shape', () 
     const before = sqlite.prepare("SELECT sql FROM sqlite_master WHERE name = 'teacher_profile'").get()
     await ensureSchema(db)
     expect(sqlite.prepare("SELECT sql FROM sqlite_master WHERE name = 'teacher_profile'").get()).toEqual(before)
-    expect(state.ddl).toBe(SCHEMA.length + 8) // SCHEMA + 3 table probes + role-CHECK + audit-CHECK + site_content-key probes + seed probe, no rebuild
+    expect(state.ddl).toBe(SCHEMA.length + 9) // SCHEMA + 3 table probes + role-CHECK + audit-CHECK + site_content-key + gift-CHECK probes + seed probe, no rebuild
   })
 
   it('running the rebuild twice keeps the same rows', async () => {
@@ -1168,7 +1168,7 @@ describe('ensureSchema — teacher_profile.role gains Giám thị', () => {
     t.sqlite.exec(NO_ROLE_TEACHER_PROFILE)
     await ensureSchema(t.db)
     // SCHEMA + 3 column probes + ADD COLUMN + re-probe + role probe + seed probe; a copy would add 4.
-    expect(t.state.ddl).toBe(SCHEMA.length + 10)
+    expect(t.state.ddl).toBe(SCHEMA.length + 11)
   })
 
   it('cascade from teacher still works after the rebuild', async () => {
@@ -1185,7 +1185,7 @@ describe('ensureSchema — teacher_profile.role gains Giám thị', () => {
     await ensureSchema(db)
     const t2 = testDb({ shareWith: sqlite })
     await ensureSchema(t2.db)
-    expect(t2.state.ddl).toBe(SCHEMA.length + 8) // SCHEMA + 3 column probes + role-CHECK + audit-CHECK + site_content-key probes + seed probe
+    expect(t2.state.ddl).toBe(SCHEMA.length + 9) // SCHEMA + 3 column probes + role-CHECK + audit-CHECK + site_content-key + gift-CHECK probes + seed probe
   })
 })
 
@@ -1324,7 +1324,7 @@ describe('ensureSchema — student_card.font / ink', () => {
     const { db, state } = testDb()
     await ensureSchema(db)
     // SCHEMA batch + teacher_profile probe + student_card probe + seed-flag probe
-    expect(state.ddl).toBe(SCHEMA.length + 8)
+    expect(state.ddl).toBe(SCHEMA.length + 9)
     expect(state.prepares).toBe(0)
   })
 })
@@ -1418,7 +1418,7 @@ describe('ensureSchema — one-time image seed', () => {
   it('flag already set → no seed statement is prepared', async () => {
     const { db, sqlite, state } = testDb()
     await ensureSchema(db)
-    expect(state.ddl).toBe(SCHEMA.length + 8)
+    expect(state.ddl).toBe(SCHEMA.length + 9)
     expect(count(sqlite, 'SELECT COUNT(*) AS n FROM image')).toBe(0)
   })
 
@@ -2861,5 +2861,84 @@ describe('Phase 2b schema — stale app_user guard (RED: guard not implemented y
     }
     // No app_user table — ensureSchema must not throw
     await expect(ensureSchema(db)).resolves.toBeUndefined()
+  })
+})
+
+// ---- Upgrade: gift.ornament_style CHECK (1–6 → 1–ORNAMENT_COUNT) ----
+
+describe('ensureSchema — gift.ornament_style accepts every ornament slot', () => {
+  const OLD_GIFT_CHECK = 'CHECK (ornament_style BETWEEN 1 AND 6)'
+
+  // Old shape: the gift table with the 1–6 CHECK, plus its two children with one row each.
+  function oldGiftDb() {
+    const t = testDb()
+    const current = (t.sqlite.prepare("SELECT sql FROM sqlite_master WHERE name = 'gift'").get() as { sql: string }).sql
+    t.sqlite.exec('PRAGMA foreign_keys = OFF')
+    t.sqlite.exec('DROP TABLE heart')
+    t.sqlite.exec('DROP TABLE report')
+    t.sqlite.exec('DROP TABLE gift')
+    t.sqlite.exec(current.replace('CHECK (ornament_style BETWEEN 1 AND 12)', OLD_GIFT_CHECK))
+    const childDdl = (name: string) => SCHEMA.find((q) => q.includes(`CREATE TABLE IF NOT EXISTS ${name} (`))!
+    t.sqlite.exec(childDdl('heart'))
+    t.sqlite.exec(childDdl('report'))
+    t.sqlite.exec(`INSERT INTO app_user (id, nickname, created_at, last_seen_at) VALUES (1, 'An', '2026-12-01', '2026-12-01'), (2, 'Bình', '2026-12-01', '2026-12-01')`)
+    t.sqlite.exec(`INSERT INTO gift (id, public_id, campaign_id, user_id, box_style, ornament_style, layout, background_template_id, font, ink, message, nickname, class_name, heart_count, report_count, status, created_at)
+      VALUES (1, 'giftold1234567890', 1, 1, 2, 3, '', null, '', '', 'Chúc', 'An', '11A', 1, 1, 'visible', '2026-12-01')`)
+    t.sqlite.exec(`INSERT INTO heart (gift_id, user_id, day, created_at) VALUES (1, 2, '2026-12-01', '2026-12-01')`)
+    t.sqlite.exec(`INSERT INTO report (gift_id, user_id, reason, created_at) VALUES (1, 2, 'spam', '2026-12-01')`)
+    t.sqlite.exec('PRAGMA foreign_keys = ON')
+    return t
+  }
+
+  it('rebuilds gift so ornament 7–12 is accepted, keeps 1–6 and rejects 13', async () => {
+    const { db, sqlite } = oldGiftDb()
+    expect(() => sqlite.exec(`UPDATE gift SET ornament_style = 7 WHERE id = 1`)).toThrow(/CHECK/)
+    await ensureSchema(db)
+    expect(() => sqlite.exec(`UPDATE gift SET ornament_style = 12 WHERE id = 1`)).not.toThrow()
+    expect(() => sqlite.exec(`UPDATE gift SET ornament_style = 13 WHERE id = 1`)).toThrow(/CHECK/)
+    expect(sqlite.prepare('SELECT ornament_style FROM gift WHERE id = 1').get()).toEqual({ ornament_style: 12 })
+  })
+
+  it('keeps every gift row and its heart and report rows (cascade children are not lost)', async () => {
+    const { db, sqlite } = oldGiftDb()
+    await ensureSchema(db)
+    expect(sqlite.prepare('SELECT public_id, box_style, heart_count, report_count FROM gift').all())
+      .toEqual([{ public_id: 'giftold1234567890', box_style: 2, heart_count: 1, report_count: 1 }])
+    expect(sqlite.prepare('SELECT gift_id, user_id FROM heart').all()).toEqual([{ gift_id: 1, user_id: 2 }])
+    expect(sqlite.prepare('SELECT gift_id, reason FROM report').all()).toEqual([{ gift_id: 1, reason: 'spam' }])
+  })
+
+  it('child rows still cascade after the rebuild', async () => {
+    const { db, sqlite } = oldGiftDb()
+    await ensureSchema(db)
+    sqlite.exec('DELETE FROM gift WHERE id = 1')
+    expect(sqlite.prepare('SELECT COUNT(*) AS c FROM heart').get()).toEqual({ c: 0 })
+    expect(sqlite.prepare('SELECT COUNT(*) AS c FROM report').get()).toEqual({ c: 0 })
+  })
+
+  it('a current database is not rebuilt', async () => {
+    const { db, sqlite } = testDb()
+    sqlite.exec(`INSERT INTO app_user (id, nickname, created_at, last_seen_at) VALUES (1, 'An', '2026-12-01', '2026-12-01')`)
+    const before = sqlite.prepare("SELECT sql FROM sqlite_master WHERE name = 'gift'").get()
+    await ensureSchema(db)
+    expect(sqlite.prepare("SELECT sql FROM sqlite_master WHERE name = 'gift'").get()).toEqual(before)
+  })
+})
+
+describe('ensureSchema — gift rebuild keeps its indexes', () => {
+  it('gift, heart and report indexes exist after the ornament rebuild', async () => {
+    const { db, sqlite } = testDb()
+    // Rebuild a copy of the old gift shape, then let ensureSchema rebuild it again.
+    sqlite.exec('PRAGMA foreign_keys = OFF')
+    sqlite.exec('DROP TABLE heart'); sqlite.exec('DROP TABLE report'); sqlite.exec('DROP TABLE gift')
+    sqlite.exec(SCHEMA.find((q) => q.includes('CREATE TABLE IF NOT EXISTS gift ('))!.replace('CHECK (ornament_style BETWEEN 1 AND 12)', 'CHECK (ornament_style BETWEEN 1 AND 6)'))
+    sqlite.exec(SCHEMA.find((q) => q.includes('CREATE TABLE IF NOT EXISTS heart ('))!)
+    sqlite.exec(SCHEMA.find((q) => q.includes('CREATE TABLE IF NOT EXISTS report ('))!)
+    sqlite.exec('PRAGMA foreign_keys = ON')
+    await ensureSchema(db)
+    const names = (sqlite.prepare("SELECT name FROM sqlite_master WHERE type = 'index'").all() as Array<{ name: string }>).map((r) => r.name)
+    for (const want of ['gift_rank', 'gift_user', 'gift_new', 'heart_user_day', 'report_user']) {
+      expect(names, want).toContain(want)
+    }
   })
 })

@@ -9,6 +9,7 @@
 import { LAYOUTS } from '../../shared/layouts.ts'
 import { FONTS, isInkInput } from '../../shared/fonts.ts'
 import { validateGiftText } from '../../shared/gift.ts'
+import { ORNAMENT_COUNT } from '../../shared/themeSlots.ts'
 
 export type StepError = string | null
 
@@ -25,13 +26,13 @@ export function validateBox(boxStyle: unknown): StepError {
   return null
 }
 
-/** True if the ornament-style value is valid (1–6 integer). */
+/** True if the ornament-style value is valid (1…ORNAMENT_COUNT integer). */
 export function validateOrnament(ornamentStyle: unknown): StepError {
   if (
     typeof ornamentStyle !== 'number' ||
     !Number.isInteger(ornamentStyle) ||
     ornamentStyle < 1 ||
-    ornamentStyle > 6
+    ornamentStyle > ORNAMENT_COUNT
   ) {
     return 'Chọn kiểu vật trang trí.'
   }

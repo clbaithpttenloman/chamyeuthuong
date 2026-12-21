@@ -2,6 +2,7 @@ import type { D1 } from './types.ts'
 import { SEEDS } from './seed.ts'
 import { aboutSeedSql } from './aboutSeed.ts'
 import SITE_CONTENT from '../src/content/site.json'
+import { ORNAMENT_COUNT } from '../shared/themeSlots.ts'
 
 // DDL for all tables, converted to CREATE TABLE IF NOT EXISTS so each run is idempotent.
 // IF NOT EXISTS never alters an existing table: any column change also needs an upgrade
@@ -19,6 +20,9 @@ const INK_COLUMN =
 // Labels must match ROLES in shared/api.ts (tested).
 const ROLE_COLUMN =
   "TEXT NOT NULL DEFAULT 'Giáo viên' CHECK (role IN ('Giáo viên','Hiệu trưởng','Phó hiệu trưởng','Giám thị'))"
+
+// gift.ornament_style range; the same text is in the gift DDL and in the rebuild probe.
+const ORNAMENT_CHECK = `CHECK (ornament_style BETWEEN 1 AND ${ORNAMENT_COUNT})`
 
 // campaign_id column added to template, wish, student_card via ALTER TABLE (ADR-2).
 // SQLite rejects ADD COLUMN … REFERENCES … DEFAULT <non-null>, so there is no FK here.
@@ -247,7 +251,7 @@ export const SCHEMA: string[] = [
   campaign_id            INTEGER NOT NULL REFERENCES campaign(id),
   user_id                INTEGER NOT NULL REFERENCES app_user(id),
   box_style              INTEGER NOT NULL CHECK (box_style BETWEEN 1 AND 6),
-  ornament_style         INTEGER NOT NULL CHECK (ornament_style BETWEEN 1 AND 6),
+  ornament_style         INTEGER NOT NULL ${ORNAMENT_CHECK},
   layout                 TEXT    NOT NULL DEFAULT '',
   background_template_id INTEGER REFERENCES template(id),
   font                   TEXT    NOT NULL DEFAULT '',
@@ -466,6 +470,48 @@ const SITE_CONTENT_PROBE_SQL =
 const AUDIT_CHECK_PROBE_SQL =
   "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'admin_audit'"
 
+// gift.ornament_style CHECK gained slots 7–12 (ORNAMENT_COUNT). Same rebuild as above, but gift has
+// two child tables, heart and report, with ON DELETE CASCADE: dropping gift would delete their rows.
+// So they are copied aside and dropped first (dropping a child deletes nothing), then gift is rebuilt,
+// then the children are recreated with their rows and indexes. One batch, so a failure rolls back.
+const GIFT_CHECK_PROBE_SQL = "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'gift'"
+const schemaDdl = (table: string) => SCHEMA.find((q) => q.includes(`CREATE TABLE IF NOT EXISTS ${table} (`))!
+const GIFT_COLUMNS =
+  'id, public_id, campaign_id, user_id, box_style, ornament_style, layout, background_template_id, font, ink, ' +
+  'message, nickname, class_name, heart_count, report_count, status, status_before_ban, created_at'
+const GIFT_REBUILD_SQL: string[] = [
+  'DROP TABLE IF EXISTS gift_rebuild',
+  'DROP TABLE IF EXISTS gift_heart_bak',
+  'DROP TABLE IF EXISTS gift_report_bak',
+  'CREATE TABLE gift_heart_bak AS SELECT * FROM heart',
+  'CREATE TABLE gift_report_bak AS SELECT * FROM report',
+  'DROP TABLE heart',
+  'DROP TABLE report',
+  schemaDdl('gift').replace('IF NOT EXISTS gift (', 'gift_rebuild ('),
+  `INSERT INTO gift_rebuild (${GIFT_COLUMNS}) SELECT ${GIFT_COLUMNS} FROM gift`,
+  'DROP TABLE gift',
+  'ALTER TABLE gift_rebuild RENAME TO gift',
+  schemaDdl('heart'),
+  schemaDdl('report'),
+  'INSERT INTO heart SELECT * FROM gift_heart_bak',
+  'INSERT INTO report SELECT * FROM gift_report_bak',
+  'DROP TABLE gift_heart_bak',
+  'DROP TABLE gift_report_bak',
+  // Indexes died with the old tables; recreate every gift, heart and report index from SCHEMA.
+  ...SCHEMA.filter((q) => /^CREATE INDEX IF NOT EXISTS \w+ ON (gift|heart|report)\(/.test(q)).map((q) =>
+    q.replace('IF NOT EXISTS ', ''),
+  ),
+]
+
+async function upgradeGiftOrnamentCheck(db: D1): Promise<void> {
+  const row = await db.prepare(GIFT_CHECK_PROBE_SQL).first<{ sql: string }>()
+  if (!row || row.sql.includes(ORNAMENT_CHECK)) return
+  await db.batch(GIFT_REBUILD_SQL.map((q) => db.prepare(q))).catch((e: unknown) => {
+    console.error('schema: gift upgrade failed')
+    throw e
+  })
+}
+
 /** Every SQL string the upgrade and seed steps can prepare (probes included); testDb counts these as DDL. */
 export const UPGRADE_SQL: string[] = [
   ...TABLES.map(columnsSql),
@@ -473,6 +519,7 @@ export const UPGRADE_SQL: string[] = [
   ...CAMPAIGN_INDEX_SQLS,
   ROLE_CHECK_PROBE_SQL, ...ROLE_REBUILD_SQL,
   AUDIT_CHECK_PROBE_SQL, SITE_CONTENT_PROBE_SQL,
+  GIFT_CHECK_PROBE_SQL, ...GIFT_REBUILD_SQL,
   SEED_PROBE_SQL, SEED_IMAGE_SQL, SEED_TEMPLATE_SQL, SEED_LINK_SQL, SEED_FLAG_SQL,
 ]
 
@@ -537,6 +584,7 @@ async function runUpgrades(db: D1): Promise<void> {
   }
   await upgradeAdminAuditCheck(db)
   await upgradeSiteContentKey(db)
+  await upgradeGiftOrnamentCheck(db)
   for (const u of UPGRADES) {
     if (!u.needed(cols.get(u.table)!)) continue
     if (u.runFn) {

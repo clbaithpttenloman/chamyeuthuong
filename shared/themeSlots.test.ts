@@ -20,9 +20,9 @@ describe('THEME_SLOTS', () => {
     const names = THEME_SLOTS.map((s) => s.slot)
     expect(names).toEqual(expect.arrayContaining([
       'sky_portrait', 'sky_landscape', 'layer_far', 'layer_ground', 'tree', 'star', 'overlay_loop',
-      'ornament_1', 'ornament_6', 'box_1_closed', 'box_6_closed', 'box_1_open', 'box_6_open',
+      'ornament_1', 'ornament_12', 'box_1_closed', 'box_6_closed', 'box_1_open', 'box_6_open',
     ]))
-    expect(THEME_SLOTS).toHaveLength(25)
+    expect(THEME_SLOTS).toHaveLength(31)
   })
 
   it('animation kinds: star and overlay loop, box_N_open is a sprite, the rest are stills', () => {

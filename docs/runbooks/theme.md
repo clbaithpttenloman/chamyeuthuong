@@ -25,7 +25,7 @@ not by name.
 | `layer_ground` (tuyết trước) | 1920×500 | PNG, WebP | transparent | none | 400 KB |
 | `tree` (cây thông) | 1200×1600 | PNG, WebP | transparent | none | 800 KB |
 | `star` (ngôi sao) | 256×256 | PNG, WebP, GIF | transparent | GIF or WebP loop, up to 24 frames (a still is allowed) | 300 KB |
-| `ornament_1`…`ornament_6` | 256×256 | PNG, WebP | transparent | none | 150 KB each |
+| `ornament_1`…`ornament_12` | 256×256 | PNG, WebP | transparent | none | 150 KB each |
 | `box_1_closed`…`box_6_closed` | 512×512 | PNG, WebP | transparent | none | 200 KB each |
 | `box_1_open`…`box_6_open` | 512×512 per cell; the sheet is 2–4 cells per side, 6–16 frames, at most 2048×2048 | PNG, WebP | transparent | sprite sheet, read left to right, top to bottom; plays once when the gift opens; **fps 12–30, typed in the admin page on upload** | 1 MB each |
 | `overlay_loop` (hiệu ứng phủ) | 540×960 | WebP, GIF | transparent | GIF or WebP loop, up to 30 frames | 800 KB |

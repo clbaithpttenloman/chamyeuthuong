@@ -69,6 +69,7 @@ import {
   type ReactNode,
 } from 'react'
 import { slotLayout, type Slot } from './cone.ts'
+import { ORNAMENT_COUNT } from '../../shared/themeSlots.ts'
 import { createSpin } from './spin.ts'
 import { startSnow } from './particles.ts'
 import { animateStar, flashOrnament } from './timelines.ts'
@@ -94,7 +95,7 @@ export interface TreeGift {
   className: string
   heartCount: number
   boxStyle: number      // 1..6
-  ornamentStyle: number // 1..6
+  ornamentStyle: number // 1..ORNAMENT_COUNT
 }
 
 interface SceneProps {
@@ -662,7 +663,7 @@ export function ScenePreview(): ReactNode {
     className: `11A${(i % 5) + 1}`,
     heartCount: Math.max(0, (25 - i) * 3),
     boxStyle: ((i % 6) + 1) as TreeGift['boxStyle'],
-    ornamentStyle: (((i + 2) % 6) + 1) as TreeGift['ornamentStyle'],
+    ornamentStyle: (((i + 2) % ORNAMENT_COUNT) + 1) as TreeGift['ornamentStyle'],
   }))
 
   return (
