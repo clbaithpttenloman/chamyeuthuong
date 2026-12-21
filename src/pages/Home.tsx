@@ -65,7 +65,7 @@ export default function Home() {
           <p className="kicker">Đang diễn ra</p>
           <h2>{active.name}</h2>
           {active.tagline && <p className="lead">{active.tagline}</p>}
-          <Link to={`/${active.slug}`} className="btn-primary-link">Vào chiến dịch</Link>
+          <Link to={`/${active.slug}`} className="btn-primary-link">Tham gia</Link>
         </div>
       )}
 
