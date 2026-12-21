@@ -709,9 +709,7 @@ export default function NoelPage({ slug, focusPublicId }: NoelPageProps): ReactN
             </button>
           )}
         </div>
-      </header>
-
-      {/* ── Hearts left indicator */}
+      {/* ── Hearts left indicator (inside header so it sits under the header at any title height) */}
       {user && (
         <div
           className="noel-page-hearts"
@@ -720,6 +718,7 @@ export default function NoelPage({ slug, focusPublicId }: NoelPageProps): ReactN
           ❤️ ×{heartsLeft}
         </div>
       )}
+      </header>
 
       {/* ── Action bar (hidden when campaign is closed) */}
       {campaignOpen ? (

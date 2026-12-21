@@ -779,20 +779,25 @@ button:disabled { opacity: 0.5; cursor: default; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 14px;
+  padding: 10px 14px;
   background: rgba(6, 13, 31, 0.72);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }
 
 .noel-page-title {
+  max-width: 100%;
   color: #f0e6ff;
   font-weight: 700;
   font-size: 0.95rem;
+  line-height: 1.3;
   letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+  padding-right: 12px;
 }
 
 .noel-page-header-right {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -828,8 +833,8 @@ button:disabled { opacity: 0.5; cursor: default; }
 /* ── Hearts indicator (top-right) ────────────────────────────────── */
 .noel-page-hearts {
   position: absolute;
-  top: 50px;
-  right: 12px;
+  top: calc(100% + 8px);
+  right: 14px;
   z-index: 20;
   background: rgba(6, 13, 31, 0.72);
   color: #fca5a5;
