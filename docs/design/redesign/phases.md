@@ -30,6 +30,8 @@ Rules for every phase:
 
 ## Phase 0: Chuẩn bị (no product code, no D1 change)
 
+Checklist with owners and status: `phase0-checklist.md`.
+
 - Collect real club facts (business plan §17).
 - Decide: the temporary join channel (G2), minors' display rule, brand name, first-release scope (`po-review.md` §5).
 - Content owner and volume (G3): who writes and reviews quiz items and path steps, and how many (suggested: 4 weeks of quiz, 3 paths). A club mentor reviews each quiz item before publish.
