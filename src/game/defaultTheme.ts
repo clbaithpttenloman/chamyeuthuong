@@ -60,16 +60,26 @@ export type ThemeUrls = Record<DefaultThemeSlot, string>
 /** Uploaded theme assets for the current campaign, by slot. Empty = all defaults. */
 export const ThemeOverridesContext = createContext<Readonly<Record<string, ThemeAsset>>>({})
 
+/**
+ * Ornament slots beyond the bundled defaults (ornament_7…12) have no default file, so they are
+ * only present when the admin uploads them. They must still be accepted as overrides.
+ */
+const UPLOAD_ONLY_ORNAMENT = /^ornament_\d+$/
+
+/** Pure merge: bundled defaults, with each uploaded static or ornament slot replacing its default. */
+export function mergeThemeUrls(overrides: Readonly<Record<string, ThemeAsset>>): Record<string, string> {
+  const out: Record<string, string> = { ...DEFAULT_THEME_URLS }
+  for (const [slot, asset] of Object.entries(overrides)) {
+    const isStatic = slot in DEFAULT_THEME_URLS || UPLOAD_ONLY_ORNAMENT.test(slot)
+    if (isStatic && asset.url) out[slot] = asset.url
+  }
+  return out
+}
+
 /** Default URL for every static slot, replaced per slot by the campaign's upload when one exists. */
 export function useThemeUrls(): ThemeUrls {
   const overrides = useContext(ThemeOverridesContext)
-  return useMemo(() => {
-    const out: Record<string, string> = { ...DEFAULT_THEME_URLS }
-    for (const [slot, asset] of Object.entries(overrides)) {
-      if (slot in DEFAULT_THEME_URLS && asset.url) out[slot] = asset.url
-    }
-    return out as ThemeUrls
-  }, [overrides])
+  return useMemo(() => mergeThemeUrls(overrides) as ThemeUrls, [overrides])
 }
 
 /** The upload for a slot that has no default (layer_far, overlay_loop, box_N_open), or null. */
