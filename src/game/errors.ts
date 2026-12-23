@@ -9,6 +9,7 @@ export const ERROR_MESSAGES: Record<string, string> = {
   // ── Gift / heart errors (ADR-7, AC-12) ────────────────────────────────
   gift_not_found:    'Không tìm thấy quà.',
   already_hearted:   'Bạn đã thả tim cho quà này rồi.',
+  account_too_new:   'Tài khoản mới tạo chưa đủ thời gian để thả tim. Vui lòng quay lại sau.',
   own_gift:          'Đây là quà của bạn, bạn không thể thả tim hay báo cáo nó.',
   hearts_exhausted:  'Bạn đã dùng hết tim hôm nay — quay lại vào ngày mai nhé!',
 

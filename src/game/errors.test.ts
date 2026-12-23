@@ -31,6 +31,7 @@ const WORKER_CODES = [
   'daily_limit',
   'gift_not_found',
   'already_hearted',
+  'account_too_new',
   'own_gift',
   'hearts_exhausted',
   'already_reported',
