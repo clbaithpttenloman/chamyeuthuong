@@ -4,7 +4,7 @@
  * animated loops, sprite sheets, and the fps declaration.
  */
 import { describe, it, expect } from 'vitest'
-import { THEME_SLOTS, getSlotSpec, validateThemeImage, spriteCells, type ThemeImageInfo } from './themeSlots.ts'
+import { THEME_SLOTS, THEME_MAX_BYTES, getSlotSpec, isAudioSlot, validateThemeImage, spriteCells, type ThemeImageInfo } from './themeSlots.ts'
 
 const base: ThemeImageInfo = {
   mime: 'image/png',
@@ -22,7 +22,7 @@ describe('THEME_SLOTS', () => {
       'sky_portrait', 'sky_landscape', 'layer_far', 'layer_ground', 'tree', 'star', 'overlay_loop',
       'ornament_1', 'ornament_12', 'box_1_closed', 'box_6_closed', 'box_1_open', 'box_6_open',
     ]))
-    expect(THEME_SLOTS).toHaveLength(31)
+    expect(THEME_SLOTS).toHaveLength(32)
   })
 
   it('animation kinds: star and overlay loop, box_N_open is a sprite, the rest are stills', () => {
@@ -33,10 +33,11 @@ describe('THEME_SLOTS', () => {
     expect(getSlotSpec('tree')?.animation).toBe('none')
   })
 
-  it('every slot max size is ≤ 1 MB and the sum of maxima is under the 15 MB campaign cap', () => {
-    for (const s of THEME_SLOTS) expect(s.maxBytes).toBeLessThanOrEqual(1_048_576)
+  it('every image slot max size is ≤ 1 MB; the music slot may reach THEME_MAX_BYTES; the sum of image maxima is under the 15 MB campaign cap', () => {
+    for (const s of THEME_SLOTS.filter((x) => !isAudioSlot(x))) expect(s.maxBytes).toBeLessThanOrEqual(1_048_576)
+    expect(getSlotSpec('music')?.maxBytes).toBe(THEME_MAX_BYTES)
     const total = THEME_SLOTS.reduce((n, s) => n + s.maxBytes, 0)
-    expect(total).toBeLessThan(15_728_640)
+    expect(total).toBeLessThan(15_728_640 + THEME_MAX_BYTES)
   })
 
   it('getSlotSpec returns undefined for an unknown slot', () => {
@@ -157,5 +158,26 @@ describe('validateThemeImage — sprite sheets (box_N_open)', () => {
     const r = validateThemeImage(spec, { ...sheet, animated: true, frames: 3 }, 24)
     expect(r.ok).toBe(false)
     if (!r.ok) expect(r.errors.join(' ')).toContain('Lưới khung hình phải là ảnh tĩnh')
+  })
+})
+
+describe('validateThemeImage — music slot (audio/mpeg)', () => {
+  const music = getSlotSpec('music')!
+  const audio = { mime: 'audio/mpeg', size: 500_000, width: 0, height: 0, hasAlpha: false, animated: false }
+
+  it('an mp3 within the size limit is accepted', () => {
+    expect(validateThemeImage(music, audio)).toEqual({ ok: true, frames: 1, fps: null })
+  })
+
+  it('an mp3 over the size limit names the limit and the actual size', () => {
+    const r = validateThemeImage(music, { ...audio, size: THEME_MAX_BYTES + 1 })
+    expect(r.ok).toBe(false)
+    if (!r.ok) expect(r.errors.join(' ')).toContain('Dung lượng tối đa')
+  })
+
+  it('an image on the music slot is refused: only audio/mpeg', () => {
+    const r = validateThemeImage(music, { ...audio, mime: 'image/png' })
+    expect(r.ok).toBe(false)
+    if (!r.ok) expect(r.errors.join(' ')).toContain('Chỉ nhận tệp MP3')
   })
 })

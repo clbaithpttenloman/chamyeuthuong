@@ -2,7 +2,7 @@ import type { D1 } from './types.ts'
 import { SEEDS } from './seed.ts'
 import { aboutSeedSql } from './aboutSeed.ts'
 import SITE_CONTENT from '../src/content/site.json'
-import { ORNAMENT_COUNT } from '../shared/themeSlots.ts'
+import { ORNAMENT_COUNT, THEME_MAX_BYTES } from '../shared/themeSlots.ts'
 
 // DDL for all tables, converted to CREATE TABLE IF NOT EXISTS so each run is idempotent.
 // IF NOT EXISTS never alters an existing table: any column change also needs an upgrade
@@ -293,14 +293,15 @@ export const SCHEMA: string[] = [
 )`,
   // report_user: speeds up per-user report count (daily cap check) and DELETE by user.
   `CREATE INDEX IF NOT EXISTS report_user ON report(user_id)`,
-  // Phase 3: theme images, one row per campaign slot (ADR-6). Size CHECK is the largest slot (1 MB).
+  // Phase 3: theme images, one row per campaign slot (ADR-6). Size CHECK is the largest slot (THEME_MAX_BYTES).
+  // The music slot stores mp3 (audio/mpeg), so the mime CHECK and size CHECK include it.
   `CREATE TABLE IF NOT EXISTS theme_image (
   id          INTEGER PRIMARY KEY,
   campaign_id INTEGER NOT NULL REFERENCES campaign(id),
   slot        TEXT    NOT NULL,
   token       TEXT    UNIQUE NOT NULL CHECK (length(token) = 32 AND token NOT GLOB '*[^0-9a-f]*'),
-  mime        TEXT    NOT NULL CHECK (mime IN ('image/png','image/jpeg','image/webp','image/gif')),
-  size        INTEGER NOT NULL CHECK (size > 0 AND size <= 1048576),
+  mime        TEXT    NOT NULL CHECK (mime IN ('image/png','image/jpeg','image/webp','image/gif','audio/mpeg')),
+  size        INTEGER NOT NULL CHECK (size > 0 AND size <= ${THEME_MAX_BYTES}),
   width       INTEGER NOT NULL,
   height      INTEGER NOT NULL,
   frames      INTEGER NOT NULL DEFAULT 1 CHECK (frames >= 1 AND frames <= 512),
@@ -475,6 +476,8 @@ const AUDIT_CHECK_PROBE_SQL =
 // So they are copied aside and dropped first (dropping a child deletes nothing), then gift is rebuilt,
 // then the children are recreated with their rows and indexes. One batch, so a failure rolls back.
 const GIFT_CHECK_PROBE_SQL = "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'gift'"
+// theme_image probe (see upgradeThemeImageAudio). Declared before UPGRADE_SQL, which lists it.
+const THEME_CHECK_PROBE_SQL = "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'theme_image'"
 const schemaDdl = (table: string) => SCHEMA.find((q) => q.includes(`CREATE TABLE IF NOT EXISTS ${table} (`))!
 const GIFT_COLUMNS =
   'id, public_id, campaign_id, user_id, box_style, ornament_style, layout, background_template_id, font, ink, ' +
@@ -520,6 +523,7 @@ export const UPGRADE_SQL: string[] = [
   ROLE_CHECK_PROBE_SQL, ...ROLE_REBUILD_SQL,
   AUDIT_CHECK_PROBE_SQL, SITE_CONTENT_PROBE_SQL,
   GIFT_CHECK_PROBE_SQL, ...GIFT_REBUILD_SQL,
+  THEME_CHECK_PROBE_SQL,
   SEED_PROBE_SQL, SEED_IMAGE_SQL, SEED_TEMPLATE_SQL, SEED_LINK_SQL, SEED_FLAG_SQL,
 ]
 
@@ -571,6 +575,28 @@ async function upgradeSiteContentKey(db: D1): Promise<void> {
   })
 }
 
+// theme_image.mime / size gained audio/mpeg and the 1.4 MB limit (the music slot). Same copy-and-rename
+// as above; nothing references theme_image, so no child rows need saving. Probe the stored DDL once.
+async function upgradeThemeImageAudio(db: D1): Promise<void> {
+  const row = await db.prepare(THEME_CHECK_PROBE_SQL).first<{ sql: string }>()
+  if (!row || row.sql.includes('audio/mpeg')) return
+  const ddl = schemaDdl('theme_image')
+  await db.batch([
+    db.prepare('DROP TABLE IF EXISTS theme_image_new'),
+    db.prepare(ddl.replace('IF NOT EXISTS theme_image (', 'theme_image_new (')),
+    db.prepare(
+      'INSERT INTO theme_image_new (id, campaign_id, slot, token, mime, size, width, height, frames, fps, data, created_at, created_by) ' +
+        'SELECT id, campaign_id, slot, token, mime, size, width, height, frames, fps, data, created_at, created_by FROM theme_image',
+    ),
+    db.prepare('DROP TABLE theme_image'),
+    db.prepare('ALTER TABLE theme_image_new RENAME TO theme_image'),
+    db.prepare('CREATE INDEX IF NOT EXISTS theme_image_campaign_slot ON theme_image (campaign_id, slot)'),
+  ]).catch((e: unknown) => {
+    console.error('schema: theme_image upgrade failed')
+    throw e
+  })
+}
+
 async function runUpgrades(db: D1): Promise<void> {
   // One probe per table on an up-to-date database; re-probe a table only after one of its
   // steps changed it.
@@ -585,6 +611,7 @@ async function runUpgrades(db: D1): Promise<void> {
   await upgradeAdminAuditCheck(db)
   await upgradeSiteContentKey(db)
   await upgradeGiftOrnamentCheck(db)
+  await upgradeThemeImageAudio(db)
   for (const u of UPGRADES) {
     if (!u.needed(cols.get(u.table)!)) continue
     if (u.runFn) {

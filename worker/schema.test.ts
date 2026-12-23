@@ -17,7 +17,8 @@ import type { D1Stmt } from './types.ts'
 // the seed-flag probe, and the seed batch.
 // +1 vs Phase 1: the app_user probe that guards against a stale Phase 1 database (Phase 2b).
 // +1 more: the site_content key probe (upgradeSiteContentKey) added with editable resources.
-const FRESH_COLD_START = SCHEMA.length + 17 + SEED_STATEMENT_COUNT
+const FRESH_COLD_START = SCHEMA.length + 18 + SEED_STATEMENT_COUNT
+// +1 more: the theme_image DDL probe (upgradeThemeImageAudio) added with the music slot.
 
 // ---- SCHEMA shape ----
 
@@ -1061,7 +1062,7 @@ describe('ensureSchema — upgrades teacher_profile from the 4d3a5df shape', () 
     const before = sqlite.prepare("SELECT sql FROM sqlite_master WHERE name = 'teacher_profile'").get()
     await ensureSchema(db)
     expect(sqlite.prepare("SELECT sql FROM sqlite_master WHERE name = 'teacher_profile'").get()).toEqual(before)
-    expect(state.ddl).toBe(SCHEMA.length + 9) // SCHEMA + 3 table probes + role-CHECK + audit-CHECK + site_content-key + gift-CHECK probes + seed probe, no rebuild
+    expect(state.ddl).toBe(SCHEMA.length + 10) // SCHEMA + 3 table probes + role-CHECK + audit-CHECK + site_content-key + gift-CHECK + theme-CHECK probes + seed probe, no rebuild
   })
 
   it('running the rebuild twice keeps the same rows', async () => {
@@ -1167,8 +1168,8 @@ describe('ensureSchema — teacher_profile.role gains Giám thị', () => {
     t.sqlite.exec('DROP TABLE teacher_profile')
     t.sqlite.exec(NO_ROLE_TEACHER_PROFILE)
     await ensureSchema(t.db)
-    // SCHEMA + 3 column probes + ADD COLUMN + re-probe + role probe + seed probe; a copy would add 4.
-    expect(t.state.ddl).toBe(SCHEMA.length + 11)
+    // SCHEMA + 3 column probes + ADD COLUMN + re-probe + role probe + theme probe + seed probe; a copy would add 4.
+    expect(t.state.ddl).toBe(SCHEMA.length + 12)
   })
 
   it('cascade from teacher still works after the rebuild', async () => {
@@ -1185,7 +1186,7 @@ describe('ensureSchema — teacher_profile.role gains Giám thị', () => {
     await ensureSchema(db)
     const t2 = testDb({ shareWith: sqlite })
     await ensureSchema(t2.db)
-    expect(t2.state.ddl).toBe(SCHEMA.length + 9) // SCHEMA + 3 column probes + role-CHECK + audit-CHECK + site_content-key + gift-CHECK probes + seed probe
+    expect(t2.state.ddl).toBe(SCHEMA.length + 10) // SCHEMA + 3 column probes + role-CHECK + audit-CHECK + site_content-key + gift-CHECK + theme-CHECK probes + seed probe
   })
 })
 
@@ -1324,7 +1325,7 @@ describe('ensureSchema — student_card.font / ink', () => {
     const { db, state } = testDb()
     await ensureSchema(db)
     // SCHEMA batch + teacher_profile probe + student_card probe + seed-flag probe
-    expect(state.ddl).toBe(SCHEMA.length + 9)
+    expect(state.ddl).toBe(SCHEMA.length + 10)
     expect(state.prepares).toBe(0)
   })
 })
@@ -1418,7 +1419,7 @@ describe('ensureSchema — one-time image seed', () => {
   it('flag already set → no seed statement is prepared', async () => {
     const { db, sqlite, state } = testDb()
     await ensureSchema(db)
-    expect(state.ddl).toBe(SCHEMA.length + 9)
+    expect(state.ddl).toBe(SCHEMA.length + 10)
     expect(count(sqlite, 'SELECT COUNT(*) AS n FROM image')).toBe(0)
   })
 
@@ -2940,5 +2941,64 @@ describe('ensureSchema — gift rebuild keeps its indexes', () => {
     for (const want of ['gift_rank', 'gift_user', 'gift_new', 'heart_user_day', 'report_user']) {
       expect(names, want).toContain(want)
     }
+  })
+})
+
+// ---- Upgrade: theme_image accepts audio/mpeg and the music size (theme_image rebuild) ----
+describe('ensureSchema — theme_image rebuild for the music slot', () => {
+  // The table as it was before the music slot: image mime list and the 1 MB size CHECK.
+  const OLD_THEME_IMAGE = `CREATE TABLE theme_image (
+  id          INTEGER PRIMARY KEY,
+  campaign_id INTEGER NOT NULL REFERENCES campaign(id),
+  slot        TEXT    NOT NULL,
+  token       TEXT    UNIQUE NOT NULL CHECK (length(token) = 32 AND token NOT GLOB '*[^0-9a-f]*'),
+  mime        TEXT    NOT NULL CHECK (mime IN ('image/png','image/jpeg','image/webp','image/gif')),
+  size        INTEGER NOT NULL CHECK (size > 0 AND size <= 1048576),
+  width       INTEGER NOT NULL,
+  height      INTEGER NOT NULL,
+  frames      INTEGER NOT NULL DEFAULT 1 CHECK (frames >= 1 AND frames <= 512),
+  fps         INTEGER CHECK (fps IS NULL OR (fps BETWEEN 12 AND 30)),
+  data        TEXT    NOT NULL,
+  created_at  TEXT    NOT NULL,
+  created_by  TEXT    NOT NULL
+)`
+
+  it('rebuilds an old theme_image, keeps its rows, and then accepts an mp3 row', async () => {
+    const { db, sqlite } = testDb()
+    await ensureSchema(db)
+    sqlite.exec('DROP TABLE theme_image')
+    sqlite.exec(OLD_THEME_IMAGE)
+    sqlite.exec(
+      "INSERT INTO theme_image (id, campaign_id, slot, token, mime, size, width, height, data, created_at, created_by) " +
+        "VALUES (7, 1, 'tree', '0123456789abcdef0123456789abcdef', 'image/png', 10, 1, 1, 'AAAA', 'now', 'test')",
+    )
+    // A fresh binding over the same database, so ensureSchema runs the upgrade (the first call is cached).
+    const fresh = testDb({ shareWith: sqlite })
+    await ensureSchema(fresh.db)
+    // Old row survives with its id.
+    expect(sqlite.prepare('SELECT id, slot FROM theme_image').all()).toEqual([{ id: 7, slot: 'tree' }])
+    // The new CHECK accepts an mp3 of 1.4 MB and refuses 1.4 MB + 1 byte.
+    expect(() => sqlite.exec(
+      "INSERT INTO theme_image (campaign_id, slot, token, mime, size, width, height, data, created_at, created_by) " +
+        "VALUES (1, 'music', 'fedcba9876543210fedcba9876543210', 'audio/mpeg', 1400000, 0, 0, 'AAAA', 'now', 'test')",
+    )).not.toThrow()
+    expect(() => sqlite.exec(
+      "INSERT INTO theme_image (campaign_id, slot, token, mime, size, width, height, data, created_at, created_by) " +
+        "VALUES (1, 'music', '11111111111111111111111111111111', 'audio/mpeg', 1400001, 0, 0, 'AAAA', 'now', 'test')",
+    )).toThrow()
+  })
+
+  it('an already-current theme_image is not rebuilt (its rows keep their rowid)', async () => {
+    const { db, sqlite, state } = testDb()
+    await ensureSchema(db)
+    sqlite.exec(
+      "INSERT INTO theme_image (id, campaign_id, slot, token, mime, size, width, height, data, created_at, created_by) " +
+        "VALUES (9, 1, 'tree', '0123456789abcdef0123456789abcdef', 'image/png', 10, 1, 1, 'AAAA', 'now', 'test')",
+    )
+    // A second call on the same binding is cached, so no DDL runs and the table is not rebuilt.
+    const before = state.ddl
+    await ensureSchema(db)
+    expect(state.ddl).toBe(before)
+    expect(sqlite.prepare('SELECT id FROM theme_image').all()).toEqual([{ id: 9 }])
   })
 })

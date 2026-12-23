@@ -278,3 +278,34 @@ describe('format and identity', () => {
     expect(inspectTheme('image/svg+xml', svg).ok).toBe(false)
   })
 })
+
+describe('inspectTheme — audio/mpeg (music slot)', () => {
+  // One MPEG-1 Layer III frame header: sync, version 1, layer 3, bitrate index 9, sample rate 0, no padding.
+  const frame = [0xff, 0xfb, 0x90, 0x00, 0, 0, 0, 0]
+
+  it('a plain MPEG frame is accepted with no pixel size', () => {
+    const r = inspectTheme('audio/mpeg', new Uint8Array(frame))
+    expect(r.ok).toBe(true)
+    if (r.ok) expect(r.info).toMatchObject({ mime: 'audio/mpeg', width: 0, height: 0, exif: false })
+  })
+
+  it('an ID3v2 tag is refused as metadata (title, artist, cover art)', () => {
+    const id3 = [...ascii('ID3'), 3, 0, 0, 0, 0, 0, 0, ...frame]
+    expect(inspectTheme('audio/mpeg', new Uint8Array(id3))).toEqual({ ok: false, error: METADATA_MESSAGE })
+  })
+
+  it('an ID3v1 tag at the end of the file is refused as metadata', () => {
+    const tail = new Uint8Array(128)
+    tail.set(ascii('TAG'), 0)
+    expect(inspectTheme('audio/mpeg', new Uint8Array([...frame, ...new Uint8Array(200), ...tail]))).toEqual({ ok: false, error: METADATA_MESSAGE })
+  })
+
+  it('a file without an MPEG frame sync is refused', () => {
+    expect(inspectTheme('audio/mpeg', new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8])).ok).toBe(false)
+  })
+
+  it('a reserved MPEG version or a free bitrate is refused', () => {
+    expect(inspectTheme('audio/mpeg', new Uint8Array([0xff, 0xeb, 0x90, 0x00])).ok).toBe(false)
+    expect(inspectTheme('audio/mpeg', new Uint8Array([0xff, 0xfb, 0x00, 0x00])).ok).toBe(false)
+  })
+})

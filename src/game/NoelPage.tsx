@@ -74,6 +74,7 @@ import {
 } from '../api.ts'
 import { isInAppBrowser } from '../campaign/inAppBrowser.ts'
 import { ThemeOverridesContext } from './defaultTheme.ts'
+import NoelMusic from './NoelMusic.tsx'
 import type { ThemeAsset } from '../../shared/themeSlots.ts'
 
 // GiftSheet is lazy to avoid loading CardView + timelines on first tree render
@@ -626,6 +627,7 @@ export default function NoelPage({ slug, focusPublicId }: NoelPageProps): ReactN
     <ThemeOverridesContext.Provider value={themeOverrides}>
     <div className="noel-page">
       {/* ── Scene (fills full page); waits for the campaign theme so default art never flashes */}
+      {themeReady && <NoelMusic />}
       {themeReady && (
         <Scene
           gifts={sceneGifts}

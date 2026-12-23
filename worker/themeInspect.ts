@@ -208,7 +208,36 @@ function jpegHasMetadata(b: Uint8Array): boolean {
   return containsBytes(b, EXIF_SIGNATURE) || XMP_SIGNATURES.some((sig) => containsBytes(b, sig))
 }
 
+/**
+ * MP3 check (slot `music`). Refuses any ID3v2 tag (it carries title, artist and cover art, so it is
+ * metadata), an ID3v1 or APE tag at the end, and anything whose first frame is not an MPEG audio frame
+ * sync (11 set bits). Returns no pixel size; the slot is audio only.
+ */
+export function inspectMp3(b: Uint8Array): ThemeInspection {
+  const notMp3 = 'Tệp không phải MP3 hợp lệ (kiểm tra chữ ký tệp)'
+  if (b.length < 4) return { ok: false, error: notMp3 }
+  if (type4(b, 0).startsWith('ID3')) return { ok: false, error: METADATA_MESSAGE }
+  if (b.length >= 128 && String.fromCharCode(...b.subarray(b.length - 128, b.length - 125)) === 'TAG') {
+    return { ok: false, error: METADATA_MESSAGE }
+  }
+  if (b.length >= 32 && String.fromCharCode(...b.subarray(b.length - 32, b.length - 24)) === 'APETAGEX') {
+    return { ok: false, error: METADATA_MESSAGE }
+  }
+  // Frame header: 11 sync bits, MPEG version (not reserved), layer (not reserved), bitrate and sample rate valid.
+  const h = u32be(b, 0)
+  const syncOk = (h >>> 21) === 0x7ff
+  const version = (h >>> 19) & 3
+  const layer = (h >>> 17) & 3
+  const bitrate = (h >>> 12) & 15
+  const sampleRate = (h >>> 10) & 3
+  if (!syncOk || version === 1 || layer === 0 || bitrate === 0 || bitrate === 15 || sampleRate === 3) {
+    return { ok: false, error: notMp3 }
+  }
+  return { ok: true, info: { mime: 'audio/mpeg', width: 0, height: 0, hasAlpha: false, animated: false, exif: false, frames: 1 } }
+}
+
 export function inspectTheme(mime: string, bytes: Uint8Array): ThemeInspection {
+  if (mime === 'audio/mpeg') return inspectMp3(bytes)
   if (mime === 'image/gif') {
     const sig = type4(bytes, 0)
     if (sig !== 'GIF8' || (bytes[4] !== 0x37 && bytes[4] !== 0x39) || bytes[5] !== 0x61) {

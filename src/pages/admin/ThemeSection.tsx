@@ -8,7 +8,7 @@
  * Works for draft campaigns too, because it reads the admin theme list, not the public one.
  */
 import { useCallback, useEffect, useState } from 'react'
-import { THEME_SLOTS, type ThemeAsset, type ThemeSlotSpec } from '../../../shared/themeSlots.ts'
+import { isAudioSlot, THEME_SLOTS, type ThemeAsset, type ThemeSlotSpec } from '../../../shared/themeSlots.ts'
 import {
   type AdminCampaignRow,
   getAdminThemeMap,
@@ -34,10 +34,12 @@ const CHECKER = 'repeating-conic-gradient(#e5e7eb 0 25%, #ffffff 0 50%) 0 0 / 16
 /** What the admin sees as the current state of a slot. */
 function currentLabel(spec: ThemeSlotSpec, asset: ThemeAsset | undefined): string {
   if (asset) {
+    if (isAudioSlot(spec)) return 'Đang dùng nhạc tải lên'
     if (spec.animation === 'sprite') return `Đang dùng lưới ${asset.cols}×${asset.rows} (${asset.frames} khung, ${asset.fps} fps)`
     if (spec.animation === 'loop' && asset.frames > 1) return `Đang dùng hoạt ảnh ${asset.frames} khung`
     return 'Đang dùng ảnh tải lên'
   }
+  if (isAudioSlot(spec)) return 'Chưa có: trang Noel không phát nhạc'
   if (spec.slot in DEFAULT_THEME_URLS) return 'Đang dùng ảnh mặc định'
   if (spec.animation === 'sprite') return 'Chưa có: mở hộp dùng hiệu ứng mặc định'
   return 'Chưa có: ô này không hiển thị'
@@ -151,9 +153,11 @@ export default function ThemeSection({ onAccessError }: Props) {
             <article key={spec.slot} aria-label={spec.purpose} style={{ border: '1px solid #d1d5db', borderRadius: '0.5rem', padding: '0.75rem' }}>
               <h3 style={{ margin: '0 0 0.5rem', fontSize: '1rem' }}>{spec.purpose}</h3>
               <div style={{ background: CHECKER, height: 140, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                {src
-                  ? <img src={src} alt={`Ảnh hiện tại: ${spec.purpose}`} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
-                  : <span style={{ fontSize: '0.875rem', color: '#4b5563' }}>Không có ảnh</span>}
+                {isAudioSlot(spec)
+                  ? (src ? <audio controls src={src} preload="none" aria-label={`Nghe thử: ${spec.purpose}`} /> : <span style={{ fontSize: '0.875rem', color: '#4b5563' }}>Không có nhạc</span>)
+                  : src
+                    ? <img src={src} alt={`Ảnh hiện tại: ${spec.purpose}`} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
+                    : <span style={{ fontSize: '0.875rem', color: '#4b5563' }}>Không có ảnh</span>}
               </div>
               <p style={{ fontSize: '0.875rem', margin: '0.5rem 0' }}>{currentLabel(spec, asset)}</p>
               <ul style={{ fontSize: '0.875rem', paddingLeft: '1.25rem' }}>

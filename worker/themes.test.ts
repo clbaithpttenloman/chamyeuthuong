@@ -155,6 +155,30 @@ describe('animated slots', () => {
   })
 })
 
+describe('music slot (mp3)', () => {
+  const MP3 = new Uint8Array([0xff, 0xfb, 0x90, 0x00, 0, 0, 0, 0])
+  function uploadMusic(bytes: Uint8Array<ArrayBuffer>, mime: string): Request {
+    return new Request(`https://x/api/admin/campaigns/${campaignId}/theme/music`, {
+      method: 'POST',
+      headers: { 'Content-Type': mime, 'Content-Length': String(bytes.length), 'X-Requested-With': 'fetch' },
+      body: bytes,
+    })
+  }
+
+  it('an mp3 → 201, stored as audio/mpeg with no pixel size', async () => {
+    const r = await handleThemes(uploadMusic(MP3, 'audio/mpeg'), { DB: db }, AUTH)
+    expect(r.status).toBe(201)
+    expect(await r.json()).toMatchObject({ slot: 'music', mime: 'audio/mpeg', width: 0, height: 0 })
+    const row = sqlite.prepare("SELECT mime FROM theme_image WHERE campaign_id = ? AND slot = 'music'").get(campaignId) as { mime: string }
+    expect(row.mime).toBe('audio/mpeg')
+  })
+
+  it('a PNG on the music slot → 400 (only MP3)', async () => {
+    const r = await handleThemes(uploadMusic(png(256, 256), 'image/png'), { DB: db }, AUTH)
+    expect(r.status).toBe(400)
+  })
+})
+
 describe('reset to default', () => {
   it('DELETE removes the slot image; the slot is then default again', async () => {
     await handleThemes(upload('star', campaignId, png(256, 256)), { DB: db }, AUTH)

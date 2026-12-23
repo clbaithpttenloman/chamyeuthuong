@@ -8,9 +8,10 @@
  *             count is limited; a still image is also accepted.
  *   - sprite: a PNG or WebP sheet of 512×512 cells, read left→right, top→bottom. Frame count = cells.
  *             The admin declares the playback speed (fps) on upload. The box plays it once when opened.
+ *   - audio:  one MP3 (slot `music`), looped on the Noel page. No pixels, so width and height are 0.
  */
 
-export type ThemeFormat = 'image/png' | 'image/jpeg' | 'image/webp' | 'image/gif'
+export type ThemeFormat = 'image/png' | 'image/jpeg' | 'image/webp' | 'image/gif' | 'audio/mpeg'
 
 export type ThemeAnimation = 'none' | 'loop' | 'sprite'
 
@@ -48,6 +49,14 @@ const PNG_WEBP: ThemeFormat[] = ['image/png', 'image/webp']
 const ALL_RASTER: ThemeFormat[] = ['image/jpeg', 'image/png', 'image/webp']
 const LOOP_FORMATS: ThemeFormat[] = ['image/png', 'image/webp', 'image/gif']
 const OVERLAY_FORMATS: ThemeFormat[] = ['image/webp', 'image/gif']
+const AUDIO_FORMATS: ThemeFormat[] = ['audio/mpeg']
+
+/**
+ * Largest upload any slot accepts (the music slot). The stored file is base64 in one D1 row, and D1
+ * caps a row at 2,000,000 bytes; base64 adds a third, so 1.4 MB of mp3 is about 1.87 MB stored.
+ * The theme_image CHECK in schema.ts uses this value too.
+ */
+export const THEME_MAX_BYTES = 1_400_000
 
 const STILL = { animation: 'none' as const }
 
@@ -82,10 +91,18 @@ export const THEME_SLOTS: ReadonlyArray<ThemeSlotSpec> = [
     slot: 'overlay_loop', purpose: 'Hiệu ứng phủ màn hình (tuyết, lấp lánh)', formats: OVERLAY_FORMATS, width: 540, height: 960, transparent: true, maxBytes: 800 * KB,
     animation: 'loop', frames: { min: 1, max: 30 },
   },
+  {
+    slot: 'music', purpose: 'Nhạc nền trang Noel (MP3, phát lặp lại)', formats: AUDIO_FORMATS, width: 0, height: 0, transparent: null, maxBytes: THEME_MAX_BYTES, ...STILL,
+  },
 ]
 
 export function getSlotSpec(slot: string): ThemeSlotSpec | undefined {
   return THEME_SLOTS.find((s) => s.slot === slot)
+}
+
+/** True for the audio slot (its formats are audio/*), so the UI shows a player instead of an image. */
+export function isAudioSlot(spec: ThemeSlotSpec): boolean {
+  return spec.formats.every((f) => f.startsWith('audio/'))
 }
 
 export type ThemeImageInfo = {
@@ -136,6 +153,12 @@ export function spriteCells(width: number, height: number): { cols: number; rows
  * On success, returns the frame count to store and the declared fps for sprites.
  */
 export function validateThemeImage(spec: ThemeSlotSpec, img: ThemeImageInfo, fps: number | null = null): ThemeValidation {
+  if (isAudioSlot(spec)) {
+    const errs: string[] = []
+    if (!(spec.formats as ReadonlyArray<string>).includes(img.mime)) errs.push(`Chỉ nhận tệp MP3 (audio/mpeg), không phải ${img.mime}`)
+    if (img.size > spec.maxBytes) errs.push(`Dung lượng tối đa ${kb(spec.maxBytes)} (tệp của bạn ${kb(img.size)})`)
+    return errs.length > 0 ? { ok: false, errors: errs } : { ok: true, frames: 1, fps: null }
+  }
   const errors: string[] = []
   const frames = img.frames ?? 1
 

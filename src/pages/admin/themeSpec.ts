@@ -1,11 +1,12 @@
 /** Admin-facing checklist text for one theme slot. Pure, so the section and its test share it. */
-import { SPRITE_CELL, SPRITE_MAX_SIDE, SPRITE_SIDE_CELLS, SPRITE_TOTAL_CELLS, type ThemeSlotSpec } from '../../../shared/themeSlots.ts'
+import { isAudioSlot, SPRITE_CELL, SPRITE_MAX_SIDE, SPRITE_SIDE_CELLS, SPRITE_TOTAL_CELLS, type ThemeSlotSpec } from '../../../shared/themeSlots.ts'
 
 const FORMAT_LABEL: Record<string, string> = {
   'image/png': 'PNG',
   'image/jpeg': 'JPEG',
   'image/webp': 'WebP',
   'image/gif': 'GIF',
+  'audio/mpeg': 'MP3',
 }
 
 function animationLine(spec: ThemeSlotSpec): string {
@@ -19,6 +20,14 @@ function animationLine(spec: ThemeSlotSpec): string {
 }
 
 export function slotChecklist(spec: ThemeSlotSpec): string[] {
+  if (isAudioSlot(spec)) {
+    return [
+      `Định dạng: ${spec.formats.map((f) => FORMAT_LABEL[f] ?? f).join(', ')} (tệp âm thanh, không phải ảnh)`,
+      'Phát lặp lại liên tục trên trang Noel. Trình duyệt chỉ bật tiếng sau khi người dùng chạm vào trang.',
+      `Dung lượng tối đa: ${Math.round(spec.maxBytes / 1024)} KB`,
+      'Không chứa thẻ ID3 (tên bài, ảnh bìa). Xóa metadata trước khi tải lên.',
+    ]
+  }
   const background = spec.transparent === true
     ? 'phải trong suốt'
     : spec.transparent === false
