@@ -91,7 +91,7 @@ Create or assign templates that will be available for students to choose backgro
 - `tree_slots`: 15 (gifts ranked 1–15 displayed on the tree, near the star first)
 - `ground_slots`: 10 (gifts ranked 16–25 on the ground below the tree)
 - `hearts_per_day`: 5 (each player gets 5 hearts per Vietnam day)
-- `heart_min_account_age_hours`: 24 (0–72). A new account must be this old before it can give hearts. Set 0 for a test campaign; keep the default for the live event so students cannot farm hearts with fresh accounts.
+- `heart_min_account_age_hours`: 0 (0–72). A new account must be this old before it can give hearts. Set 0 for a test campaign; set 24 for the live event so students cannot farm hearts with fresh accounts.
 - `gifts_per_user`: 3 (each player can create 3 non-deleted gifts in the campaign)
 - `report_threshold`: 3 (when 3 distinct users report a gift, it auto-hides)
 

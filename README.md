@@ -45,7 +45,7 @@ A platform that runs different campaigns. **Phase 2b** (Noel) is a 2.5D wish tre
 4. **Create a gift** — "Treo quà": choose box style → ornament style → write a card (message, nickname, class) → see preview → hang it on the tree (slot auto-assigned by hearts after creation)
 5. **View the tree** — 3D tree that spins (drag/swipe or ←/→ keys). Top 15 gifts by hearts on the tree; next 10 on the ground; rest in "Tất cả quà"
 6. **Open a gift** — tap/click or keyboard; shows card, sender, hearts, rank, and action buttons
-7. **Give hearts** — up to 5 per day; hearts refresh at Vietnam midnight; locked in once given. Accounts younger than 24 hours cannot give hearts.
+7. **Give hearts** — up to 5 per day; hearts refresh at Vietnam midnight; locked in once given. New accounts can give hearts at once (the campaign's `heart_min_account_age_hours` setting, default 0).
 8. **Report or delete** — report inappropriate gifts (needs 3 reports to auto-hide); delete your own visible gifts to free a slot
 9. **Share** — each gift has a share link (`/:slug/g/:publicId`) that opens it directly
 10. **My gifts** — view your own gifts and delete them individually

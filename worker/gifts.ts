@@ -417,8 +417,8 @@ async function handleHeart(publicId: string, request: Request, env: GiftsEnv): P
       '  AND g.user_id != ? ' +
       '  AND u.banned = 0 ' +
       // Accounts must be older than heart_min_account_age_hours before they can give hearts (ADR-9).
-      "  AND (COALESCE(json_extract(c.settings, '$.heart_min_account_age_hours'), 24) <= 0" +
-      "       OR (julianday(?) - julianday(u.created_at)) * 24 >= COALESCE(json_extract(c.settings, '$.heart_min_account_age_hours'), 24)) " +
+      "  AND (COALESCE(json_extract(c.settings, '$.heart_min_account_age_hours'), 0) <= 0" +
+      "       OR (julianday(?) - julianday(u.created_at)) * 24 >= COALESCE(json_extract(c.settings, '$.heart_min_account_age_hours'), 0)) " +
       '  AND (SELECT COUNT(*) FROM heart h WHERE h.user_id = ? AND h.day = ?) < ' +
       "      COALESCE(json_extract(c.settings, '$.hearts_per_day'), 5)",
     ).bind(userId, day, nowDt, userId, publicId, nowDt, userId, nowDt, userId, day),
@@ -435,7 +435,7 @@ async function handleHeart(publicId: string, request: Request, env: GiftsEnv): P
         'SELECT g.id, g.status, g.user_id, ' +
         '       c.status AS camp_status, c.starts_at, c.ends_at, ' +
         "       COALESCE(json_extract(c.settings, '$.hearts_per_day'), 5) AS hearts_per_day, " +
-        "       COALESCE(json_extract(c.settings, '$.heart_min_account_age_hours'), 24) AS min_age_hours, " +
+        "       COALESCE(json_extract(c.settings, '$.heart_min_account_age_hours'), 0) AS min_age_hours, " +
         '       u.created_at AS user_created_at, ' +
         '       u.banned, ' +
         '       (SELECT COUNT(*) FROM heart h WHERE h.gift_id = g.id AND h.user_id = ?) AS heart_exists, ' +
