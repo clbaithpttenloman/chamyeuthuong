@@ -6,3 +6,4 @@
 2026-12-23 | add client message for account_too_new (heart 403 for accounts <24h was showing generic error) | src/game/errors.ts, src/game/errors.test.ts
 2026-12-23 | default heart_min_account_age_hours 24 -> 0 (feature kept; tests pin 24 explicitly); docs updated | shared/campaign.ts, worker/gifts.ts, worker/heartAge.test.ts, docs/runbooks/admin.md, README.md
 2026-12-23 | music slot: admin-uploaded mp3 (<=1.4MB) looped on Noel page; theme_image rebuilt for audio/mpeg | worker/schema.ts worker/themeInspect.ts worker/themes.ts shared/themeSlots.ts src/game/NoelMusic.tsx src/game/NoelPage.tsx src/pages/admin/ThemeSection.tsx src/pages/admin/themeSpec.ts docs/runbooks/theme.md (+tests)
+2026-12-24 | admin campaign editor: add heart_min_account_age_hours field (was missing, so saves reset it to 0) | src/pages/admin/campaignFormHelpers.ts

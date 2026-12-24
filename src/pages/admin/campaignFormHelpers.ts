@@ -43,6 +43,7 @@ export type GiftTreeSettings = {
   gifts_per_user: number
   tree_slots: number
   ground_slots: number
+  heart_min_account_age_hours: number
 }
 
 export const DEFAULT_GIFT_TREE_SETTINGS: GiftTreeSettings = {
@@ -51,6 +52,7 @@ export const DEFAULT_GIFT_TREE_SETTINGS: GiftTreeSettings = {
   gifts_per_user: 3,
   tree_slots: 15,
   ground_slots: 10,
+  heart_min_account_age_hours: 0,
 }
 
 export const GIFT_TREE_RANGES: Record<keyof GiftTreeSettings, [number, number, string]> = {
@@ -59,6 +61,7 @@ export const GIFT_TREE_RANGES: Record<keyof GiftTreeSettings, [number, number, s
   gifts_per_user: [1, 10, 'Quà mỗi người'],
   tree_slots: [5, 25, 'Ô trên cây'],
   ground_slots: [0, 15, 'Ô dưới đất'],
+  heart_min_account_age_hours: [0, 72, 'Tài khoản tối thiểu (giờ) để thả tim'],
 }
 
 /**
